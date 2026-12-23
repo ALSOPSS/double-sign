@@ -1,0 +1,260 @@
+theory DCA_Peer_Binding
+begin
+
+/*
+ * Double Sign (DCA), peer (mutual) binding: docs/protocol.md Sec. 14 (src/peer-tls.ts,
+ * createPeerFrame and checkAttestation in src/attestation.ts).
+ *
+ * Both ends are nodes with node credentials. TLS 1.3 handshake as in Sec. 3; the server proves
+ * itself with the Sec. 3 attestation over EKM_A = Exporter("EXPORTER-double-sign-v1"); the
+ * client then sends a dsign/peer-attestation signed by its own node key over
+ * (serial, own name, peerName = the server's SNI, SHA-256 of its own client cert or '', EKM_B =
+ * Exporter("EXPORTER-double-sign-peer-v1")). The client certificate carries no identity and is
+ * optional; every TLS key may leak.
+ *
+ * TLS 1.3: each handshake has a fresh master secret ms known to its two endpoints; the exporter
+ * for label L is h(<L, ms>), so values for different labels are unrelated. Trust chain and
+ * attacker as in tls_binding.spthy (thresholds = one signature; Web PKI fully compromised; any
+ * key outside the chain in question may be compromised). Both ends pin one root each; the two
+ * credentials may chain to different roots.
+ *
+ * Flags:
+ *   WEAKTLS     the man in the middle can synchronise ms across its two sessions (see
+ *               tls_binding.spthy).
+ *   NO_PEERNAME the client proof omits peerName.
+ *   NO_SEP      the client proof is encoded exactly like the server's Sec. 3 proof: same _type,
+ *               same exporter label, no peerName (no domain separation at all).
+ */
+
+builtins: signing, hashing
+
+functions: cert/2
+
+macros: EkmA(ms) = h(<'EXPORTER-double-sign-v1', ms>)
+macros: SrvAtt(serial, name, ch, ms) = <'dsign/attestation', serial, name, ch, EkmA(ms)>
+
+#ifdef NO_SEP
+macros: PType() = 'dsign/attestation'
+macros: PLabel() = 'EXPORTER-double-sign-v1'
+macros: PPeer(x) = 'omitted'
+#else
+macros: PType() = 'dsign/peer-attestation'
+macros: PLabel() = 'EXPORTER-double-sign-peer-v1'
+macros: PPeer(x) = x
+#endif
+#ifdef NO_PEERNAME
+macros: FPeer(x) = 'omitted'
+#else
+macros: FPeer(x) = PPeer(x)
+#endif
+// With NO_SEP the term is <'dsign/attestation', serial, own, 'omitted', ch, EkmA(ms)>; the
+// server proof is <'dsign/attestation', serial, name, ch, EkmA(ms)>. To make the two encodings
+// literally identical, NO_SEP drops the peerName slot entirely:
+#ifdef NO_SEP
+macros: PeerAtt(serial, own, peer, ch, ms) = <PType(), serial, own, ch, h(<PLabel(), ms>)>
+#else
+macros: PeerAtt(serial, own, peer, ch, ms) = <PType(), serial, own, FPeer(peer), ch, h(<PLabel(), ms>)>
+#endif
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneKeyPerNode:
+  "All n #i #j. NodeKeyGen(n) @ #i & NodeKeyGen(n) @ #j ==> #i = #j"
+
+/* ------------------------------------------------------------ trust metadata and nodes */
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+-->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+rule Epoch_Role_Setup:
+  let rootb = <'dsign/root', R, pk(~ek)> in
+  [ !RootLtk(R, rk), Fr(~ek) ]
+-->
+  [ !EpochLtk(R, ~ek), Out(<rootb, sign(rootb, rk)>) ]
+
+rule Authority_Setup:
+  let epochb = <'dsign/epoch', R, $A, pk(~ak)> in
+  [ !EpochLtk(R, ek), Fr(~ak) ]
+-->
+  [ !AuthLtk(R, $A, ~ak), Out(<epochb, sign(epochb, ek)>) ]
+
+rule Node_Key:
+  [ Fr(~nk) ]
+--[ NodeKeyGen($Node), NodeKeyPk(pk(~nk)) ]->
+  [ !NodeKey($Node, ~nk), Out(pk(~nk)) ]
+
+// The node's TLS certificate for name $N (server certificate, also usable as client certificate).
+rule Node_TLS_Cert:
+  [ Fr(~tk) ]
+-->
+  [ !NodeTLS($Node, $N, ~tk), Out(pk(~tk)) ]
+
+rule Issue_Credential:
+  let credb = <'dsign/node-credential', ~serial, A, Node, pk(nk), $N> in
+  [ !AuthLtk(R, A, ak), !NodeKey(Node, nk), Fr(~serial) ]
+--[ CredIssued(~serial, A, pk(ak), Node, pk(nk), $N) ]->
+  [ !NodeCred(Node, nk, ~serial, $N), Out(<credb, sign(credb, ak)>) ]
+
+rule Reveal_Root:      [ !RootLtk(R, rk) ]       --[ RevealKey(pk(rk)) ]-> [ Out(rk) ]
+rule Reveal_EpochKey:  [ !EpochLtk(R, ek) ]      --[ RevealKey(pk(ek)) ]-> [ Out(ek) ]
+rule Reveal_Authority: [ !AuthLtk(R, A, ak) ]    --[ RevealKey(pk(ak)) ]-> [ Out(ak) ]
+rule Reveal_NodeKey:   [ !NodeKey(Node, nk) ]    --[ RevealKey(pk(nk)) ]-> [ Out(nk) ]
+rule Reveal_TLS_Key:   [ !NodeTLS(Node, N, tk) ] --[ RevealTLS(Node) ]-> [ Out(tk) ]
+
+/* ------------------------------------------------------------ TLS 1.3 (abstract) */
+
+// Client node X, speaking as its own name M, connects to SNI N with or without a client cert.
+rule Client_Start_Cert:
+  [ !NodeCred(X, nkX, sX, M), !NodeTLS(X, M, tkX), !RootPk(R, rpk), Fr(~cid) ]
+-->
+  [ CWait(~cid, X, M, $N, rpk, cert(M, pk(tkX))), Out(<'ClientHello', ~cid, $N>) ]
+
+rule Client_Start_NoCert:
+  [ !NodeCred(X, nkX, sX, M), !RootPk(R, rpk), Fr(~cid) ]
+-->
+  [ CWait(~cid, X, M, $N, rpk, 'nocert'), Out(<'ClientHello', ~cid, $N>) ]
+
+rule Handshake_Honest:
+  [ CWait(cid, X, M, N, rpk, cc), In(<'ClientHello', cid, N>),
+    !NodeTLS(Y, N, tkY), !RootPk(R2, rpk2), Fr(~ms) ]
+--[ Session(cid, X, Y, N, ~ms) ]->
+  [ CSess(cid, X, M, N, rpk, ~ms, cc, cert(N, pk(tkY))),
+    SSess(cid, Y, N, rpk2, ~ms, cert(N, pk(tkY)), cc) ]
+
+#ifdef WEAKTLS
+rule Handshake_AdvServer:
+  [ CWait(cid, X, M, N, rpk, cc), In(<tk, ms>) ]
+--[ AdvServer(cid) ]->
+  [ CSess(cid, X, M, N, rpk, ms, cc, cert(N, pk(tk))) ]
+
+rule Handshake_AdvClient_Cert:
+  [ !NodeTLS(Y, N, tkY), !RootPk(R2, rpk2), In(<tk, Mc, ms>), Fr(~sid) ]
+--[ AdvClient(~sid) ]->
+  [ SSess(~sid, Y, N, rpk2, ms, cert(N, pk(tkY)), cert(Mc, pk(tk))) ]
+
+rule Handshake_AdvClient_NoCert:
+  [ !NodeTLS(Y, N, tkY), !RootPk(R2, rpk2), In(ms), Fr(~sid) ]
+--[ AdvClient(~sid) ]->
+  [ SSess(~sid, Y, N, rpk2, ms, cert(N, pk(tkY)), 'nocert') ]
+#else
+rule Handshake_AdvServer:
+  [ CWait(cid, X, M, N, rpk, cc), In(tk), Fr(~ms) ]
+--[ AdvServer(cid) ]->
+  [ CSess(cid, X, M, N, rpk, ~ms, cc, cert(N, pk(tk))), Out(~ms) ]
+
+rule Handshake_AdvClient_Cert:
+  [ !NodeTLS(Y, N, tkY), !RootPk(R2, rpk2), In(<tk, Mc>), Fr(~ms), Fr(~sid) ]
+--[ AdvClient(~sid) ]->
+  [ SSess(~sid, Y, N, rpk2, ~ms, cert(N, pk(tkY)), cert(Mc, pk(tk))), Out(~ms) ]
+
+rule Handshake_AdvClient_NoCert:
+  [ !NodeTLS(Y, N, tkY), !RootPk(R2, rpk2), Fr(~ms), Fr(~sid) ]
+--[ AdvClient(~sid) ]->
+  [ SSess(~sid, Y, N, rpk2, ~ms, cert(N, pk(tkY)), 'nocert'), Out(~ms) ]
+#endif
+
+/* ------------------------------------------------------------ Sec. 14.1 */
+
+// Step 2: the server's Sec. 3 frame.
+rule Server_Attest:
+  [ SSess(sid, Y, N, rpk, ms, own, peer), !NodeCred(Y, nk, serial, N) ]
+--[ ServerAttest(Y, pk(nk), serial, N, EkmA(ms)) ]->
+  [ SWait(sid, Y, N, rpk, ms, own, peer), Out(sign(SrvAtt(serial, N, h(own), ms), nk)) ]
+
+// Steps 2-3: the client verifies the server (Sec. 4), then sends its peer attestation.
+rule Client_Verify_And_Prove:
+  let rootb  = <'dsign/root', R, epk>
+      epochb = <'dsign/epoch', R, A, apk>
+      credb  = <'dsign/node-credential', serial, A, Y, nkpk, N>
+  in
+  [ CSess(cid, X, M, N, rpk, ms, cc, sc), !NodeCred(X, nkX, sX, M),
+    In(<rootb, sigR, epochb, sigE, credb, sigC, sigA>) ]
+--[ Eq(verify(sigR, rootb, rpk), true), Eq(verify(sigE, epochb, epk), true),
+    Eq(verify(sigC, credb, apk), true),
+    Eq(verify(sigA, SrvAtt(serial, N, h(sc), ms), nkpk), true),
+    ClientAcceptsServer(cid, X, N, Y, nkpk, serial, EkmA(ms)),
+    CChain(cid, rpk, epk, apk),
+    ClientProof(X, pk(nkX), sX, M, N, ms) ]->
+  [ Out(sign(PeerAtt(sX, M, N, h(cc), ms), nkX)) ]
+
+// Step 4 / Sec. 14.3: the server verifies the client's chain for the name the proof claims,
+// then the proof against its own SNI, its peer exporter and the client cert it received.
+rule Server_Verify_Client:
+  let rootb  = <'dsign/root', R, epk>
+      epochb = <'dsign/epoch', R, A, apk>
+      credb  = <'dsign/node-credential', serial, A, X, nkpk, M>
+  in
+  [ SWait(sid, Y, N, rpk, ms, own, peer),
+    In(<M, rootb, sigR, epochb, sigE, credb, sigC, sigP>) ]
+--[ Eq(verify(sigR, rootb, rpk), true), Eq(verify(sigE, epochb, epk), true),
+    Eq(verify(sigC, credb, apk), true),
+    Eq(verify(sigP, PeerAtt(serial, M, N, h(peer), ms), nkpk), true),
+    ServerAcceptsClient(sid, Y, N, X, M, nkpk, serial, ms),
+    SChain(sid, rpk, epk, apk) ]->
+  [ ]
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable_mutual:
+  exists-trace
+  "Ex cid X Y N M ky sy kx sx e ms #i #j.
+     ClientAcceptsServer(cid, X, N, Y, ky, sy, e) @ #i
+     & ServerAcceptsClient(cid, Y, N, X, M, kx, sx, ms) @ #j
+     & not (Ex k #r. RevealKey(k) @ #r) & not (Ex n #r. RevealTLS(n) @ #r)"
+
+// Server -> client, exactly as Sec. 3: the client's peer is the server node, which made a
+// server proof for this session (injective). Any TLS key may leak.
+lemma server_authenticated_to_client:
+  "All cid X N Y nkpk s e rpk epk apk #i.
+     ClientAcceptsServer(cid, X, N, Y, nkpk, s, e) @ #i & CChain(cid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex ms #j #k. Session(cid, X, Y, N, ms) @ #j & ServerAttest(Y, nkpk, s, N, e) @ #k
+        & not (Ex cid2 X2 #i2. ClientAcceptsServer(cid2, X2, N, Y, nkpk, s, e) @ #i2 & not (#i2 = #i)))"
+
+// Client -> server: the server's peer in this very session is client node X, which made a
+// CLIENT proof (not a server proof) for this server name and this session (injective).
+// Covers no reflection (agreement is with the ClientProof action) and no relay of a client
+// proof to another server (peerName = N) or another session (same ms). Any TLS key may leak.
+lemma client_authenticated_to_server:
+  "All sid Y N X M nkpk s ms rpk epk apk #i.
+     ServerAcceptsClient(sid, Y, N, X, M, nkpk, s, ms) @ #i & SChain(sid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex #j #k. Session(sid, X, Y, N, ms) @ #j & ClientProof(X, nkpk, s, M, N, ms) @ #k
+        & not (Ex sid2 Y2 #i2. ServerAcceptsClient(sid2, Y2, N, X, M, nkpk, s, ms) @ #i2 & not (#i2 = #i)))"
+
+lemma client_authenticated_to_server_if_tlskeys_secret:
+  "All sid Y N X M nkpk s ms rpk epk apk #i.
+     ServerAcceptsClient(sid, Y, N, X, M, nkpk, s, ms) @ #i & SChain(sid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+     & not (Ex n #r. RevealTLS(n) @ #r)
+   ==> (Ex #j #k. Session(sid, X, Y, N, ms) @ #j & ClientProof(X, nkpk, s, M, N, ms) @ #k)"
+
+// What peerName adds when the exporter is weak (WEAKTLS): TLS keys secret, no root, epoch or
+// authority key compromised, and the only compromised node keys belong to nodes that hold no
+// credential for the server's name N. Then a client proof made for a session with a
+// compromised node of ANOTHER name cannot be relayed to the server of N.
+lemma client_auth_if_no_compromised_node_for_server_name:
+  "All sid Y N X M nkpk s ms #i.
+     ServerAcceptsClient(sid, Y, N, X, M, nkpk, s, ms) @ #i
+     & not (Ex n #r. RevealTLS(n) @ #r)
+     & (All k #r. RevealKey(k) @ #r ==> (Ex #g. NodeKeyPk(k) @ #g)
+          & not (Ex s2 A2 apk2 Z #c. CredIssued(s2, A2, apk2, Z, k, N) @ #c))
+     & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex #j #k. Session(sid, X, Y, N, ms) @ #j & ClientProof(X, nkpk, s, M, N, ms) @ #k)"
+
+// Reflection in isolation: whatever the server accepted as a client proof under key nkpk
+// came from a client run of that key, never from a server run of it.
+lemma no_reflection:
+  "All sid Y N X M nkpk s ms rpk epk apk #i.
+     ServerAcceptsClient(sid, Y, N, X, M, nkpk, s, ms) @ #i & SChain(sid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex N2 #k. ClientProof(X, nkpk, s, M, N2, ms) @ #k)"
+
+end

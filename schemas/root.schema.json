@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:root",
+  "title": "DCA root (protocol §2.1)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "version",
+        "expires",
+        "keys",
+        "roles"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/root"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "version": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/posint"
+        },
+        "expires": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "keys": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/keyMap"
+        },
+        "roles": {
+          "type": "object",
+          "required": [
+            "root",
+            "epoch",
+            "revocation"
+          ],
+          "properties": {
+            "root": {
+              "$ref": "urn:dsign:schema:v1:common#/$defs/role"
+            },
+            "recovery": {
+              "$ref": "urn:dsign:schema:v1:common#/$defs/role"
+            },
+            "epoch": {
+              "$ref": "urn:dsign:schema:v1:common#/$defs/role"
+            },
+            "revocation": {
+              "$ref": "urn:dsign:schema:v1:common#/$defs/role"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:require",
+  "title": "Must-attest requirement (draft, docs/drafts/policy.md)",
+  "description": "A signed envelope. DCA anchoring: signed by the root role. X.509 anchoring: a detached envelope signed by the root certificate's key. Clients load it from configuration, never from a server. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "names",
+        "ports",
+        "minBinding",
+        "mode",
+        "notBefore",
+        "expires"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/require"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "items": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/dnsPattern"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "maxItems": 1024,
+          "description": "Empty: every port.",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          }
+        },
+        "minBinding": {
+          "enum": [
+            "tls-frame",
+            "http",
+            "web"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "monitor",
+            "enforce"
+          ]
+        },
+        "notBefore": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "expires": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      }
+    }
+  }
+}

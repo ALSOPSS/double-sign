@@ -1,0 +1,536 @@
+theory DCA_X509_Rotation
+begin
+
+/*
+ * Double Sign (DCA), rotation of an X.509 root: docs/protocol.md Sec. 7.7, 20.3, 20.5.
+ *
+ * An anchor is (root certificate, recovery key) at a generation. A successor statement names the
+ * current root (previousRootSha256), the next generation, the new root certificate, the new recovery
+ * key and a path:
+ *   planned    signed by the current root key, the recovery key and the new root key;
+ *   lost-root  signed by the recovery key and the new root key.
+ * A veto names a successor by its hash: signed by the current root key it cancels only a lost-root
+ * successor, and only while that root is not revoked; signed by the recovery key it cancels any.
+ * A root revocation is signed by the root itself; afterwards only lost-root successors can be
+ * accepted, pending successors are dropped and the revoked root's vetoes are ignored.
+ * Cancellations are permanent within a generation: nothing is evicted from the cancelled set, also
+ * for successors not yet seen; the set is cleared on acceptance (its hashes then name successors of
+ * a passed generation). Root-key vetoes recorded before a revocation stay in force.
+ * Generations go up by exactly one. The new root's scope (name constraints) must lie within the old
+ * root's. Two pending successors (neither cancelled nor dropped) for one generation block each other.
+ *
+ * Network: Dolev-Yao. Every document reaches the client from the attacker (In), who may forge with
+ * the keys it holds, replay, reorder, withhold, and also generate its own keys and roots.
+ *
+ * Root certificates are abstracted to <'x509-root', public key, scope>; the root's SHA-256 is h of
+ * that term. Scope is a multiset of names; "within" is the sub-multiset relation (restriction
+ * Scope_Within). Generations are the terms '0', succ('0'), ...; "lower" is the subterm relation <<.
+ * A client's state for one generation has a fresh id (sid); pending successors, vetoes and
+ * revocations are recorded against it. Not modelled: key-distinctness rules, lifetimes and validity
+ * times, the limits of 4 pending and 64 cancelled entries, the previous root's overlap period,
+ * revocation of the previous root, and reuse of a recovery key (the operator names a fresh one).
+ * Rule names Cl_Rotate / Op_Anchor sort the base case first for Tamarin's search; Cl and OpCur
+ * premises are marked [-] (solved last), which changes only the proof search.
+ *
+ * Time. Tamarin has no clock. The hold-down is abstracted as: a successor is accepted only at a
+ * later step than the one in which it became pending (any number of steps later). Its purpose, that
+ * the owner can see and cancel a successor in time, is an explicit assumption, the predicate
+ * Monitored(cid, aid, hs, #i): the holder of the current root observed the successor (OwnerSees),
+ * vetoed it, and that veto was applied by the client before acceptance #i. It is used only where the
+ * spec needs it (a recovery-key thief's lost-root successor); the residual lemma shows what happens
+ * without it.
+ *
+ * Honest owner behaviour (restrictions, stated): the owner vetoes only successors it did not make,
+ * and revokes its root only after that root was stolen (Sec. 20.3).
+ *
+ * Preprocessor flags (each removes one rule of Sec. 7.7):
+ *   NO_RECOVERY_SIG  a planned successor needs only the current and new root keys
+ *   NO_VETO_RULE     a veto by the root key also cancels a planned successor
+ *   NO_REVOKE_FINAL  vetoes by a revoked root still count
+ *   NO_CANCEL_PERM   a veto only drops successors pending at that time; re-delivery re-arms them
+ *   NO_GENERATION    the client does not check generation = current + 1 (it takes the statement's)
+ *   NO_PREV          the client does not check previousRootSha256
+ *   CHAIN            not a weakening: drops every restriction and proves only the generation lemmas
+ *   NO_SCOPE         the client does not check that the scope stays within the old root's
+ */
+
+builtins: signing, hashing, multiset
+
+functions: succ/1
+
+#ifdef NO_RECOVERY_SIG
+macros: RecSig(s, m, k) = true
+#else
+macros: RecSig(s, m, k) = verify(s, m, k)
+#endif
+#ifdef NO_GENERATION
+macros: Gen(g, gx) = gx
+#else
+macros: Gen(g, gx) = succ(g)
+#endif
+#ifdef NO_PREV
+macros: Prev(ph, hr) = ph
+#else
+macros: Prev(ph, hr) = hr
+#endif
+
+macros: Root(k, sc) = <'x509-root', k, sc>
+macros: Succ(aid, hr, gn, rcn, kn, path) = <'dsign/x509-root-successor', aid, hr, gn, rcn, kn, path>
+macros: Veto(aid, hs) = <'dsign/x509-root-veto', aid, hs>
+macros: Revocation(aid, hr) = <'dsign/x509-root-revocation', aid, hr>
+
+predicates: Monitored(cid, aid, hs, #i) <=>
+  Ex sid pid k #o #d. OwnerSees(aid, hs) @ #o & OwnerVeto(aid, hs) @ #o
+                      & Accept(cid, sid, pid, hs, 'lost-root') @ #i & ClVeto(cid, sid, hs, 'root', k) @ #d
+                      & #o < #i & #d < #i
+
+#ifdef not CHAIN
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+#endif
+
+/* ------------------------------------------------------------ operator */
+
+// Generation '0': root key, recovery key, scope; provisioned out of band. The anchor ID is a public
+// name $A (in the spec the hash of the generation-0 root; public either way).
+rule Op_Anchor:
+  let rc = Root(pk(~rk), $sc) in
+  [ Fr(~rk), Fr(~kk) ]
+--[ OpKeys($A, '0', pk(~rk), pk(~kk)) ]->
+  [ !OpGen($A, '0', ~rk, ~kk, rc), OpCur($A, '0', ~rk, ~kk, rc), Out(rc), Out(pk(~kk)) ]
+
+// Planned rotation: new root and new recovery key, same scope; all three keys sign.
+rule Op_Planned:
+  let rc  = Root(pk(~rk), $sc)
+      rcn = Root(pk(~nk), $sc)
+      sb  = Succ($A, h(rc), succ(g), rcn, pk(~nkk), 'planned')
+  in
+  [ OpCur($A, g, ~rk, ~kk, rc)[-], Fr(~nk), Fr(~nkk) ]
+--[ OpSuccessor($A, succ(g), h(sb), rcn, 'planned', pk(~rk), pk(~kk)),
+    OpKeys($A, succ(g), pk(~nk), pk(~nkk)) ]->
+  [ !OpGen($A, succ(g), ~nk, ~nkk, rcn), OpCur($A, succ(g), ~nk, ~nkk, rcn),
+    Out(<sb, sign(sb, ~rk), sign(sb, ~kk), sign(sb, ~nk)>), Out(rcn), Out(pk(~nkk)) ]
+
+// Lost-root rotation (root lost or stolen): recovery key and new root sign.
+rule Op_LostRoot:
+  let rc  = Root(pk(~rk), $sc)
+      rcn = Root(pk(~nk), $sc)
+      sb  = Succ($A, h(rc), succ(g), rcn, pk(~nkk), 'lost-root')
+  in
+  [ OpCur($A, g, ~rk, ~kk, rc)[-], Fr(~nk), Fr(~nkk) ]
+--[ OpSuccessor($A, succ(g), h(sb), rcn, 'lost-root', pk(~rk), pk(~kk)),
+    OpKeys($A, succ(g), pk(~nk), pk(~nkk)) ]->
+  [ !OpGen($A, succ(g), ~nk, ~nkk, rcn), OpCur($A, succ(g), ~nk, ~nkk, rcn),
+    Out(<sb, sign(sb, ~kk), sign(sb, ~nk)>), Out(rcn), Out(pk(~nkk)) ]
+
+// The holder of the current root monitors the public channels: a lost-root successor of its root
+// that it did not make is vetoed with the root key.
+rule Owner_Veto_Root:
+  let rc = Root(pk(~rk), $sc)
+      sb = Succ($A, h(rc), succ(g), rcn, kn, 'lost-root')
+      vb = Veto($A, h(sb))
+  in
+  [ !OpGen($A, g, ~rk, ~kk, rc), In(sb) ]
+--[ OwnerSees($A, h(sb)), OwnerVeto($A, h(sb)), Foreign(h(sb)) ]->
+  [ Out(<vb, sign(vb, ~rk)>) ]
+
+// The recovery-key holder may veto any successor it did not make.
+rule Owner_Veto_Recovery:
+  let rc = Root(pk(~rk), $sc)
+      sb = Succ($A, h(rc), succ(g), rcn, kn, path)
+      vb = Veto($A, h(sb))
+  in
+  [ !OpGen($A, g, ~rk, ~kk, rc), In(sb) ]
+--[ OwnerSees($A, h(sb)), Foreign(h(sb)) ]->
+  [ Out(<vb, sign(vb, ~kk)>) ]
+
+// Sec. 20.3: the owner revokes a stolen root.
+rule Owner_Revoke:
+  let rb = Revocation($A, h(rc)) in
+  [ !OpGen($A, g, ~rk, ~kk, rc) ]
+--[ OwnerRevoke($A, pk(~rk)) ]->
+  [ Out(<rb, sign(rb, ~rk)>) ]
+
+#ifdef not CHAIN
+restriction Owner_Vetoes_Only_Foreign:
+  "All hs #i. Foreign(hs) @ #i ==>
+     not (Ex aid gn rcn path rpk kpk #j. OpSuccessor(aid, gn, hs, rcn, path, rpk, kpk) @ #j)"
+
+restriction Owner_Revokes_Only_Stolen:
+  "All aid rpk #i. OwnerRevoke(aid, rpk) @ #i ==> Ex #r. Reveal(rpk) @ #r & #r < #i"
+#endif
+
+/* ------------------------------------------------------------ compromise (any generation's keys) */
+
+rule Reveal_Root:     [ !OpGen(aid, g, ~rk, ~kk, rc) ] --[ Reveal(pk(~rk)) ]-> [ Out(~rk) ]
+rule Reveal_Recovery: [ !OpGen(aid, g, ~rk, ~kk, rc) ] --[ Reveal(pk(~kk)) ]-> [ Out(~kk) ]
+
+/* ------------------------------------------------------------ client */
+
+// Out-of-band provisioning with an honest anchor at any generation.
+rule Cl_Provision:
+  [ !OpGen(aid, g, rk, kk, rc), Fr(~cid), Fr(~sid) ]
+--[ ClInit(~cid, ~sid, aid, g, rc, pk(kk)), Produced(~cid, ~sid, g) ]->
+  [ Cl(~cid, ~sid, aid, g, rc, pk(kk)), !ClRoot(~cid, ~sid, aid, g, rc, pk(kk)) ]
+
+// Steps 1-7, then recorded as pending (step 8). Cancellation and revocation are checked at
+// acceptance by the restrictions below, which covers vetoes that arrive before the successor.
+rule Cl_Pend_Planned:
+  let rc  = Root(rpk, sc)
+      rcn = Root(npk, scn)
+      sb  = Succ(aid, Prev(ph, h(rc)), Gen(g, gx), rcn, kn, 'planned')
+  in
+  [ !ClRoot(cid, sid, aid, g, rc, kpk)[-], In(<sb, s1, s2, s3>), Fr(~pid) ]
+--[ Eq(verify(s1, sb, rpk), true), Eq(RecSig(s2, sb, kpk), true), Eq(verify(s3, sb, npk), true),
+    Within(scn, sc), AtState(cid, sid), Pend(cid, sid, ~pid, h(sb), Gen(g, gx), 'planned') ]->
+  [ !Pending(cid, sid, ~pid, h(sb), Gen(g, gx), rcn, kn, 'planned', g, rc, kpk) ]
+
+rule Cl_Pend_LostRoot:
+  let rc  = Root(rpk, sc)
+      rcn = Root(npk, scn)
+      sb  = Succ(aid, Prev(ph, h(rc)), Gen(g, gx), rcn, kn, 'lost-root')
+  in
+  [ !ClRoot(cid, sid, aid, g, rc, kpk)[-], In(<sb, s2, s3>), Fr(~pid) ]
+--[ Eq(verify(s2, sb, kpk), true), Eq(verify(s3, sb, npk), true),
+    Within(scn, sc), AtState(cid, sid), Pend(cid, sid, ~pid, h(sb), Gen(g, gx), 'lost-root') ]->
+  [ !Pending(cid, sid, ~pid, h(sb), Gen(g, gx), rcn, kn, 'lost-root', g, rc, kpk) ]
+
+// Step 9, after the hold-down (abstracted: any later step).
+rule Cl_Rotate:
+  let rc = Root(rpk, sc) in
+  [ Cl(cid, sid, aid, g, rc, kpk)[-], !Pending(cid, sid, pid, hs, gn, rcn, kn, path, g, rc, kpk), Fr(~sid2) ]
+--[ Accept(cid, sid, pid, hs, path), Left(cid, sid), Produced(cid, ~sid2, gn),
+    Accepted(cid, aid, g, gn, rc, kpk, rcn, path, hs) ]->
+  [ Cl(cid, ~sid2, aid, gn, rcn, kn), !ClRoot(cid, ~sid2, aid, gn, rcn, kn) ]
+
+rule Cl_Veto_Root:
+  let rc = Root(rpk, sc)
+      vb = Veto(aid, hs)
+  in
+  [ !ClRoot(cid, sid, aid, g, rc, kpk)[-], In(<vb, sig>) ]
+--[ Eq(verify(sig, vb, rpk), true), AtState(cid, sid), ClRootVeto(cid, sid, hs),
+    ClVeto(cid, sid, hs, 'root', rpk) ]->
+  [ ]
+
+rule Cl_Veto_Recovery:
+  let vb = Veto(aid, hs) in
+  [ !ClRoot(cid, sid, aid, g, rc, kpk)[-], In(<vb, sig>) ]
+--[ Eq(verify(sig, vb, kpk), true), AtState(cid, sid), ClVeto(cid, sid, hs, 'recovery', kpk) ]->
+  [ ]
+
+rule Cl_Revoke:
+  let rc = Root(rpk, sc)
+      rb = Revocation(aid, h(rc))
+  in
+  [ !ClRoot(cid, sid, aid, g, rc, kpk)[-], In(<rb, sig>) ]
+--[ Eq(verify(sig, rb, rpk), true), AtState(cid, sid), ClRevoke(cid, sid) ]->
+  [ ]
+
+#ifdef not CHAIN
+// Documents are applied only against the client's current root and recovery key.
+restriction Current_State_Only:
+  "All cid sid #c #a. AtState(cid, sid) @ #c & Left(cid, sid) @ #a ==> #c < #a"
+
+// Step 3: no planned successor under a revoked root.
+restriction Revoked_No_Planned:
+  "All cid sid pid hs gn #p #r. Pend(cid, sid, pid, hs, gn, 'planned') @ #p & ClRevoke(cid, sid) @ #r
+     ==> #p < #r"
+
+// Revocation drops every pending successor.
+restriction Revocation_Drops_Pending:
+  "All cid sid pid hs gn path #i #p #r.
+     Accept(cid, sid, pid, hs, path) @ #i & Pend(cid, sid, pid, hs, gn, path) @ #p & ClRevoke(cid, sid) @ #r
+     & #p < #r ==> #i < #r"
+
+#endif
+
+#ifdef not CHAIN & not NO_REVOKE_FINAL
+// After revocation the root's vetoes are ignored.
+restriction Revoked_Root_Vetoes_Ignored:
+  "All cid sid hs #c #r. ClRootVeto(cid, sid, hs) @ #c & ClRevoke(cid, sid) @ #r ==> #c < #r"
+#endif
+
+// Step 7 and the veto rule: cancelled by the recovery key (any path) or the root key (lost-root).
+#ifdef not CHAIN & NO_CANCEL_PERM
+restriction Cancel_Recovery:
+  "All cid sid pid hs gn path k #i #p #c.
+     Accept(cid, sid, pid, hs, path) @ #i & Pend(cid, sid, pid, hs, gn, path) @ #p
+     & ClVeto(cid, sid, hs, 'recovery', k) @ #c & #p < #c ==> #i < #c"
+restriction Cancel_Root:
+  "All cid sid pid hs gn k #i #p #c.
+     Accept(cid, sid, pid, hs, 'lost-root') @ #i & Pend(cid, sid, pid, hs, gn, 'lost-root') @ #p
+     & ClVeto(cid, sid, hs, 'root', k) @ #c & #p < #c ==> #i < #c"
+#endif
+#ifdef not CHAIN & not NO_CANCEL_PERM
+restriction Cancel_Recovery:
+  "All cid sid pid hs path k #i #c.
+     Accept(cid, sid, pid, hs, path) @ #i & ClVeto(cid, sid, hs, 'recovery', k) @ #c ==> #i < #c"
+#endif
+#ifdef not CHAIN & not NO_CANCEL_PERM & NO_VETO_RULE
+restriction Cancel_Root:
+  "All cid sid pid hs path k #i #c.
+     Accept(cid, sid, pid, hs, path) @ #i & ClVeto(cid, sid, hs, 'root', k) @ #c ==> #i < #c"
+#endif
+#ifdef not CHAIN & not NO_CANCEL_PERM & not NO_VETO_RULE
+restriction Cancel_Root:
+  "All cid sid pid hs k #i #c.
+     Accept(cid, sid, pid, hs, 'lost-root') @ #i & ClVeto(cid, sid, hs, 'root', k) @ #c ==> #i < #c"
+#endif
+
+#ifdef not CHAIN
+// Step 9: another pending, uncancelled successor for the same generation blocks acceptance.
+restriction Conflict:
+  "All cid sid pid hs path gn pid2 hs2 path2 #i #p #q.
+     Accept(cid, sid, pid, hs, path) @ #i & Pend(cid, sid, pid, hs, gn, path) @ #p
+     & Pend(cid, sid, pid2, hs2, gn, path2) @ #q & #q < #i & not (hs2 = hs)
+     ==> (Ex k #c. ClVeto(cid, sid, hs2, 'recovery', k) @ #c & #c < #i)
+       | (path2 = 'lost-root' & (Ex k #c. ClVeto(cid, sid, hs2, 'root', k) @ #c & #c < #i))
+       | (Ex #r. ClRevoke(cid, sid) @ #r & #q < #r & #r < #i)"
+
+#endif
+
+#ifdef not CHAIN & not NO_SCOPE
+// Step 5: the new scope is a sub-multiset of the old one.
+restriction Scope_Within:
+  "All a b #i. Within(a, b) @ #i ==> (a = b) | (Ex r. b = a + r)"
+#endif
+
+/* ------------------------------------------------------------ attacks when one rule is removed */
+
+// One explicit attack per removed rule (traces guided to a client at generation '0'). The variants
+// must be read from these lemmas, which come before the [reuse] helpers on purpose: Tamarin assumes a
+// [reuse] lemma in every later proof, and some of them are false in some variants.
+#ifdef NO_RECOVERY_SIG
+lemma attack_root_thief_rotates:
+  exists-trace
+  "Ex cid sid aid rpk sc kpk rcn hs #a #i #r.
+     ClInit(cid, sid, aid, '0', Root(rpk, sc), kpk) @ #a
+     & Accepted(cid, aid, '0', succ('0'), Root(rpk, sc), kpk, rcn, 'planned', hs) @ #i
+     & Reveal(rpk) @ #r & not (Ex #b. Reveal(kpk) @ #b)
+     & not (Ex gx p r1 r2 #j. OpSuccessor(aid, gx, hs, rcn, p, r1, r2) @ #j)"
+#endif
+#ifdef NO_REVOKE_FINAL
+lemma attack_revoked_root_cancels_recovery:
+  exists-trace
+  "Ex cid sid aid rpk sc kpk rcn hs #a #j #r #c.
+     ClInit(cid, sid, aid, '0', Root(rpk, sc), kpk) @ #a
+     & OpSuccessor(aid, succ('0'), hs, rcn, 'lost-root', rpk, kpk) @ #j
+     & ClRevoke(cid, sid) @ #r & ClVeto(cid, sid, hs, 'root', rpk) @ #c & #r < #c
+     & not (Ex #b. Reveal(kpk) @ #b)"
+#endif
+#ifdef NO_CANCEL_PERM
+lemma attack_vetoed_successor_revived:
+  exists-trace
+  "Ex cid sid aid rpk sc kpk rcn hs #a #i #c #o.
+     ClInit(cid, sid, aid, '0', Root(rpk, sc), kpk) @ #a
+     & Accepted(cid, aid, '0', succ('0'), Root(rpk, sc), kpk, rcn, 'lost-root', hs) @ #i
+     & OwnerVeto(aid, hs) @ #o & ClVeto(cid, sid, hs, 'root', rpk) @ #c & #c < #i
+     & not (Ex #b. Reveal(rpk) @ #b)"
+#endif
+#ifdef NO_SCOPE
+lemma attack_scope_grows:
+  exists-trace
+  "Ex cid sid aid rpk sc kpk npk x hs #a #i.
+     ClInit(cid, sid, aid, '0', Root(rpk, sc), kpk) @ #a
+     & Accepted(cid, aid, '0', succ('0'), Root(rpk, sc), kpk, Root(npk, sc + x), 'planned', hs) @ #i"
+#endif
+
+/* ------------------------------------------------------------ sanity */
+
+#ifdef not CHAIN
+
+lemma executable_planned:
+  exists-trace
+  "Ex cid aid g gn rc kpk rcn hs rpk2 kpk2 #i #j.
+     Accepted(cid, aid, g, gn, rc, kpk, rcn, 'planned', hs) @ #i
+     & OpSuccessor(aid, gn, hs, rcn, 'planned', rpk2, kpk2) @ #j
+     & not (Ex k #r. Reveal(k) @ #r)"
+
+lemma executable_lost_root:
+  exists-trace
+  "Ex cid aid g gn rc kpk rcn hs rpk2 kpk2 #i #j.
+     Accepted(cid, aid, g, gn, rc, kpk, rcn, 'lost-root', hs) @ #i
+     & OpSuccessor(aid, gn, hs, rcn, 'lost-root', rpk2, kpk2) @ #j
+     & not (Ex k #r. Reveal(k) @ #r)"
+
+// Two rotations in a row by one client.
+lemma executable_two_generations:
+  exists-trace
+  "Ex cid sid aid rc0 k0 rc1 k1 rc2 hs1 hs2 r0 r1 #a #i #j #o1 #o2.
+     ClInit(cid, sid, aid, '0', rc0, k0) @ #a
+     & Accepted(cid, aid, '0', succ('0'), rc0, k0, rc1, 'planned', hs1) @ #i
+     & OpSuccessor(aid, succ('0'), hs1, rc1, 'planned', r0, k0) @ #o1
+     & Accepted(cid, aid, succ('0'), succ(succ('0')), rc1, k1, rc2, 'planned', hs2) @ #j
+     & OpSuccessor(aid, succ(succ('0')), hs2, rc2, 'planned', r1, k1) @ #o2
+     & not (Ex k #r. Reveal(k) @ #r)"
+
+// The veto works: a recovery-key thief's lost-root successor is pending and the owner's root veto
+// is applied (rotation_authentic then shows it is never accepted).
+lemma veto_reaches_client:
+  exists-trace
+  "Ex cid sid pid aid hs gn rpk sc kpk #a #p #b #o #d.
+     ClInit(cid, sid, aid, '0', <'x509-root', rpk, sc>, kpk) @ #a
+     & Pend(cid, sid, pid, hs, gn, 'lost-root') @ #p
+     & Reveal(kpk) @ #b & OwnerVeto(aid, hs) @ #o & ClVeto(cid, sid, hs, 'root', rpk) @ #d & #p < #d
+     & not (Ex #r. Reveal(rpk) @ #r)
+     & not (Ex g p r1 r2 #j. OpSuccessor(aid, g, hs, p, 'lost-root', r1, r2) @ #j)"
+
+/* ------------------------------------------------------------ authenticity */
+
+// Helpers (reused below): which keys each path needs.
+lemma planned_needs_root_and_recovery [reuse]:
+  "All cid aid g gn rpk sc kpk rcn hs #i #k.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, rcn, 'planned', hs) @ #i & OpKeys(aid, g, rpk, kpk) @ #k
+   ==> (Ex r k #j. OpSuccessor(aid, gn, hs, rcn, 'planned', r, k) @ #j)
+     | (Ex #a #b. Reveal(rpk) @ #a & Reveal(kpk) @ #b)"
+
+lemma lost_root_needs_recovery [reuse]:
+  "All cid aid g gn rpk sc kpk rcn hs #i #k.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, rcn, 'lost-root', hs) @ #i & OpKeys(aid, g, rpk, kpk) @ #k
+   ==> (Ex r k #j. OpSuccessor(aid, gn, hs, rcn, 'lost-root', r, k) @ #j)
+     | (Ex #b. Reveal(kpk) @ #b)"
+
+// Main: a client whose current anchor is the operator's accepts a successor only if the operator made
+// it, or both the current root key and the recovery key were stolen, or (lost-root) the recovery key
+// was stolen and the owner's veto did not reach the client during the hold-down.
+lemma rotation_authentic:
+  "All cid aid g gn rpk sc kpk rcn path hs #i #k.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, rcn, path, hs) @ #i & OpKeys(aid, g, rpk, kpk) @ #k
+   ==> (Ex r k #j. OpSuccessor(aid, gn, hs, rcn, path, r, k) @ #j)
+     | (Ex #a #b. Reveal(rpk) @ #a & Reveal(kpk) @ #b)
+     | (path = 'lost-root' & (Ex #b. Reveal(kpk) @ #b) & not Monitored(cid, aid, hs, #i))"
+
+// Single key: the current root key (with any other generation's keys and the new root key) is not
+// enough. Nothing is assumed about the new root key.
+lemma root_key_alone_cannot_rotate:
+  "All cid aid g gn rpk sc kpk rcn path hs #i #k.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, rcn, path, hs) @ #i & OpKeys(aid, g, rpk, kpk) @ #k
+     & not (Ex #b. Reveal(kpk) @ #b)
+   ==> Ex r k #j. OpSuccessor(aid, gn, hs, rcn, path, r, k) @ #j"
+
+// Single key: the recovery key is not enough while the owner monitors (Monitored).
+lemma recovery_key_alone_cannot_rotate_if_monitored:
+  "All cid aid g gn rpk sc kpk rcn path hs #i #k.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, rcn, path, hs) @ #i & OpKeys(aid, g, rpk, kpk) @ #k
+     & not (Ex #a. Reveal(rpk) @ #a)
+   ==> (Ex r k #j. OpSuccessor(aid, gn, hs, rcn, path, r, k) @ #j)
+     | (path = 'lost-root' & not Monitored(cid, aid, hs, #i))"
+
+// Residual (Sec. 7.7 "What remains"): with only the recovery key, an attacker who keeps the owner's
+// veto from the victim for the whole hold-down completes a lost-root rotation, although the owner saw
+// the successor and vetoed it.
+lemma residual_recovery_key_and_blocked_veto:
+  exists-trace
+  "Ex cid aid g gn rpk sc kpk rcn hs #i #k #b #o.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, rcn, 'lost-root', hs) @ #i & OpKeys(aid, g, rpk, kpk) @ #k
+     & Reveal(kpk) @ #b & OwnerVeto(aid, hs) @ #o & #o < #i
+     & not (Ex #a. Reveal(rpk) @ #a)
+     & not (Ex gx p r1 r2 #j. OpSuccessor(aid, gx, hs, rcn, p, r1, r2) @ #j)"
+
+// With both keys the attacker rotates on the planned path (custody separation is the control).
+lemma residual_root_and_recovery_keys:
+  exists-trace
+  "Ex cid aid g gn rpk sc kpk rcn hs #i #k.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, rcn, 'planned', hs) @ #i & OpKeys(aid, g, rpk, kpk) @ #k
+     & not (Ex gx p r1 r2 #j. OpSuccessor(aid, gx, hs, rcn, p, r1, r2) @ #j)"
+
+/* ------------------------------------------------------------ availability against a root thief */
+
+// A planned successor of the operator is cancelled only with the recovery key.
+lemma planned_cancel_needs_recovery_key:
+  "All aid g gn hs rcn rpk kpk cid vs #j #k #c.
+     OpSuccessor(aid, gn, hs, rcn, 'planned', rpk, kpk) @ #j & OpKeys(aid, g, rpk, kpk) @ #k
+     & ClVeto(cid, vs, hs, 'recovery', kpk) @ #c
+   ==> Ex #r. Reveal(kpk) @ #r"
+
+// A root thief's veto of the operator's planned successor is ignored: the client still accepts it.
+lemma root_thief_veto_ignored_on_planned:
+  exists-trace
+  "Ex cid sid aid rpk sc kpk rcn hs #a #i #j #c #r.
+     ClInit(cid, sid, aid, '0', Root(rpk, sc), kpk) @ #a
+     & Accepted(cid, aid, '0', succ('0'), Root(rpk, sc), kpk, rcn, 'planned', hs) @ #i
+     & OpSuccessor(aid, succ('0'), hs, rcn, 'planned', rpk, kpk) @ #j
+     & ClVeto(cid, sid, hs, 'root', rpk) @ #c & #c < #i & Reveal(rpk) @ #r
+     & not (Ex #b. Reveal(kpk) @ #b)"
+
+// Revocation is availability only, by design: a revoked root never gets a planned successor through...
+lemma revocation_blocks_planned:
+  "All cid sid pid hs #i #r. Accept(cid, sid, pid, hs, 'planned') @ #i & ClRevoke(cid, sid) @ #r
+     ==> #i < #r"
+
+// ...and the revoked root's vetoes cannot block the owner's lost-root recovery.
+lemma revoked_root_cannot_cancel_recovery:
+  "All aid gn hs rcn rpk kpk cid sid #j #c #r.
+     OpSuccessor(aid, gn, hs, rcn, 'lost-root', rpk, kpk) @ #j
+     & ClRootVeto(cid, sid, hs) @ #c & ClRevoke(cid, sid) @ #r & #r < #c
+   ==> F"
+
+// The owner recovers from a stolen root: revocation, then the lost-root successor is accepted.
+lemma recovery_after_root_theft:
+  exists-trace
+  "Ex cid sid pid aid rpk sc kpk rcn hs #a #i #j #r #v.
+     ClInit(cid, sid, aid, '0', Root(rpk, sc), kpk) @ #a
+     & Accept(cid, sid, pid, hs, 'lost-root') @ #i
+     & Accepted(cid, aid, '0', succ('0'), Root(rpk, sc), kpk, rcn, 'lost-root', hs) @ #i
+     & OpSuccessor(aid, succ('0'), hs, rcn, 'lost-root', rpk, kpk) @ #j
+     & Reveal(rpk) @ #r & ClRevoke(cid, sid) @ #v & #v < #i
+     & not (Ex #b. Reveal(kpk) @ #b)"
+
+/* ------------------------------------------------------------ permanence, generations, scope */
+
+lemma cancelled_never_accepted:
+  "All cid sid pid hs path role k #i #c.
+     Accept(cid, sid, pid, hs, path) @ #i & ClVeto(cid, sid, hs, role, k) @ #c & #c < #i
+   ==> role = 'root' & path = 'planned'"
+
+lemma scope_cannot_grow:
+  "All cid aid g gn rpk sc kpk npk scn path hs #i.
+     Accepted(cid, aid, g, gn, Root(rpk, sc), kpk, Root(npk, scn), path, hs) @ #i
+   ==> (scn = sc) | (Ex r. sc = scn + r)"
+#endif
+
+/* ------------------------------------------------------------ generations (flag CHAIN) */
+
+// These hold for the rules alone, so they are proved without any restriction: restrictions only remove
+// traces, so an all-traces lemma proved without them also holds with them. (Under induction Tamarin
+// adds every restriction to the induction hypothesis, which exhausts memory in the full model.)
+#ifdef CHAIN
+lemma no_skip:
+  "All cid aid g gn rc kpk rcn path hs #i.
+     Accepted(cid, aid, g, gn, rc, kpk, rcn, path, hs) @ #i ==> gn = succ(g)"
+
+// Search order for generations_increase: the client's states and the induction
+// hypothesis first, not the signatures.
+tactic: chain
+presort: C
+prio:
+  regex "Produced\("
+prio:
+  regex "∥"
+prio:
+  regex "Cl\(.*#m2"
+prio:
+  regex "!Pending\(.*#m2"
+prio:
+  regex "Cl\(.*#m1"
+
+// The client holds one state at a time (Cl is an injective fact), and each state has a higher
+// generation than every state before it. Helper for no_rollback.
+lemma generations_increase [reuse, use_induction, heuristic={chain}]:
+  "All cid s1 s2 g1 g2 #m1 #m2. Produced(cid, s1, g1) @ #m1 & Produced(cid, s2, g2) @ #m2 & #m1 < #m2
+     ==> g1 << g2"
+
+lemma no_rollback [reuse]:
+  "All cid aid1 g1 gn1 rc1 k1 rcn1 p1 hs1 aid2 g2 gn2 rc2 k2 rcn2 p2 hs2 #i #j.
+     Accepted(cid, aid1, g1, gn1, rc1, k1, rcn1, p1, hs1) @ #i
+     & Accepted(cid, aid2, g2, gn2, rc2, k2, rcn2, p2, hs2) @ #j & #i < #j
+   ==> gn1 << gn2"
+
+lemma no_equivocation:
+  "All cid aid g1 g2 gn rc1 rc2 k1 k2 rcn1 rcn2 p1 p2 hs1 hs2 #i #j.
+     Accepted(cid, aid, g1, gn, rc1, k1, rcn1, p1, hs1) @ #i
+     & Accepted(cid, aid, g2, gn, rc2, k2, rcn2, p2, hs2) @ #j
+   ==> #i = #j"
+#endif
+
+end

@@ -1,0 +1,374 @@
+{
+  "as": "policy.json",
+  "description": "Regression found by differential fuzzing of two implementations. Must-attest requirements (§17) must match the attempted name after §1.4 normalization. The Go ApplyRequirement compares the raw attempted name, so an uppercase or trailing-dot name escapes an enforce-mode requirement (anti-stripping bypass).",
+  "spec": [
+    "§1.4: \"A verifier normalizes a name it receives from its own side (SNI, its own `peerName` or `audience`) by: ... 2. removing exactly one trailing `.` ... 3. lowercasing ASCII letters.\"",
+    "§17.2: \"the requirement in force is the one whose `names` cover the name (§1.4 wildcard rules)\"",
+    "§17.3: \"in `enforce` mode → `dca-absent`, class `rejected`.\""
+  ],
+  "now": 1796126400000,
+  "root": "root",
+  "nodeCases": [],
+  "signatureCases": [],
+  "requireCases": [
+    {
+      "name": "enforce requirement, attempted name in uppercase, transport failure",
+      "document": "require-enforce",
+      "attempt": {
+        "name": "API.example.test",
+        "port": 443,
+        "binding": "tls-frame",
+        "outcome": "protocol-error"
+      },
+      "expect": "dca-absent",
+      "differential": {
+        "ts": "dca-absent",
+        "go": "protocol-error"
+      }
+    },
+    {
+      "name": "enforce requirement, attempted name with a trailing dot, transport failure",
+      "document": "require-enforce",
+      "attempt": {
+        "name": "api.example.test.",
+        "port": 443,
+        "binding": "tls-frame",
+        "outcome": "protocol-error"
+      },
+      "expect": "dca-absent",
+      "differential": {
+        "ts": "dca-absent",
+        "go": "protocol-error"
+      }
+    },
+    {
+      "name": "wildcard requirement, attempted name with a trailing dot, transport failure",
+      "document": "require-enforce",
+      "attempt": {
+        "name": "db.svc.example.test.",
+        "port": 443,
+        "binding": "tls-frame",
+        "outcome": "timeout"
+      },
+      "expect": "dca-absent",
+      "differential": {
+        "ts": "dca-absent",
+        "go": "timeout"
+      }
+    },
+    {
+      "name": "enforce requirement, uppercase name, weaker binding",
+      "document": "require-enforce",
+      "attempt": {
+        "name": "API.EXAMPLE.TEST",
+        "port": 443,
+        "binding": "http",
+        "outcome": "ok"
+      },
+      "expect": "binding-too-weak",
+      "differential": {
+        "ts": "binding-too-weak",
+        "go": "ok"
+      }
+    }
+  ],
+  "anchors": [
+    {
+      "name": "own",
+      "names": [
+        "*.example.test"
+      ],
+      "root": "root",
+      "trust": [
+        "epoch-v1",
+        "revocations-fresh"
+      ],
+      "anchorId": "1d0b2ce1f8aa3268e1f5e882819a108d9b0be4764307cd34cafcc887c79d9b9f"
+    },
+    {
+      "name": "partner",
+      "names": [
+        "*.partner.test"
+      ],
+      "root": "partner-root",
+      "trust": [
+        "partner-epoch-v1",
+        "partner-revocations-fresh"
+      ],
+      "anchorId": "5098cac6f2e294797cb3c0842347c48eea4e49adc17bfde1330118c381e48aea"
+    }
+  ],
+  "allow": [
+    {
+      "anchorId": "1d0b2ce1f8aa3268e1f5e882819a108d9b0be4764307cd34cafcc887c79d9b9f",
+      "kind": "node",
+      "id": "hooks1"
+    },
+    {
+      "anchorId": "1d0b2ce1f8aa3268e1f5e882819a108d9b0be4764307cd34cafcc887c79d9b9f",
+      "kind": "node",
+      "id": "replica1"
+    }
+  ],
+  "messageCases": [],
+  "peerCases": [],
+  "documents": {
+    "epoch-v1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 323,
+        "notBefore": "2026-11-11T12:00:00.000Z",
+        "notAfter": "2026-12-21T12:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "b07f916c780e35ebaa5d813dd46bd161914d21aca80457fc8a90e9c7d40e302f": {
+            "keyId": "b07f916c780e35ebaa5d813dd46bd161914d21aca80457fc8a90e9c7d40e302f",
+            "algorithm": "ed25519",
+            "publicKey": "yrc7LWRm-8_kls2V8n-iQZEHDjwuudDiESzYLVCv08M"
+          },
+          "aca55d61e737218d50fdf94e8cf89d922075f77d120dc3ae8345180daf6e0dc3": {
+            "keyId": "aca55d61e737218d50fdf94e8cf89d922075f77d120dc3ae8345180daf6e0dc3",
+            "algorithm": "ed25519",
+            "publicKey": "HvWuMwYfTqB1aYvuX0hh_7GcupOlbVB56AZxcHCsgik"
+          }
+        },
+        "authorities": [
+          {
+            "name": "own-node-ca",
+            "keyIds": [
+              "b07f916c780e35ebaa5d813dd46bd161914d21aca80457fc8a90e9c7d40e302f",
+              "aca55d61e737218d50fdf94e8cf89d922075f77d120dc3ae8345180daf6e0dc3"
+            ],
+            "threshold": 2,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ]
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "07e63af37ac2a7f3d11de9f95f716ee11f30fccbc25c499cd72ffb70c4d3bf99",
+          "sig": "HSKH3rBqkTdOKWuBbFRyNJ7t28nsxzkK50jBw4Ggcadb2OstaAnla7Ggp2WDyM2NcVsLiUbQ-l4TWJoCTB9kBA"
+        }
+      ]
+    },
+    "partner-epoch-v1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 323,
+        "notBefore": "2026-11-11T12:00:00.000Z",
+        "notAfter": "2026-12-21T12:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "dc3d339651b44a5da309e12ee9ba7f359c9a2f6c16c3849f59b0c085463b67b9": {
+            "keyId": "dc3d339651b44a5da309e12ee9ba7f359c9a2f6c16c3849f59b0c085463b67b9",
+            "algorithm": "ed25519",
+            "publicKey": "NQ7IybzTuAQo7IqZpOSRu_N5dFySp19Ab30yLtkpR2w"
+          },
+          "dde86ca6806fa8c4b4365a2ae91bd30c3d621c9937c441bc41c62f390f63068e": {
+            "keyId": "dde86ca6806fa8c4b4365a2ae91bd30c3d621c9937c441bc41c62f390f63068e",
+            "algorithm": "ed25519",
+            "publicKey": "YTtfBF2JelLicnan4IJFwI-a6v4n-7MZCEhDwhdwaSU"
+          }
+        },
+        "authorities": [
+          {
+            "name": "partner-node-ca",
+            "keyIds": [
+              "dc3d339651b44a5da309e12ee9ba7f359c9a2f6c16c3849f59b0c085463b67b9",
+              "dde86ca6806fa8c4b4365a2ae91bd30c3d621c9937c441bc41c62f390f63068e"
+            ],
+            "threshold": 2,
+            "constraints": {
+              "domains": [
+                "partner.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ]
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "2cb3a70037cb102e13b80b4f42b26df6b6aa935f0312b67935be8fdd9027a239",
+          "sig": "3cpUK9wbaIHMyEqS6WmMXuVtPvaH7f4SETtdDTAhRA8HALWtbzzR0lYqLeqmD7jynK2Yr2bclxfvrZ7HnNcdBA"
+        }
+      ]
+    },
+    "partner-revocations-fresh": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "ee7c7e538f81b0bac546ab390d2f5cb508a63d4a02c4575b336136fce84c3960",
+          "sig": "VinzsKeBiARvO7QA6S1dhIIsgPhVAZ5pglA8duc5Ebj69ELf7epJwtCN-h7JHBLjSVx8Qj5Fi-wL1uX2-1yPCg"
+        }
+      ]
+    },
+    "partner-root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "78f9f0b81367cb22b92847c82cdc9bc2ddf7a891a5d06907efeb250cb5bd7f71": {
+            "keyId": "78f9f0b81367cb22b92847c82cdc9bc2ddf7a891a5d06907efeb250cb5bd7f71",
+            "algorithm": "ed25519",
+            "publicKey": "tzDD1v9PsLRBvogIzxO92fpgm9pP2f1yy3U8UUx3QmE"
+          },
+          "2cb3a70037cb102e13b80b4f42b26df6b6aa935f0312b67935be8fdd9027a239": {
+            "keyId": "2cb3a70037cb102e13b80b4f42b26df6b6aa935f0312b67935be8fdd9027a239",
+            "algorithm": "ed25519",
+            "publicKey": "E4aFguDTm8soUpB9x2qRsmjoRzTTcnxKM4SZSMuAnnM"
+          },
+          "ee7c7e538f81b0bac546ab390d2f5cb508a63d4a02c4575b336136fce84c3960": {
+            "keyId": "ee7c7e538f81b0bac546ab390d2f5cb508a63d4a02c4575b336136fce84c3960",
+            "algorithm": "ed25519",
+            "publicKey": "gHPf3dR278VvUXLBw-iVXqVgcMmkUrRB7oR8ZWW-VDY"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "78f9f0b81367cb22b92847c82cdc9bc2ddf7a891a5d06907efeb250cb5bd7f71"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "2cb3a70037cb102e13b80b4f42b26df6b6aa935f0312b67935be8fdd9027a239"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "ee7c7e538f81b0bac546ab390d2f5cb508a63d4a02c4575b336136fce84c3960"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "78f9f0b81367cb22b92847c82cdc9bc2ddf7a891a5d06907efeb250cb5bd7f71",
+          "sig": "qJwLzpjHwJ-HxuBtghkJL3_pyuJtfGi1Gl0ftVSTPPck0FbLYsxllBlHj7xybpmZfdIlq3m-r5j2InTyXB8ZCQ"
+        }
+      ]
+    },
+    "require-enforce": {
+      "signed": {
+        "_type": "dsign/require",
+        "specVersion": 1,
+        "names": [
+          "api.example.test",
+          "*.svc.example.test"
+        ],
+        "ports": [
+          443
+        ],
+        "minBinding": "tls-frame",
+        "mode": "enforce",
+        "notBefore": "2026-11-30T12:00:00.000Z",
+        "expires": "2026-12-31T12:00:00.000Z"
+      },
+      "signatures": [
+        {
+          "keyId": "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c",
+          "sig": "dX37hkmSr4odH6GGQi6UUIF55nUBoDasIoRWP5lg8gU2sa8jDTWQp2RGQErCmyErL6GUXf77cmni0vRX0ZybDQ"
+        }
+      ]
+    },
+    "revocations-fresh": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "56da6a76adc5b6202909171a7837dd10b150ecc3e26ffc956631d1a93f19e9de",
+          "sig": "e-4P6WiXd5c7AKnuwSICa-bFhCypS4ymuPlZ48eIeBz1cn7mBAjQoJYR7d8Ol8tVhjuyS_2VP6CObzQckSSLCw"
+        }
+      ]
+    },
+    "root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c": {
+            "keyId": "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c",
+            "algorithm": "ed25519",
+            "publicKey": "PlmEz2iyuEgRNr_g-KkbGCEgIYIgbi3TDoHlrmNT43Q"
+          },
+          "07e63af37ac2a7f3d11de9f95f716ee11f30fccbc25c499cd72ffb70c4d3bf99": {
+            "keyId": "07e63af37ac2a7f3d11de9f95f716ee11f30fccbc25c499cd72ffb70c4d3bf99",
+            "algorithm": "ed25519",
+            "publicKey": "WnqamwOpF7oaK03d8l4MQHweu7Mk8sBiknAlXOq6mqk"
+          },
+          "56da6a76adc5b6202909171a7837dd10b150ecc3e26ffc956631d1a93f19e9de": {
+            "keyId": "56da6a76adc5b6202909171a7837dd10b150ecc3e26ffc956631d1a93f19e9de",
+            "algorithm": "ed25519",
+            "publicKey": "vXylNPuRU0Y27_P05glWOElGARrriF3t_G05kEIlT8w"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "07e63af37ac2a7f3d11de9f95f716ee11f30fccbc25c499cd72ffb70c4d3bf99"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "56da6a76adc5b6202909171a7837dd10b150ecc3e26ffc956631d1a93f19e9de"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c",
+          "sig": "h379T87Tt6s4K-dSH2429U3sII6OthzowusAbJGma3mYySt8UvqDpEzYLRdEruDO-B9lUbnSyzxwARH-XhisBA"
+        }
+      ]
+    }
+  }
+}

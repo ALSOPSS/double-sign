@@ -1,0 +1,387 @@
+{
+  "as": "policy.json",
+  "description": "Added because check-deletion mutation testing (scripts/mutation/mutate.mjs) found the check untested: deleting it changed no vector outcome. Fixed seeds and clock: regenerate with scripts/mutation/regressions.mjs. Scoped anchors (protocol §16.1): two anchors scoped to the same pattern, so a sender name both match is a configuration error. Format and evaluation as policy.json (messageCases over a scoped verifier built from `anchors`, allow policy `allow`).",
+  "spec": [
+    "§16.1: \"Two anchors matching equally is a configuration error → `malformed`.\""
+  ],
+  "now": 1796126400000,
+  "root": "own-root",
+  "nodeCases": [],
+  "signatureCases": [],
+  "requireCases": [],
+  "peerCases": [],
+  "anchors": [
+    {
+      "name": "own",
+      "names": [
+        "*.example.test"
+      ],
+      "root": "own-root",
+      "trust": [
+        "own-epoch-v1",
+        "own-revocations-v1"
+      ],
+      "anchorId": "485339df1c7de45f834506dd0255694e09badd485bdfcd8cb27c5b06f180ef29"
+    },
+    {
+      "name": "partner",
+      "names": [
+        "*.example.test"
+      ],
+      "root": "partner-root",
+      "trust": [
+        "partner-epoch-v1",
+        "partner-revocations-v1"
+      ],
+      "anchorId": "ac4f96b2d75e9817b804b656b1706b97cdbd5de6b438ac6137b71e1e9e0b4849"
+    }
+  ],
+  "allow": [
+    {
+      "anchorId": "485339df1c7de45f834506dd0255694e09badd485bdfcd8cb27c5b06f180ef29",
+      "kind": "node",
+      "id": "hooks1"
+    }
+  ],
+  "messageCases": [
+    {
+      "name": "two anchors claim the sender name equally",
+      "steps": [
+        {
+          "facts": {
+            "audience": "orders.receiver.test",
+            "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+          },
+          "frame": "own-message-hooks1",
+          "expect": "malformed"
+        }
+      ]
+    }
+  ],
+  "documents": {
+    "own-root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "c870b3457badd8caae95487db94f7b419f52d46c036a47f4563536d7afbe4104": {
+            "keyId": "c870b3457badd8caae95487db94f7b419f52d46c036a47f4563536d7afbe4104",
+            "algorithm": "ed25519",
+            "publicKey": "s-03_SqF4hKgVYeOtVo3K_dDwbE0TNEjN7jqKWicH_c"
+          },
+          "5aba224a6af0c62b42fb6b6dd3b630b5d89dcdb21b6d0d83c9e839daf91904fd": {
+            "keyId": "5aba224a6af0c62b42fb6b6dd3b630b5d89dcdb21b6d0d83c9e839daf91904fd",
+            "algorithm": "ed25519",
+            "publicKey": "mzhmmj7l9WWemAbGwgKC3nQG_qYeaiqAyHcI_1WxMOw"
+          },
+          "62c7ead1e3d70bccc889b48b9abc177feea989bdf8c685b7f4a551d5cd7e5c65": {
+            "keyId": "62c7ead1e3d70bccc889b48b9abc177feea989bdf8c685b7f4a551d5cd7e5c65",
+            "algorithm": "ed25519",
+            "publicKey": "uYwVkzCIsCgzlCK1deEvNQz6oJvl-uZSU1UNchy_NUk"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "c870b3457badd8caae95487db94f7b419f52d46c036a47f4563536d7afbe4104"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "5aba224a6af0c62b42fb6b6dd3b630b5d89dcdb21b6d0d83c9e839daf91904fd"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "62c7ead1e3d70bccc889b48b9abc177feea989bdf8c685b7f4a551d5cd7e5c65"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "c870b3457badd8caae95487db94f7b419f52d46c036a47f4563536d7afbe4104",
+          "sig": "TBBNkWctyBbSJ05r_dYcvfX3MzjGUUlzIy6b-u_QgoZDQ_BkWccLRP--IGmjCvJjhkC8lLin1ABEJmE0N5vjBQ"
+        }
+      ]
+    },
+    "own-epoch-v1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 323,
+        "notBefore": "2026-11-11T12:00:00.000Z",
+        "notAfter": "2026-12-21T12:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "0941d3ae6ff2746fc545dd5f9c0e9c79dd0b1bac874d92fb7e733c7a8751cd1b": {
+            "keyId": "0941d3ae6ff2746fc545dd5f9c0e9c79dd0b1bac874d92fb7e733c7a8751cd1b",
+            "algorithm": "ed25519",
+            "publicKey": "WJDCMuRbpuShoNiBZ4Hcf5V7Pdmucs5hDNoubvZmqdY"
+          }
+        },
+        "authorities": [
+          {
+            "name": "own-node-ca",
+            "keyIds": [
+              "0941d3ae6ff2746fc545dd5f9c0e9c79dd0b1bac874d92fb7e733c7a8751cd1b"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ]
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "5aba224a6af0c62b42fb6b6dd3b630b5d89dcdb21b6d0d83c9e839daf91904fd",
+          "sig": "P4vn_j5GuDOZRTnPsHVS1DpW-pv62B_w5c75D1O7q_Ot5qKWdaCw8tSv7OwVRMg0GOnIV7ry-MH5pUhrSKkuBQ"
+        }
+      ]
+    },
+    "own-revocations-v1": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "62c7ead1e3d70bccc889b48b9abc177feea989bdf8c685b7f4a551d5cd7e5c65",
+          "sig": "q0aYOQLbHtWjnSCwS2z-dk8KsHZSYDhuIHQpD3QunKrG8d0bmEZb9poTJJ1RXZ99f6o5gfHQrDyQ_lQJbOmiDQ"
+        }
+      ]
+    },
+    "own-message-hooks1": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "5b3975651c3cab92d044c096dc30a1c2",
+          "authority": "own-node-ca",
+          "epoch": 323,
+          "nodeId": "hooks1",
+          "nodeKey": {
+            "keyId": "29b5e22cb06f9ebbfc258a4cabdcacac8597bf223982c70c200661cd3abe809f",
+            "algorithm": "ed25519",
+            "publicKey": "WBaW6ps8n6wUQtUCH91Pj5LpbtVgkwqqL5xa5Zx7Mo4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "hooks.example.test"
+            }
+          ],
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "0941d3ae6ff2746fc545dd5f9c0e9c79dd0b1bac874d92fb7e733c7a8751cd1b",
+            "sig": "1KRzJ-nTV4dGES96HvJ9ZZXZ-kCN_QSR3zmnqsajTqNuePFoLQWL_kiQQLiE55TTFjAjp56jDnZwuium6iChBw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/message-attestation",
+          "specVersion": 1,
+          "credentialSerial": "5b3975651c3cab92d044c096dc30a1c2",
+          "serverName": "hooks.example.test",
+          "audience": "orders.receiver.test",
+          "contentSha256": "Anfzg0MZOYUN5LTAr7D-wBOCIpQPahIR-6CZsUlUIU0",
+          "messageId": "AwMDAwMDAwMDAwMDAwMDAw",
+          "timestamp": "2026-12-01T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "29b5e22cb06f9ebbfc258a4cabdcacac8597bf223982c70c200661cd3abe809f",
+            "sig": "R0b12g2Ydlr32QgEJT-uDF_TaoI72b972x2eMIGBtq9e29vJ4dtN-nnWjToeCi-oMdk6Ujy1vOHYeJiYSnHsCw"
+          }
+        ]
+      }
+    },
+    "partner-root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "6c015461ea5b522cdf1f1b52d01312dc01645f9aa77333f625bf44dbac4361c8": {
+            "keyId": "6c015461ea5b522cdf1f1b52d01312dc01645f9aa77333f625bf44dbac4361c8",
+            "algorithm": "ed25519",
+            "publicKey": "nWrlZDZcQk6QB_HWBwbdFJ9Z6CKiscjG9DF9xqv6LmY"
+          },
+          "5a251b1ed6cb94975c9f1564a9ec7860d2cf30178fb830abd56b537be27263a1": {
+            "keyId": "5a251b1ed6cb94975c9f1564a9ec7860d2cf30178fb830abd56b537be27263a1",
+            "algorithm": "ed25519",
+            "publicKey": "_SlM4E5gOvpw2Ik-sHV2X6AypAdzJFkaSi6pR1An3TI"
+          },
+          "82df7b4dca0fd9e9036e5add44680514eae21c30cb71d1eb47f99a954a12026d": {
+            "keyId": "82df7b4dca0fd9e9036e5add44680514eae21c30cb71d1eb47f99a954a12026d",
+            "algorithm": "ed25519",
+            "publicKey": "VlaA_GQFwnPiBYYlgMyICmHmU5LwU0tzxe6eYnfmk_s"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "6c015461ea5b522cdf1f1b52d01312dc01645f9aa77333f625bf44dbac4361c8"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "5a251b1ed6cb94975c9f1564a9ec7860d2cf30178fb830abd56b537be27263a1"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "82df7b4dca0fd9e9036e5add44680514eae21c30cb71d1eb47f99a954a12026d"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "6c015461ea5b522cdf1f1b52d01312dc01645f9aa77333f625bf44dbac4361c8",
+          "sig": "K5goztJhlF7M-TXXOm_TqpZO9s5HPSxGhjC0CJYjQMfEMGLGg4kW2C5q-nb4qtHsnTF_lfH4YL8gw_Cnps_hCw"
+        }
+      ]
+    },
+    "partner-epoch-v1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 323,
+        "notBefore": "2026-11-11T12:00:00.000Z",
+        "notAfter": "2026-12-21T12:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "72224e5ee825f01d72f8e8842d4ffa641a5e3a1e6805a8fbadd2c8e702142e5c": {
+            "keyId": "72224e5ee825f01d72f8e8842d4ffa641a5e3a1e6805a8fbadd2c8e702142e5c",
+            "algorithm": "ed25519",
+            "publicKey": "mMLKB_gZ3NEqk8UavJluEgj79YckINDEFhqEJGCAkIg"
+          }
+        },
+        "authorities": [
+          {
+            "name": "partner-node-ca",
+            "keyIds": [
+              "72224e5ee825f01d72f8e8842d4ffa641a5e3a1e6805a8fbadd2c8e702142e5c"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ]
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "5a251b1ed6cb94975c9f1564a9ec7860d2cf30178fb830abd56b537be27263a1",
+          "sig": "MwWFvLb9RCcbKiAIbZnoc5kCcSDkQeqcVS8aidItIvb1mEUAg64i-VWN-KgljGhzudaRuw-gvXIPSOACgn95Cw"
+        }
+      ]
+    },
+    "partner-revocations-v1": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "82df7b4dca0fd9e9036e5add44680514eae21c30cb71d1eb47f99a954a12026d",
+          "sig": "0D6-tMyr_gXICOq99_D2PbDGgoz967soWeDlSBF8AQXXtNuJ2m2LaXgK14M5zRQr6UEojC9LtbQTuZQTonlVBg"
+        }
+      ]
+    },
+    "partner-message-hooks1": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "7f3fa48ca885678134842fa7456f3ece",
+          "authority": "partner-node-ca",
+          "epoch": 323,
+          "nodeId": "hooks1",
+          "nodeKey": {
+            "keyId": "df0766eb546edfde9282f35d37c502b26f5aa02f44816e6e28f513a97893295d",
+            "algorithm": "ed25519",
+            "publicKey": "ltguV78Yn3x8alJV9v14QStsLwnrCI54LMnMAix1b8M"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "hooks.example.test"
+            }
+          ],
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "72224e5ee825f01d72f8e8842d4ffa641a5e3a1e6805a8fbadd2c8e702142e5c",
+            "sig": "7k50uaVRvgPkhB3_f8NVH8wRMl3MRaXO78VOYP1cz6gmg_pyhzhLuQZ5PJvmrJbYnDerpNCm3TqR2bhbDymOAQ"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/message-attestation",
+          "specVersion": 1,
+          "credentialSerial": "7f3fa48ca885678134842fa7456f3ece",
+          "serverName": "hooks.example.test",
+          "audience": "orders.receiver.test",
+          "contentSha256": "Anfzg0MZOYUN5LTAr7D-wBOCIpQPahIR-6CZsUlUIU0",
+          "messageId": "AwMDAwMDAwMDAwMDAwMDAw",
+          "timestamp": "2026-12-01T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "df0766eb546edfde9282f35d37c502b26f5aa02f44816e6e28f513a97893295d",
+            "sig": "KtcfxxLd7vnTZvOtuuzQnUXsUhWHej_nQn8Q6dolZeSDkEM0COfpFLpRrzMdiEuZ8mvrCYXzLPvvmmaJya9yAQ"
+          }
+        ]
+      }
+    }
+  }
+}

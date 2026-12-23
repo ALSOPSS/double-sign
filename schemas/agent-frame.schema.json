@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:agent-frame",
+  "title": "Agent frame (protocol §6.5)",
+  "type": "object",
+  "required": [
+    "delegation",
+    "credential",
+    "proof"
+  ],
+  "properties": {
+    "delegation": {
+      "$ref": "urn:dsign:schema:v1:node-delegation"
+    },
+    "credential": {
+      "$ref": "urn:dsign:schema:v1:agent-credential"
+    },
+    "proof": {
+      "$ref": "urn:dsign:schema:v1:agent-proof"
+    },
+    "trust": {
+      "$ref": "urn:dsign:schema:v1:trust-update"
+    }
+  }
+}

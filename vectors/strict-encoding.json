@@ -1,0 +1,5392 @@
+{
+  "description": "protocol §1 and §1.1 strict encoding. Each negative case differs from the case named in `variantOf` by exactly one defect. json.cases: parse the UTF-8 bytes `hex` (`text` is the same bytes as a string, when they are valid UTF-8) as a received document; expect ok and canonicalize(parsed) === `canonical`, or the failure code. base64url.cases: decode `value` as a field of exactly `bytes` bytes (any length when absent); expect ok with the decoded bytes `hex`, or the code. hex.cases: lowercase hex of exactly `bytes` bytes. time.cases: parse `value`; expect ok with `ms` since the Unix epoch, or the code. names.cases: normalize `value` as a DNS name (a `*.` pattern when `wildcard`); expect ok with `normalized`, or the code. addresses.cases: parse `value` as an address or a network (`kind`); expect ok with `version`, the address bytes `hex` and `prefix`, or the code. Every signed document and frame is in `documents`; `root`, `trust`, `document` and `frame` name entries there. epochCases: apply `document` as an epoch update to a store holding only `root`, at `now`. nodeCases: store = `root` + `trust` (an epoch and a current revocation list); verify `frame` with server `facts` (binary facts base64url) at the case `now` or the file `now`, default policy (clock skew 300 s). peerCases: as nodeCases in peer mode (facts.peerName is the verifier's own name; certificateDerB64 '' = no certificate). messageCases: one message receiver per case that allows every sender, verify `frame` with { audience, contentB64 }.",
+  "now": 1781524800000,
+  "clockSkewSeconds": 300,
+  "limits": {
+    "maxJsonDepth": 32,
+    "maxGraceSeconds": 31557600,
+    "maxLifetimeSeconds": 315576000
+  },
+  "json": {
+    "cases": [
+      {
+        "name": "integer",
+        "hex": "7b226e223a317d",
+        "text": "{\"n\":1}",
+        "expect": "ok",
+        "canonical": "{\"n\":1}"
+      },
+      {
+        "name": "fraction 1.0",
+        "hex": "7b226e223a312e307d",
+        "text": "{\"n\":1.0}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "exponent 1e0",
+        "hex": "7b226e223a3165307d",
+        "text": "{\"n\":1e0}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "exponent 1E0",
+        "hex": "7b226e223a3145307d",
+        "text": "{\"n\":1E0}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "leading zero 01",
+        "hex": "7b226e223a30317d",
+        "text": "{\"n\":01}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "leading plus",
+        "hex": "7b226e223a2b317d",
+        "text": "{\"n\":+1}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "zero",
+        "hex": "7b226e223a307d",
+        "text": "{\"n\":0}",
+        "expect": "ok",
+        "canonical": "{\"n\":0}"
+      },
+      {
+        "name": "negative zero",
+        "hex": "7b226e223a2d307d",
+        "text": "{\"n\":-0}",
+        "variantOf": "zero",
+        "expect": "malformed"
+      },
+      {
+        "name": "largest safe integer",
+        "hex": "7b226e223a393030373139393235343734303939317d",
+        "text": "{\"n\":9007199254740991}",
+        "expect": "ok",
+        "canonical": "{\"n\":9007199254740991}"
+      },
+      {
+        "name": "2^53",
+        "hex": "7b226e223a393030373139393235343734303939327d",
+        "text": "{\"n\":9007199254740992}",
+        "variantOf": "largest safe integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "smallest safe integer",
+        "hex": "7b226e223a2d393030373139393235343734303939317d",
+        "text": "{\"n\":-9007199254740991}",
+        "expect": "ok",
+        "canonical": "{\"n\":-9007199254740991}"
+      },
+      {
+        "name": "-2^53",
+        "hex": "7b226e223a2d393030373139393235343734303939327d",
+        "text": "{\"n\":-9007199254740992}",
+        "variantOf": "smallest safe integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "null member kept",
+        "hex": "7b2261223a6e756c6c7d",
+        "text": "{\"a\":null}",
+        "expect": "ok",
+        "canonical": "{\"a\":null}"
+      },
+      {
+        "name": "two-byte UTF-8",
+        "hex": "7b2273223a22c3a9227d",
+        "text": "{\"s\":\"é\"}",
+        "expect": "ok",
+        "canonical": "{\"s\":\"é\"}"
+      },
+      {
+        "name": "invalid UTF-8: Latin-1 byte",
+        "hex": "7b2273223a22e9227d",
+        "variantOf": "two-byte UTF-8",
+        "expect": "malformed"
+      },
+      {
+        "name": "invalid UTF-8: truncated sequence",
+        "hex": "7b2273223a22c3227d",
+        "variantOf": "two-byte UTF-8",
+        "expect": "malformed"
+      },
+      {
+        "name": "invalid UTF-8: overlong encoding of \"/\"",
+        "hex": "7b2273223a22c0af227d",
+        "variantOf": "two-byte UTF-8",
+        "expect": "malformed"
+      },
+      {
+        "name": "invalid UTF-8: encoded surrogate U+D800",
+        "hex": "7b2273223a22eda080227d",
+        "variantOf": "two-byte UTF-8",
+        "expect": "malformed"
+      },
+      {
+        "name": "byte order mark",
+        "hex": "efbbbf7b226e223a317d",
+        "text": "﻿{\"n\":1}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "escaped surrogate pair",
+        "hex": "7b2273223a225c75643833645c7564653030227d",
+        "text": "{\"s\":\"\\ud83d\\ude00\"}",
+        "expect": "ok",
+        "canonical": "{\"s\":\"😀\"}"
+      },
+      {
+        "name": "escaped lone high surrogate",
+        "hex": "7b2273223a225c7564383364227d",
+        "text": "{\"s\":\"\\ud83d\"}",
+        "variantOf": "escaped surrogate pair",
+        "expect": "malformed"
+      },
+      {
+        "name": "escaped lone low surrogate",
+        "hex": "7b2273223a225c7564653030227d",
+        "text": "{\"s\":\"\\ude00\"}",
+        "variantOf": "escaped surrogate pair",
+        "expect": "malformed"
+      },
+      {
+        "name": "escaped surrogates reversed",
+        "hex": "7b2273223a225c75646530305c7564383364227d",
+        "text": "{\"s\":\"\\ude00\\ud83d\"}",
+        "variantOf": "escaped surrogate pair",
+        "expect": "malformed"
+      },
+      {
+        "name": "escaped lone surrogate in a key",
+        "hex": "7b225c7564383364223a317d",
+        "text": "{\"\\ud83d\":1}",
+        "variantOf": "escaped surrogate pair",
+        "expect": "malformed"
+      },
+      {
+        "name": "nesting depth 32",
+        "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b315d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+        "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+        "expect": "ok",
+        "canonical": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+      },
+      {
+        "name": "nesting depth 33",
+        "hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b315d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+        "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+        "variantOf": "nesting depth 32",
+        "expect": "malformed"
+      },
+      {
+        "name": "distinct keys",
+        "hex": "7b2261223a312c2262223a327d",
+        "text": "{\"a\":1,\"b\":2}",
+        "expect": "ok",
+        "canonical": "{\"a\":1,\"b\":2}"
+      },
+      {
+        "name": "duplicate key",
+        "hex": "7b2261223a312c2261223a327d",
+        "text": "{\"a\":1,\"a\":2}",
+        "variantOf": "distinct keys",
+        "expect": "malformed"
+      },
+      {
+        "name": "duplicate key after unescaping",
+        "hex": "7b2261223a312c225c7530303631223a327d",
+        "text": "{\"a\":1,\"\\u0061\":2}",
+        "variantOf": "distinct keys",
+        "expect": "malformed"
+      },
+      {
+        "name": "\"__proto__\" is an ordinary key",
+        "hex": "7b225f5f70726f746f5f5f223a317d",
+        "text": "{\"__proto__\":1}",
+        "expect": "ok",
+        "canonical": "{\"__proto__\":1}"
+      },
+      {
+        "name": "JSON whitespace",
+        "hex": "207b09226e22203a0d0a31207d20",
+        "text": " {\t\"n\" :\r\n1 } ",
+        "expect": "ok",
+        "canonical": "{\"n\":1}"
+      },
+      {
+        "name": "non-JSON whitespace U+00A0",
+        "hex": "7bc2a0226e223a317d",
+        "text": "{ \"n\":1}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "trailing data",
+        "hex": "7b226e223a317d78",
+        "text": "{\"n\":1}x",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "trailing comma",
+        "hex": "7b226e223a312c7d",
+        "text": "{\"n\":1,}",
+        "variantOf": "integer",
+        "expect": "malformed"
+      },
+      {
+        "name": "raw control character in a string",
+        "hex": "7b2273223a226101227d",
+        "text": "{\"s\":\"a\u0001\"}",
+        "variantOf": "control characters escaped",
+        "expect": "malformed"
+      },
+      {
+        "name": "key order is UTF-16 code unit order",
+        "hex": "7b22efbfbf223a312c22f09f9880223a322c22c3a9223a332c227a223a342c225a223a352c225f223a367d",
+        "text": "{\"￿\":1,\"😀\":2,\"é\":3,\"z\":4,\"Z\":5,\"_\":6}",
+        "expect": "ok",
+        "canonical": "{\"Z\":5,\"_\":6,\"z\":4,\"é\":3,\"😀\":2,\"￿\":1}"
+      },
+      {
+        "name": "control characters escaped",
+        "hex": "7b2273223a22615c7530303031227d",
+        "text": "{\"s\":\"a\\u0001\"}",
+        "expect": "ok",
+        "canonical": "{\"s\":\"a\\u0001\"}"
+      },
+      {
+        "name": "escapes: short forms, lowercase \\u00xx, \"/\" and DEL and U+2028 raw",
+        "hex": "7b2273223a225c75303030305c625c745c6e5c665c725c75303031465c225c5c5c2f5c75303037665c7532303238227d",
+        "text": "{\"s\":\"\\u0000\\b\\t\\n\\f\\r\\u001F\\\"\\\\\\/\\u007f\\u2028\"}",
+        "expect": "ok",
+        "canonical": "{\"s\":\"\\u0000\\b\\t\\n\\f\\r\\u001f\\\"\\\\/ \"}"
+      },
+      {
+        "name": "raw U+2028 and U+2029 stay raw",
+        "hex": "7b2273223a22e280a8e280a9227d",
+        "text": "{\"s\":\"  \"}",
+        "expect": "ok",
+        "canonical": "{\"s\":\"  \"}"
+      },
+      {
+        "name": "no Unicode normalization: e + combining acute",
+        "hex": "7b2273223a2265cc81227d",
+        "text": "{\"s\":\"é\"}",
+        "expect": "ok",
+        "canonical": "{\"s\":\"é\"}"
+      }
+    ]
+  },
+  "base64url": {
+    "cases": [
+      {
+        "name": "32-byte field",
+        "value": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+        "bytes": 32,
+        "expect": "ok",
+        "hex": "fbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfb"
+      },
+      {
+        "name": "32-byte field, non-zero trailing bits",
+        "value": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_t",
+        "bytes": 32,
+        "variantOf": "32-byte field",
+        "expect": "malformed"
+      },
+      {
+        "name": "32-byte field, \"=\" padding",
+        "value": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s=",
+        "bytes": 32,
+        "variantOf": "32-byte field",
+        "expect": "malformed"
+      },
+      {
+        "name": "32-byte field, \"+\" for \"-\"",
+        "value": "+_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+        "bytes": 32,
+        "variantOf": "32-byte field",
+        "expect": "malformed"
+      },
+      {
+        "name": "32-byte field, \"/\" for \"_\"",
+        "value": "-/v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+        "bytes": 32,
+        "variantOf": "32-byte field",
+        "expect": "malformed"
+      },
+      {
+        "name": "32-byte field, line break",
+        "value": "-_v7-_v7-_v7-_v7-_v7\n-_v7-_v7-_v7-_v7-_v7-_s",
+        "bytes": 32,
+        "variantOf": "32-byte field",
+        "expect": "malformed"
+      },
+      {
+        "name": "SHA-256",
+        "value": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+        "bytes": 32,
+        "expect": "ok",
+        "hex": "2024eafda4b920b6f9e9d014df04325d22497e84006a94018f72d96e55c65b9f"
+      },
+      {
+        "name": "SHA-256 field given 33 bytes (44 characters)",
+        "value": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58A",
+        "bytes": 32,
+        "variantOf": "SHA-256",
+        "expect": "malformed"
+      },
+      {
+        "name": "SHA-256 field given 31 bytes",
+        "value": "JOr9pLkgtvnp0BTfBDJdIkl-hABqlAGPctluVcZbnw",
+        "bytes": 32,
+        "variantOf": "SHA-256",
+        "expect": "malformed"
+      },
+      {
+        "name": "16-byte field",
+        "value": "-_v7-_v7-_v7-_v7-_v7-w",
+        "bytes": 16,
+        "expect": "ok",
+        "hex": "fbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfb"
+      },
+      {
+        "name": "16-byte field, non-zero trailing bits",
+        "value": "-_v7-_v7-_v7-_v7-_v7-x",
+        "bytes": 16,
+        "variantOf": "16-byte field",
+        "expect": "malformed"
+      },
+      {
+        "name": "16-byte field, \"==\" padding",
+        "value": "-_v7-_v7-_v7-_v7-_v7-w==",
+        "bytes": 16,
+        "variantOf": "16-byte field",
+        "expect": "malformed"
+      },
+      {
+        "name": "any length, 3 bytes",
+        "value": "AAAA",
+        "expect": "ok",
+        "hex": "000000"
+      },
+      {
+        "name": "any length, 4n+1 characters",
+        "value": "AAAAA",
+        "variantOf": "any length, 3 bytes",
+        "expect": "malformed"
+      },
+      {
+        "name": "any length, empty",
+        "value": "",
+        "expect": "ok",
+        "hex": ""
+      }
+    ]
+  },
+  "hex": {
+    "cases": [
+      {
+        "name": "key ID",
+        "value": "2c70e12b7a0646f92279f427c7b38e7334d8e5389cff167a1dc30e73f826b683",
+        "bytes": 32,
+        "expect": "ok"
+      },
+      {
+        "name": "key ID in uppercase",
+        "value": "2C70E12B7A0646F92279F427C7B38E7334D8E5389CFF167A1DC30E73F826B683",
+        "bytes": 32,
+        "variantOf": "key ID",
+        "expect": "malformed"
+      },
+      {
+        "name": "key ID one digit short",
+        "value": "c70e12b7a0646f92279f427c7b38e7334d8e5389cff167a1dc30e73f826b683",
+        "bytes": 32,
+        "variantOf": "key ID",
+        "expect": "malformed"
+      }
+    ]
+  },
+  "time": {
+    "cases": [
+      {
+        "name": "seconds",
+        "value": "2026-02-28T12:00:00Z",
+        "expect": "ok",
+        "ms": 1772280000000
+      },
+      {
+        "name": "no zone",
+        "value": "2026-02-28T12:00:00",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "+00:00 offset",
+        "value": "2026-02-28T12:00:00+00:00",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "lowercase z",
+        "value": "2026-02-28T12:00:00z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "lowercase t",
+        "value": "2026-02-28t12:00:00Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "space for T",
+        "value": "2026-02-28 12:00:00Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "February 30",
+        "value": "2026-02-30T12:00:00Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "February 29 in a common year",
+        "value": "2026-02-29T12:00:00Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "February 29 in a leap year",
+        "value": "2024-02-29T12:00:00Z",
+        "expect": "ok",
+        "ms": 1709208000000
+      },
+      {
+        "name": "February 29 in 2100",
+        "value": "2100-02-29T12:00:00Z",
+        "variantOf": "February 29 in a leap year",
+        "expect": "malformed"
+      },
+      {
+        "name": "month 13",
+        "value": "2026-13-28T12:00:00Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "hour 24",
+        "value": "2026-02-28T24:00:00Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "leap second :60",
+        "value": "2026-02-28T12:00:60Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "one-digit month",
+        "value": "2026-2-28T12:00:00Z",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "RFC 1123 date",
+        "value": "Sat, 28 Feb 2026 12:00:00 GMT",
+        "variantOf": "seconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "milliseconds",
+        "value": "2026-02-28T12:00:00.123Z",
+        "expect": "ok",
+        "ms": 1772280000123
+      },
+      {
+        "name": "one fractional digit",
+        "value": "2026-02-28T12:00:00.1Z",
+        "expect": "ok",
+        "ms": 1772280000100
+      },
+      {
+        "name": "four fractional digits",
+        "value": "2026-02-28T12:00:00.1230Z",
+        "variantOf": "milliseconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "nine fractional digits",
+        "value": "2026-02-28T12:00:00.123000000Z",
+        "variantOf": "milliseconds",
+        "expect": "malformed"
+      },
+      {
+        "name": "empty fraction",
+        "value": "2026-02-28T12:00:00.Z",
+        "variantOf": "milliseconds",
+        "expect": "malformed"
+      }
+    ]
+  },
+  "names": {
+    "cases": [
+      {
+        "name": "lowercase name",
+        "value": "kexample.test",
+        "wildcard": false,
+        "expect": "ok",
+        "normalized": "kexample.test"
+      },
+      {
+        "name": "uppercase folded",
+        "value": "KEXAMPLE.Test",
+        "wildcard": false,
+        "expect": "ok",
+        "normalized": "kexample.test"
+      },
+      {
+        "name": "one trailing dot removed",
+        "value": "kexample.test.",
+        "wildcard": false,
+        "expect": "ok",
+        "normalized": "kexample.test"
+      },
+      {
+        "name": "two trailing dots",
+        "value": "kexample.test..",
+        "wildcard": false,
+        "variantOf": "one trailing dot removed",
+        "expect": "malformed"
+      },
+      {
+        "name": "KELVIN SIGN U+212A (lowercases to k)",
+        "value": "Kexample.test",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "dotless i U+0131",
+        "value": "kexample.ıest",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "A-label",
+        "value": "xn--bcher-kva.de",
+        "wildcard": false,
+        "expect": "ok",
+        "normalized": "xn--bcher-kva.de"
+      },
+      {
+        "name": "U-label",
+        "value": "bücher.de",
+        "wildcard": false,
+        "variantOf": "A-label",
+        "expect": "malformed"
+      },
+      {
+        "name": "fullwidth full stop U+FF0E",
+        "value": "kexample．test",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "underscore",
+        "value": "k_example.test",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "leading hyphen",
+        "value": "-kexample.test",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "empty label",
+        "value": "kexample..test",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "empty",
+        "value": "",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "only a dot",
+        "value": ".",
+        "wildcard": false,
+        "variantOf": "lowercase name",
+        "expect": "malformed"
+      },
+      {
+        "name": "63-character label",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test",
+        "wildcard": false,
+        "expect": "ok",
+        "normalized": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test"
+      },
+      {
+        "name": "64-character label",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test",
+        "wildcard": false,
+        "variantOf": "63-character label",
+        "expect": "malformed"
+      },
+      {
+        "name": "wildcard",
+        "value": "*.example.test",
+        "wildcard": true,
+        "expect": "ok",
+        "normalized": "*.example.test"
+      },
+      {
+        "name": "wildcard where none is allowed",
+        "value": "*.example.test",
+        "wildcard": false,
+        "variantOf": "wildcard",
+        "expect": "malformed"
+      },
+      {
+        "name": "wildcard not the first label",
+        "value": "a.*.example.test",
+        "wildcard": true,
+        "variantOf": "wildcard",
+        "expect": "malformed"
+      },
+      {
+        "name": "partial-label wildcard",
+        "value": "a*.example.test",
+        "wildcard": true,
+        "variantOf": "wildcard",
+        "expect": "malformed"
+      },
+      {
+        "name": "wildcard alone",
+        "value": "*",
+        "wildcard": true,
+        "variantOf": "wildcard",
+        "expect": "malformed"
+      }
+    ]
+  },
+  "addresses": {
+    "cases": [
+      {
+        "name": "IPv4",
+        "kind": "address",
+        "value": "192.0.2.1",
+        "expect": "ok",
+        "version": 4,
+        "hex": "c0000201"
+      },
+      {
+        "name": "IPv4 octet with a leading zero",
+        "kind": "address",
+        "value": "192.0.2.01",
+        "variantOf": "IPv4",
+        "expect": "malformed"
+      },
+      {
+        "name": "IPv4 octet 256",
+        "kind": "address",
+        "value": "192.0.2.256",
+        "variantOf": "IPv4",
+        "expect": "malformed"
+      },
+      {
+        "name": "IPv4-mapped IPv6 folds to IPv4",
+        "kind": "address",
+        "value": "::ffff:192.0.2.1",
+        "expect": "ok",
+        "version": 4,
+        "hex": "c0000201"
+      },
+      {
+        "name": "IPv4-mapped IPv6, hex form",
+        "kind": "address",
+        "value": "::ffff:c000:201",
+        "expect": "ok",
+        "version": 4,
+        "hex": "c0000201"
+      },
+      {
+        "name": "IPv4-mapped with a leading-zero octet",
+        "kind": "address",
+        "value": "::ffff:192.0.2.01",
+        "variantOf": "IPv4-mapped IPv6 folds to IPv4",
+        "expect": "malformed"
+      },
+      {
+        "name": "IPv4-compatible IPv6 stays IPv6",
+        "kind": "address",
+        "value": "::192.0.2.1",
+        "expect": "ok",
+        "version": 6,
+        "hex": "000000000000000000000000c0000201"
+      },
+      {
+        "name": "NAT64 64:ff9b::/96 stays IPv6",
+        "kind": "address",
+        "value": "64:ff9b::c000:201",
+        "expect": "ok",
+        "version": 6,
+        "hex": "0064ff9b0000000000000000c0000201"
+      },
+      {
+        "name": "IPv6",
+        "kind": "address",
+        "value": "2001:db8::1",
+        "expect": "ok",
+        "version": 6,
+        "hex": "20010db8000000000000000000000001"
+      },
+      {
+        "name": "IPv6 with a zone ID",
+        "kind": "address",
+        "value": "2001:db8::1%eth0",
+        "variantOf": "IPv6",
+        "expect": "malformed"
+      },
+      {
+        "name": "IPv4 network",
+        "kind": "network",
+        "value": "10.0.0.0/8",
+        "expect": "ok",
+        "version": 4,
+        "hex": "0a000000",
+        "prefix": 8
+      },
+      {
+        "name": "IPv4 network with host bits set",
+        "kind": "network",
+        "value": "10.0.0.5/8",
+        "variantOf": "IPv4 network",
+        "expect": "malformed"
+      },
+      {
+        "name": "prefix with a leading zero",
+        "kind": "network",
+        "value": "10.0.0.0/08",
+        "variantOf": "IPv4 network",
+        "expect": "malformed"
+      },
+      {
+        "name": "IPv4 prefix 33",
+        "kind": "network",
+        "value": "10.0.0.0/33",
+        "variantOf": "IPv4 network",
+        "expect": "malformed"
+      },
+      {
+        "name": "bare address is a host network",
+        "kind": "network",
+        "value": "192.0.2.1",
+        "expect": "ok",
+        "version": 4,
+        "hex": "c0000201",
+        "prefix": 32
+      },
+      {
+        "name": "IPv4-mapped network: prefix p means p-96",
+        "kind": "network",
+        "value": "::ffff:10.0.0.0/104",
+        "expect": "ok",
+        "version": 4,
+        "hex": "0a000000",
+        "prefix": 8
+      },
+      {
+        "name": "IPv4-mapped network with prefix below 96",
+        "kind": "network",
+        "value": "::ffff:10.0.0.0/95",
+        "variantOf": "IPv4-mapped network: prefix p means p-96",
+        "expect": "malformed"
+      },
+      {
+        "name": "IPv4-mapped network with host bits set",
+        "kind": "network",
+        "value": "::ffff:10.0.0.5/104",
+        "variantOf": "IPv4-mapped network: prefix p means p-96",
+        "expect": "malformed"
+      },
+      {
+        "name": "IPv6 network",
+        "kind": "network",
+        "value": "2001:db8::/32",
+        "expect": "ok",
+        "version": 6,
+        "hex": "20010db8000000000000000000000000",
+        "prefix": 32
+      },
+      {
+        "name": "IPv6 network with host bits set",
+        "kind": "network",
+        "value": "2001:db8::1/32",
+        "variantOf": "IPv6 network",
+        "expect": "malformed"
+      },
+      {
+        "name": "NAT64 network stays IPv6",
+        "kind": "network",
+        "value": "64:ff9b::/96",
+        "expect": "ok",
+        "version": 6,
+        "hex": "0064ff9b000000000000000000000000",
+        "prefix": 96
+      }
+    ]
+  },
+  "root": "root",
+  "trust": [
+    "epoch",
+    "revocations"
+  ],
+  "epochCases": [
+    {
+      "name": "golden epoch",
+      "document": "epoch",
+      "expect": "ok"
+    },
+    {
+      "name": "graceSeconds one year",
+      "document": "epoch: graceSeconds one year",
+      "variantOf": "epoch",
+      "expect": "ok"
+    },
+    {
+      "name": "graceSeconds one year + 1 s",
+      "document": "epoch: graceSeconds one year + 1 s",
+      "variantOf": "epoch: graceSeconds one year",
+      "expect": "malformed"
+    },
+    {
+      "name": "graceSeconds -1",
+      "document": "epoch: graceSeconds -1",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "agent lifetime ceiling ten years",
+      "document": "epoch: agent lifetime ceiling ten years",
+      "variantOf": "epoch",
+      "expect": "ok"
+    },
+    {
+      "name": "agent lifetime ceiling ten years + 1 s",
+      "document": "epoch: agent lifetime ceiling ten years + 1 s",
+      "variantOf": "epoch: agent lifetime ceiling ten years",
+      "expect": "malformed"
+    },
+    {
+      "name": "validity ten years",
+      "document": "epoch: validity ten years",
+      "variantOf": "epoch",
+      "expect": "ok"
+    },
+    {
+      "name": "validity ten years + 1 ms",
+      "document": "epoch: validity ten years + 1 ms",
+      "variantOf": "epoch: validity ten years",
+      "expect": "malformed"
+    },
+    {
+      "name": "version 2^53-1",
+      "document": "epoch: version 2^53-1",
+      "variantOf": "epoch",
+      "expect": "ok"
+    },
+    {
+      "name": "version 0",
+      "document": "epoch: version 0",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "epoch number -1",
+      "document": "epoch: epoch number -1",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "authority threshold 0",
+      "document": "epoch: authority threshold 0",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "notBefore without Z",
+      "document": "epoch: notBefore without Z",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "notAfter on June 31",
+      "document": "epoch: notAfter on June 31",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "constraint network with host bits set",
+      "document": "epoch: constraint network with host bits set",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "constraint network with a leading-zero octet",
+      "document": "epoch: constraint network with a leading-zero octet",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "constraint domain with KELVIN SIGN",
+      "document": "epoch: constraint domain with KELVIN SIGN",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "constraint domain \"*\"",
+      "document": "epoch: constraint domain \"*\"",
+      "variantOf": "epoch",
+      "expect": "ok"
+    },
+    {
+      "name": "constraint domain in uppercase",
+      "document": "epoch: constraint domain in uppercase",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "constraint domain with a trailing dot",
+      "document": "epoch: constraint domain with a trailing dot",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "constraint domain as a \"*.\" pattern",
+      "document": "epoch: constraint domain as a \"*.\" pattern",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "revokedCredentials entry in uppercase",
+      "document": "epoch: revokedCredentials entry in uppercase",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "revokedNodes entry empty",
+      "document": "epoch: revokedNodes entry empty",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "agent limits null",
+      "document": "epoch: agent limits null",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "authorities an object",
+      "document": "epoch: authorities an object",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "two authorities with the same name",
+      "document": "epoch: two authorities with the same name",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "keys null",
+      "document": "epoch: keys null",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "key map entry filed under another key ID",
+      "document": "epoch: key map entry filed under another key ID",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "authority lists its key twice",
+      "document": "epoch: authority lists its key twice",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "authority threshold 2 with one key",
+      "document": "epoch: authority threshold 2 with one key",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "authority references a key not in the key map",
+      "document": "epoch: authority references a key not in the key map",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "key publicKey is a number",
+      "document": "epoch: key publicKey is a number",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "constraint network ::ffff:0.0.0.0/95 (IPv4-mapped, prefix below 96)",
+      "document": "epoch: constraint network ::ffff:0.0.0.0/95 (IPv4-mapped, prefix below 96)",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    },
+    {
+      "name": "notAfter equal to notBefore",
+      "document": "epoch: notAfter equal to notBefore",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    }
+  ],
+  "nodeCases": [
+    {
+      "name": "golden",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "SNI with one trailing dot",
+      "facts": {
+        "hostname": "api.example.test.",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame",
+      "variantOf": "golden",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "SNI in uppercase",
+      "facts": {
+        "hostname": "API.EXAMPLE.TEST",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame",
+      "variantOf": "golden",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "SNI with two trailing dots",
+      "facts": {
+        "hostname": "api.example.test..",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "SNI with KELVIN SIGN",
+      "facts": {
+        "hostname": "api.example.Kest",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "ekm with non-zero trailing bits",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: ekm with non-zero trailing bits",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "ekm with \"=\" padding",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: ekm with \"=\" padding",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "ekm with \"+\" for \"-\"",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: ekm with \"+\" for \"-\"",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "ekm of 33 bytes",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: ekm of 33 bytes",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "certificateSha256 of 44 characters",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: certificateSha256 of 44 characters",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "timestamp without Z",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: timestamp without Z",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "timestamp with +00:00",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: timestamp with +00:00",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "timestamp with nine fractional digits",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: timestamp with nine fractional digits",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "signed serverName with a trailing dot",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: signed serverName with a trailing dot",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "signed serverName in uppercase",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: signed serverName in uppercase",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "attestation signature with non-zero trailing bits (ignored, so no valid signature)",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: attestation signature with non-zero trailing bits",
+      "variantOf": "golden",
+      "expect": "threshold-not-met"
+    },
+    {
+      "name": "credential address with host bits set",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential address with host bits set",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential address with a leading-zero octet",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential address with a leading-zero octet",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential service as a U-label",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential service as a U-label",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential service in uppercase",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential service in uppercase",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential service with a trailing dot",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential service with a trailing dot",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential notAfter on June 31",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential notAfter on June 31",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential valid for ten years + 1 ms",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential valid for ten years + 1 ms",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential notAfter exactly now - skew: accepted",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential notAfter = now - skew",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "credential notAfter 1 ms before now - skew: expired",
+      "now": 1781524800001,
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential notAfter = now - skew",
+      "variantOf": "credential notAfter exactly now - skew: accepted",
+      "expect": "credential-expired"
+    },
+    {
+      "name": "credential notBefore exactly now + skew: accepted",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential notBefore = now + skew",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "credential notBefore 1 ms after now + skew: not yet valid",
+      "now": 1781524799999,
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential notBefore = now + skew",
+      "variantOf": "credential notBefore exactly now + skew: accepted",
+      "expect": "credential-not-yet-valid"
+    },
+    {
+      "name": "frame is null",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: null",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "frame carries both a credential and a certificate",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential and certificate",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "attestation credentialSerial is a number",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: attestation credentialSerial is a number",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential addresses empty",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential addresses empty",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential services empty",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential services empty",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential nodeId empty",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential nodeId empty",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential authority is a number",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential authority is a number",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "credential specVersion 2",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential specVersion 2",
+      "variantOf": "golden",
+      "expect": "unsupported-version"
+    },
+    {
+      "name": "credential address is a number",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: credential address is a number",
+      "variantOf": "golden",
+      "expect": "malformed"
+    },
+    {
+      "name": "attestation specVersion 2",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: attestation specVersion 2",
+      "variantOf": "golden",
+      "expect": "unsupported-version"
+    },
+    {
+      "name": "stapled trust is an array",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s"
+      },
+      "frame": "frame: trust array",
+      "variantOf": "golden",
+      "expect": "malformed"
+    }
+  ],
+  "peerCases": [
+    {
+      "name": "golden peer",
+      "facts": {
+        "hostname": "api.example.test",
+        "remoteAddress": "192.0.2.1",
+        "certificateDerB64": "",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+        "peerName": "db.example.test"
+      },
+      "frame": "peer-frame",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "own peerName with a trailing dot and uppercase",
+      "facts": {
+        "hostname": "api.example.test",
+        "remoteAddress": "192.0.2.1",
+        "certificateDerB64": "",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+        "peerName": "DB.example.test."
+      },
+      "frame": "peer-frame",
+      "variantOf": "golden peer",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "signed peerName with a trailing dot",
+      "facts": {
+        "hostname": "api.example.test",
+        "remoteAddress": "192.0.2.1",
+        "certificateDerB64": "",
+        "ekmB64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+        "peerName": "db.example.test"
+      },
+      "frame": "peer-frame: signed peerName with a trailing dot",
+      "variantOf": "golden peer",
+      "expect": "malformed"
+    }
+  ],
+  "messageCases": [
+    {
+      "name": "golden message",
+      "facts": {
+        "audience": "orders.partner.test",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "own audience with a trailing dot",
+      "facts": {
+        "audience": "orders.partner.test.",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame",
+      "variantOf": "golden message",
+      "expect": "ok",
+      "nodeId": "node1"
+    },
+    {
+      "name": "own audience with KELVIN SIGN",
+      "facts": {
+        "audience": "orders.partner.Kest",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame",
+      "variantOf": "golden message",
+      "expect": "malformed"
+    },
+    {
+      "name": "signed audience in uppercase",
+      "facts": {
+        "audience": "orders.partner.test",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame: signed audience in uppercase",
+      "variantOf": "golden message",
+      "expect": "malformed"
+    },
+    {
+      "name": "messageId with non-zero trailing bits",
+      "facts": {
+        "audience": "orders.partner.test",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame: messageId with non-zero trailing bits",
+      "variantOf": "golden message",
+      "expect": "malformed"
+    },
+    {
+      "name": "messageId with \"==\" padding",
+      "facts": {
+        "audience": "orders.partner.test",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame: messageId with \"==\" padding",
+      "variantOf": "golden message",
+      "expect": "malformed"
+    },
+    {
+      "name": "contentSha256 with non-zero trailing bits",
+      "facts": {
+        "audience": "orders.partner.test",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame: contentSha256 with non-zero trailing bits",
+      "variantOf": "golden message",
+      "expect": "malformed"
+    },
+    {
+      "name": "message proof is null",
+      "facts": {
+        "audience": "orders.partner.test",
+        "contentB64": "eyJvcmRlciI6NDIsInN0YXR1cyI6InBhaWQifQ"
+      },
+      "frame": "message-frame: null",
+      "variantOf": "golden message",
+      "expect": "malformed"
+    }
+  ],
+  "documents": {
+    "root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2036-01-01T00:00:00.000Z",
+        "keys": {
+          "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad": {
+            "keyId": "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad",
+            "algorithm": "ed25519",
+            "publicKey": "OjSPkFWl5BrWmKD75Y0MUkCuTZkWfyTRTdOZTt75nDM"
+          },
+          "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7": {
+            "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+            "algorithm": "ed25519",
+            "publicKey": "F12DzfphKqFVzw4xoksZBksWLnzb88X1yL9dDJ7AEzY"
+          },
+          "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a": {
+            "keyId": "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a",
+            "algorithm": "ed25519",
+            "publicKey": "Dp5xIP-VCB3B1h9eUQoSXIpCQq4DDf99zOxBuEgmG9E"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad",
+          "sig": "IF0wf-OYPM0Sg7qw2libaP6_0poWlQo8GwJwEythLtXVpP4UciXkPF9SNM5036E1fdDjufy8dyoJWfnti1cLBw"
+        }
+      ]
+    },
+    "epoch": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "Mc_rL7ZljFg6L0WwyLDlKh6VZ9s1xpb1-p8aHHKdcobN8ELjtIWRFnBeXZ--cJnBCZDowA506cV7keNwwLkVDw"
+        }
+      ]
+    },
+    "revocations": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-06-15T11:59:00.000Z",
+        "expires": "2026-06-16T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a",
+          "sig": "12AR79Pwz5gcpV_t9s4z_QBdxncHcu4G--nrFI4qWLp66ZFCS0WSjtikwHv3iC-B5CiydDMvIS6LwEhBOuxxCw"
+        }
+      ]
+    },
+    "epoch: graceSeconds one year": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 31557600,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "Un-JhVtcpMNi8Lmee6uicBjZLor3szOzaQsCf7uD9Ko3ndYrppX41qjeGSnD9e2gOge-KR4cMRj-Pv-XvG65Cg"
+        }
+      ]
+    },
+    "epoch: graceSeconds one year + 1 s": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 31557601,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "IOyMpWg2eYR00ckXVgJ7FPdNLO41Ivpy5MRvew3TErSZTkPfGR5uIeDm-Wn7-nQfGjCNwqn-PwtrwnsEFWzRDQ"
+        }
+      ]
+    },
+    "epoch: graceSeconds -1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": -1,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "LbLp70zwEvMkPD3JDGaeVH7b5tYm38Wd5uqqSJN0G9ToqyNi6YNN-cIQ076hAjClXSrs3mRgnmA2zJ86qYTgAg"
+        }
+      ]
+    },
+    "epoch: agent lifetime ceiling ten years": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 315576000
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "R_U30AcguvEr1DURtrfre3WhY8C9nBWC3eA1vmQP48j2QqRvkA2zFRjvHUFzsG7BnzBeKwuAifvtqQNmaQSMDA"
+        }
+      ]
+    },
+    "epoch: agent lifetime ceiling ten years + 1 s": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 315576001
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "VaD90VFCdcov_dRTokcQXcZ-Z-vh0pLP68aPGhDt9pJGfLOGdVDwbL6cU9ArPuAcN3xxGs-CoZXf1ttV1qngCw"
+        }
+      ]
+    },
+    "epoch: validity ten years": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2036-05-31T12:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "7IJ_-jygPzNIW4O-hpBViZL0Et3K7ojq3ZKZJH3iRvUCjgpSuLshW2IhngvyO9XfN1oBA42Pm0AR1LlOAYeyCg"
+        }
+      ]
+    },
+    "epoch: validity ten years + 1 ms": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2036-05-31T12:00:00.001Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "4Kwtf38XP0ywU1LwVS_z4KkrTHTPEKlEtQG4KQFTp6ANp1za8_WA78b-Cjtgd1A4dzze9WGxmZyBzq2OLUz3BA"
+        }
+      ]
+    },
+    "epoch: version 2^53-1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 9007199254740991,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "7Icql5RFwhKFV86rKsoCMAW920tseBrYYoinEmOGXfQ76jf9pEMLVvGNYLDHt9n4dky7DEzziYMjq1GitFuaDg"
+        }
+      ]
+    },
+    "epoch: version 0": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 0,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "T9wttbueVdzM4OBsjfqaXHbB-vMVGKTpmk2QlJzWJlerKv_-9tsXW4hSaMkqQVTAt5LfGo93su-1uhxYR4owAw"
+        }
+      ]
+    },
+    "epoch: epoch number -1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": -1,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "daFf6nUtFDWM_zTdrRIKsJ33W0DsuzMjBDLLqKzzrvpVJxIGqydcUyWnavQMics04PiFkM79zhSxg3N83tIuCw"
+        }
+      ]
+    },
+    "epoch: authority threshold 0": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 0,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "Q1Cd2vd040_bYYTEMqOszxupGe0j2xYEbzIpi_ooFdZTGD4eat_pOaFUExfXvBY_SMOYR0aRC2WVc1cnZy0-Bw"
+        }
+      ]
+    },
+    "epoch: notBefore without Z": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "WeTWhPDDWPZa8WkeQi4rDw7mhDyh0pEpCZfdk8O2mWoBkQ1LfxqiAWEs7G4AmRNd1I-5x6tZqfiL28b-nwA0DQ"
+        }
+      ]
+    },
+    "epoch: notAfter on June 31": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-06-31T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "OYrl9WcW14uPSW8g2njKApMsOgGD-Xk5aZ1wXgTcW8GpvGJ0W9ASfUMwpU3cHvP6tlc3YMY5iieZz16PSkNZAw"
+        }
+      ]
+    },
+    "epoch: constraint network with host bits set": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.5/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "B3CXwsx8asD7S7JU6AlUhBzwR8KC1kgNR59h3y2P3JEHLJV5oTc-CxR8blQb1CtWIulBEpSIiZMQq8TAi9vEAA"
+        }
+      ]
+    },
+    "epoch: constraint network with a leading-zero octet": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.02.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "VlvJzRg7syF0deGcJMNT1uNgzpmJrp8mTXZ6gLKkPOT_zncm94Lg4-P9aqRHvqvnmgZp8fz8e6Ush1irO9yQDA"
+        }
+      ]
+    },
+    "epoch: constraint domain with KELVIN SIGN": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "Kexample.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "8_Ue7IUcVlYE5QfXTc4qvTd4cLfXwyfNWw852vPacRDdKbyDWMbW5X1HmC-Qr_7YKlMyh3CR28nDlCBpb16xAw"
+        }
+      ]
+    },
+    "epoch: constraint domain \"*\"": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "*"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "bC6lh8AgrbiBdJ_LKBX9_JBlK3FZ9hjwUNA98mgyO7yNFlolTIMGjjcq6zurvnFW-HaB86iUM1Tftyf038WMDw"
+        }
+      ]
+    },
+    "epoch: constraint domain in uppercase": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "EXAMPLE.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "ZBDQXCpvcpbyVGa_DqWdFTQI7a61mFTYwgCfSDSbmI_nGC6V0P7Jmr8F-u9y60-lLfx0JFI3384xS0Uj6WA_CA"
+        }
+      ]
+    },
+    "epoch: constraint domain with a trailing dot": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test."
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "P7Qmcibz0GH5IspvbEcGodTMADtPU0imvH7SyuVpwWzQkM75V5MjCz8-bdVUSaDPZLMeUQBaOY6gKMWwi0UNCg"
+        }
+      ]
+    },
+    "epoch: constraint domain as a \"*.\" pattern": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "*.example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "5MfxVKpogs2IZMX3FbTwc9uJRl8FLOT3ve5kLlaE1sXrjfdNt5xLvwQlB6te9fzwb2SbM9zXMqjLaa648YaOCg"
+        }
+      ]
+    },
+    "epoch: revokedCredentials entry in uppercase": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [
+          "0123456789ABCDEF"
+        ],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "PsU_tx77_2WUw-oglmUeEzHBlg93dt99uI5DVPLI-OSjNYEHoqCLGhl2qRrGVy4LsP4xFuuCLo3hy-a0NKDfBQ"
+        }
+      ]
+    },
+    "epoch: revokedNodes entry empty": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": [],
+        "revokedNodes": [
+          ""
+        ]
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "A-zsH6_sAgxLiBYGJfhfvs_ww66j6uZjDq-KG3aBKOiYpyaWmBLfJYXiu3OT-ziXH9KB2h3pq1DRi6bGEFJxDQ"
+        }
+      ]
+    },
+    "epoch: agent limits null": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": null
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "40ZM5Jxy1NEFaFJm4ww0cQbgKsaYmt4So_usGaWAEtWoexsY_RS-xRkoe4ZgukWd6_WXrjWsxT3CvuFR41CsAQ"
+        }
+      ]
+    },
+    "epoch: authorities an object": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": {
+          "0": {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        },
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "jeLYid2H1ADDld_rlBbLEHFGJxwMIj98t91a948I4zMOC5PTTHgqALnkf6rQv7RSSWx57dLy94U2aNM7yDnWBA"
+        }
+      ]
+    },
+    "epoch: two authorities with the same name": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          },
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "PX2MOb8PXOQorSlRn8pVPGFhPiIbRij3NXEmL01Vq_gMX5TxtS5rO92v6DF2HwzZZc-VKuv0xBsv3mdkZpukAg"
+        }
+      ]
+    },
+    "epoch: keys null": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": null,
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "vn0sESWPglaU8u_cxV2D_rHcs_wFGt1PwmoxF3zsFzAy_47-zpHdm5U89uj53sOIfHCyFDS661Xw3NEUTeAVAQ"
+        }
+      ]
+    },
+    "epoch: key map entry filed under another key ID": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "abababababababababababababababababababababababababababababababab": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "abababababababababababababababababababababababababababababababab"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "_q6SVKF8wTuhUw_VqCN9LNE4scUUI0cM92U_kMhvqgOyuDF-WMAYlNY6JIAnQNqtdcXdosewr8AptnvsJoFWCg"
+        }
+      ]
+    },
+    "epoch: authority lists its key twice": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "QpbOeziicq_SfUuvBTFuSKkPCTe7rjKh40TdZ4mTa-iRfweNPoFciNZ_RppLBkElyMAXF_fi3kXfa_oDHKAdBg"
+        }
+      ]
+    },
+    "epoch: authority threshold 2 with one key": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 2,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "QvA9gocfwSfZ-BhdL7K2muTBRltMkQ8qsSXQzKKfXZoM7dB45T_gFAtJo6zudCM7n9rEjnav3oczo-vOOJwzCQ"
+        }
+      ]
+    },
+    "epoch: authority references a key not in the key map": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "keD3fDHXFM4cPkHwagUDWdX_jNUHq50TdEf3LquumAYYS_yIjIvbd4-U5QOw7S_jdXjiCc2a_t9h_jtMKovzAw"
+        }
+      ]
+    },
+    "epoch: key publicKey is a number": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": 1
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "PIM9yUuteKnFbqCNsGb3ys_x85AH3uxq4lNEwbh9GxkBHCDUtZFjOCt0y7jNvuoK2utcXan54tTAmFBOZwlXBg"
+        }
+      ]
+    },
+    "epoch: constraint network ::ffff:0.0.0.0/95 (IPv4-mapped, prefix below 96)": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "::ffff:0.0.0.0/95"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "1QdYo_FXxsBN3xV9V2Cee8aENi2EuEAueKY92PFxoJGsykXoBVaadRe9tCZl6Ar9Bss-On3DLSnYcrgBqDDlBA"
+        }
+      ]
+    },
+    "epoch: notAfter equal to notBefore": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-06-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "vob0d9n7mNz0sqx6BATLUo_yuWpEUuR3hu5gekkDqhLB6T9HoS1x1s8YDao49WSJvFRNxCtF6jjwXALV8FaMAQ"
+        }
+      ]
+    },
+    "frame": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential notAfter = now - skew": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-15T11:55:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "vQ_8PdiYcGSs2Fz-1AhONdRvy55cUb5w5i4U0-SJfO14TEfMfPVYXlui9FK6JLjDgDIUB532tpebN4KSm4K-CQ"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential notBefore = now + skew": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-15T12:05:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "bHXetzOnLw_c0E2bX4NkDSgg4KSvYGtCfniOqsfhXo0l5_3PRKfPYlqgJ7phrQq7HXglmjZjgbjTlC-7Rxp8Aw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: ekm with non-zero trailing bits": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_t",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "F4de5Ik7hyH2OccaCeEcefwaBHZpIfqlCe3VVieMqdj8MipeeYQAYiUcZlKvW0crRtD262sN0x7WZtQdZTLoBA"
+          }
+        ]
+      }
+    },
+    "frame: ekm with \"=\" padding": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s=",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "D3nsNeqg-BbmZBFfThVuHSq8o2Kgd99h5WU2kWV7UF0ZqemRbDJXpZMvr0-dddm5kl1PHZc8pFfnCqOf5WMNCw"
+          }
+        ]
+      }
+    },
+    "frame: ekm with \"+\" for \"-\"": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "+_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "ed1SrJVkfQdkxthiNw1hMckK5Fe6oE4MxbMj-xlfpFmJcVorH9751dTLokrGrkBhvX3ASdDhd1sive2nRcNaAQ"
+          }
+        ]
+      }
+    },
+    "frame: ekm of 33 bytes": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_sA",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "Mt_FnpdIEWD3KpnzTzUkVrDV-uADTL2WSlU6PJa94Bb5s5n_RHC8-dD_WhUygLWBM1DAFv0WaTp2APUvtzkWAw"
+          }
+        ]
+      }
+    },
+    "frame: certificateSha256 of 44 characters": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58A",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "OuE1XbBjxX7EfqJSeaukvEjFHE3J_N7-G0XlwlOBZI_-nPSolurUmHc--lQKHO_zJ0y7PAj6c4sCV8eV5L66Cw"
+          }
+        ]
+      }
+    },
+    "frame: timestamp without Z": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "Xlp7Ginv8J8fLY8Cdi0m4IC0CfgUXsOPo1AqvDAoGDT7w-Ra6w7SqBvKx-prWd5f9Bs6iHIU2z_gF5yBJTULBA"
+          }
+        ]
+      }
+    },
+    "frame: timestamp with +00:00": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000+00:00"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "5HuQXUdtCG3XDa4Mb2C3zw5Cz4pE9qaGCp_LzqMQrU4GWZ4swgG9OdOMK-HsOviIa7rx-W8EaMk6tQiQhQuvAA"
+          }
+        ]
+      }
+    },
+    "frame: timestamp with nine fractional digits": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000000000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "rk6HyleJnUJTDFwakYE1GwtwUo1uk01XdiiJVx2IaJJskgi9kfligEqsZ9iSxDmh10mDDHvaanT_Z-eKKhUSAg"
+          }
+        ]
+      }
+    },
+    "frame: signed serverName with a trailing dot": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test.",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "SxTevOHu0cSOr3m9dckaruJuowCuOQmDK4KpAottqhF8kk-FitrdhhvxldkYAFA2T2ZrIyAD7r1Y3YvQDEj9BQ"
+          }
+        ]
+      }
+    },
+    "frame: signed serverName in uppercase": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "API.EXAMPLE.TEST",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "PA5C4khYFZEMpnjTqu9pNrSxY7g7YcK2VW-gTVZFStU_mg8gju1e3tFYTBc4TXWYQXoCcFe-BUArhtSW44RwAw"
+          }
+        ]
+      }
+    },
+    "frame: attestation signature with non-zero trailing bits": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAR"
+          }
+        ]
+      }
+    },
+    "frame: credential address with host bits set": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1/24"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "P95TcExpmnydM1f8EtD0IInFZOAVixLZFxM7CVocYe3M9VlWHPzgJ1DDa6oxSf6CIWsDgrxZ4NGW6kixHnC5BA"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential address with a leading-zero octet": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.01"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3L4AdxM-OkxAmBgHRe8je-Zt63eBQ9RRzc6lhrc1BqAb7Ncfu8rbLPStecnTeGtTyEKPG0USijYkgSeQwQcMAA"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential service as a U-label": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.tést"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "DzYHSCdDjavrnmqFHD4Abn2-DzT-cVC-4b3ekpNH6Aa0aKd11pbCHKWcgoFICJbO6GaoSoVAbXZA98kt99A7AQ"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential service in uppercase": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "API.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "6stRgx7NLv-KLQJcMs6C-kPlKMBH5VUWIWH6jHQcbb4Ob5i6w8auIQYmWJbeYQ1EysfG86-vmfABnr7KIr_-Dg"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential service with a trailing dot": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test."
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "i0CHkkLVcje3AFexZoVQBJc7SMBts5fS17BcOUqekLCBAN4fD5Stlg1CXkf9O62vNjeD-WDH8B2ojyEbIYtlBA"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential notAfter on June 31": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-31T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "mzkDBmaxcYCFsTT-EqFLzvdvBzBfYBT9lxggmQ-Hbph2EdeuEZTrbyhHpN7XFMBigGzM5Qaiwhse0Gzxg4FgBw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential valid for ten years + 1 ms": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2036-05-31T12:00:00.001Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "d7_Aip8g3QoVnAO3q4ElCeIxv11vB8BxGdQpFwTvv_0EWUVpYbp0I9--vX9ufKUkiKVzukjGcAfNIPD8dw27Dg"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: null": null,
+    "frame: credential and certificate": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      },
+      "certificate": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw"
+    },
+    "frame: attestation credentialSerial is a number": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": 1,
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "CPQEefSAgT4Y2Jzbn0Rb8oqGzcX--AeI8WZ-gx42QZKgDFCfxWdtGizBLXkyX4IhuT4rWiHp5_YRvYLZMJ8yBA"
+          }
+        ]
+      }
+    },
+    "frame: credential addresses empty": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "a7cU4Y491f7798Ovn7kU5Z1KfzW9sd3F84Xe-IqNv_ouKinxepLM0LLIOzrD8YzR3reJkVcJfXN4h2qKXaWsAg"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential services empty": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "_zcoI6DpLB24UC5cJe2sgVunyR8SuDz7eEFtxINn7_GKWsLZ2tV3vImma6sNwrU4apY2H1WDr7C8cT7PtoTECQ"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential nodeId empty": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "TsXt_SL2llz6iGyItmL4WQ0Aisn1u8ttt6rHOtniNvsDsglx0XCtal93kidMP5FwGxALU3WR30WFPMLVI2ebDg"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential authority is a number": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": 1,
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "9FXeQrNd5IkJE5yv7CBhv2YwHVw90_csmGfIzM7S7GKnEoMqzWhj8JE6MssVFCwH4658hlTgYZ-2N77hR9ZdCA"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential specVersion 2": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 2,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "sj8mjvFwBfrGBGcNcp9qoRTkjiYVy5jvA6YkgxHZ1evxgSlaa4CbttSfo8qrP8MGKYy9dwh1NjTLVbn3jCzMAQ"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: credential address is a number": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            1
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "2caMA0B3NHHigkWQnuPqCGBSxOLt7-zF-tPONuR8s3MjysMmSksWrXOjkcRcnPTvAYqeZEn6Ne-L8Tj66ajnBA"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      }
+    },
+    "frame: attestation specVersion 2": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 2,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "NMCbfU9iEjTGR-x8w0vCzgaaeOFBm6E2eADCX0Me5UE8l3UpXPjBDBQ_bySM5TOM9PQSL9HxPyu2zG-oX51jAA"
+          }
+        ]
+      }
+    },
+    "frame: trust array": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "XO7jBIEDlnJMLxGXIonu1tQX2wwrHB9RPwFFlMu81Kr79oCY8AE5OCSFhzwoAZduFF2f_7jdUFQNRmD3GBGiAQ"
+          }
+        ]
+      },
+      "trust": []
+    },
+    "peer-frame": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/peer-attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "peerName": "db.example.test",
+          "certificateSha256": "",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "hCGcSC46j98cJgAxwUju12jU4qJ9PrHPrKtYMrQwdZNxarpYFLGQnoyi_rW9cANabsdYgAvZKxzE9yXh5vKXDw"
+          }
+        ]
+      }
+    },
+    "peer-frame: signed peerName with a trailing dot": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/peer-attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "peerName": "db.example.test.",
+          "certificateSha256": "",
+          "ekm": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "ii4I7VHPRvSKT99ClutNfyxG_sbkyG7omaRm3iFa9WdPAjoJLDyd0JAy2vSSCsy5_rccMdMPeiwRDQZu8oV2BQ"
+          }
+        ]
+      }
+    },
+    "message-frame": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/message-attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "audience": "orders.partner.test",
+          "contentSha256": "Anfzg0MZOYUN5LTAr7D-wBOCIpQPahIR-6CZsUlUIU0",
+          "messageId": "-_v7-_v7-_v7-_v7-_v7-w",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "HoXlpSrWj5cJkFjtF1c2ObnBUxDSfJykSPgDIrMxKLhlnziJxYnhYj0UyvFUl7WGGD4sKs0G6yedhcznlDskDg"
+          }
+        ]
+      }
+    },
+    "message-frame: signed audience in uppercase": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/message-attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "audience": "ORDERS.PARTNER.TEST",
+          "contentSha256": "Anfzg0MZOYUN5LTAr7D-wBOCIpQPahIR-6CZsUlUIU0",
+          "messageId": "-_v7-_v7-_v7-_v7-_v7-w",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "rN8OSFyPwNw2XAacH6gsG588FJKVFQw6izlYTYSlunOrmnPPVOaWS-cGwPuc0642e15xUA9fa33lqrS0uf2gDQ"
+          }
+        ]
+      }
+    },
+    "message-frame: messageId with non-zero trailing bits": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/message-attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "audience": "orders.partner.test",
+          "contentSha256": "Anfzg0MZOYUN5LTAr7D-wBOCIpQPahIR-6CZsUlUIU0",
+          "messageId": "-_v7-_v7-_v7-_v7-_v7-x",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "crUgELhX7ms1_v-qtn6qS0SLDj5Hbbsmm2wv3eS2lVAt8pQ9BcjMoZn-Moa7dmGwTyVOYfodWNnHsTTLlU21AQ"
+          }
+        ]
+      }
+    },
+    "message-frame: messageId with \"==\" padding": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/message-attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "audience": "orders.partner.test",
+          "contentSha256": "Anfzg0MZOYUN5LTAr7D-wBOCIpQPahIR-6CZsUlUIU0",
+          "messageId": "-_v7-_v7-_v7-_v7-_v7-w==",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "btsPMTHn4TpZSo75GPFvtPo_lk-9dyVYGTzQr3I5k7--tAI7-ukoWMuclLR6cAPGHtT37icyG1hcfwu7DdVKDw"
+          }
+        ]
+      }
+    },
+    "message-frame: contentSha256 with non-zero trailing bits": {
+      "credential": {
+        "signed": {
+          "_type": "dsign/node-credential",
+          "specVersion": 1,
+          "serial": "0123456789abcdef0123456789abcdef",
+          "authority": "vector-node-ca",
+          "epoch": 317,
+          "nodeId": "node1",
+          "nodeKey": {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "algorithm": "ed25519",
+            "publicKey": "uEdtN6WBJPXHMkqrkcZ_9-WIyTqLjgVwIj95Qe2KfA4"
+          },
+          "addresses": [
+            "192.0.2.1"
+          ],
+          "services": [
+            {
+              "domain": "api.example.test"
+            }
+          ],
+          "notBefore": "2026-06-01T00:00:00.000Z",
+          "notAfter": "2026-06-30T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "sig": "3QzQBApKokjMNuhBOzDFQNcn8allsVhAiY5qVQZd7E9ef2V92_qAeclWZ7pvwwRGu6kUn1hUrrN0ijQm4cASDw"
+          }
+        ]
+      },
+      "attestation": {
+        "signed": {
+          "_type": "dsign/message-attestation",
+          "specVersion": 1,
+          "credentialSerial": "0123456789abcdef0123456789abcdef",
+          "serverName": "api.example.test",
+          "audience": "orders.partner.test",
+          "contentSha256": "Anfzg0MZOYUN5LTAr7D-wBOCIpQPahIR-6CZsUlUIU1",
+          "messageId": "-_v7-_v7-_v7-_v7-_v7-w",
+          "timestamp": "2026-06-15T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "810ce7c934c4422f55c40f74d9912d2e6292ed6182420391f10e59bf6ce65a31",
+            "sig": "x4NuJw4SP4mLF04C1-z4azRVgIQwuArevGi4A5OGO0ThebSkPaIZy1bx9JdOiekx4b4MM14W9iCyKpD3MIgkCw"
+          }
+        ]
+      }
+    },
+    "message-frame: null": null
+  }
+}

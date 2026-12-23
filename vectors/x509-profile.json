@@ -1,0 +1,3016 @@
+{
+  "description": "protocol §7.1, §7.3–§7.5 (X.509 profile, purpose markers, lifetime cap, nameConstraints, serials, signed revocation lists) and §8.2/§8.5 (manifest expiry, sequence conflicts, raw path matching). nodeCases: construct X509NodeVerifier(roots[root ?? \"main\"], policy), apply `revocationList` (if any) with updateRevocations(list, file now), then verify(facts, frame, case now). configCases: construct the verifier with `policy`; expect is the constructor result. revocationCases: updateRevocations(list, now) on a verifier for roots.main. siteCases: SiteVerifier(roots.main).verify({ origin: \"https://example.test\", ...facts }, manifest, now); resources are checked against the golden manifest. `now` (ms) is the file's unless a case gives its own. All keys are Ed25519 from fixed seeds.",
+  "now": 1796126400000,
+  "roots": {
+    "main": "-----BEGIN CERTIFICATE-----\nMIIBSTCB/KADAgECAgEBMAUGAytlcDA8MRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYD\nVQQLDANEQ0ExGjAYBgNVBAMMEVZlY3RvciBYLjUwOSBSb290MB4XDTI2MTEwMTEy\nMDAwMFoXDTM2MTEyODEyMDAwMFowPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UE\nCwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAqMAUGAytlcAMhADbd\nexA0M0WHlcHvvlyEeFzuH1vUmEBFFJtEfSc+Nx4HoyMwITAPBgNVHRMBAf8EBTAD\nAQH/MA4GA1UdDwEB/wQEAwIBBjAFBgMrZXADQQDeKMg1e+eni1uX5WMohPNeaYgK\n5nWRlq2T84vXPL0L+1JdUs3Y9PTAZR4F/TK8wC2pIaMVZO0a1kq6MUOkilgO\n-----END CERTIFICATE-----\n",
+    "constrained": "-----BEGIN CERTIFICATE-----\nMIIBmjCCAUygAwIBAgIBATAFBgMrZXAwQjEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMSAwHgYDVQQDDBdWZWN0b3IgQ29uc3RyYWluZWQgUm9vdDAeFw0y\nNjExMDExMjAwMDBaFw0zNjExMjgxMjAwMDBaMEIxEDAOBgNVBAoMB1ZlY3RvcnMx\nDDAKBgNVBAsMA0RDQTEgMB4GA1UEAwwXVmVjdG9yIENvbnN0cmFpbmVkIFJvb3Qw\nKjAFBgMrZXADIQD0oIMPGp7r+iFMS/WMYJ267F2L+P2ym+msOl+Gz3s3BKNnMGUw\nDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwQgYDVR0eAQH/BDgwNqAc\nMA6CDGV4YW1wbGUudGVzdDAKhwjAAAIA////AKEWMBSCEmFkbWluLmV4YW1wbGUu\ndGVzdDAFBgMrZXADQQDeNv88bhX4qodzB3jM5d0DT7lVYdZp05B9HM4SPW5Wf41k\nR12gQK40yhLl9rx8NpHZJyFIMXIYFjnvYtcb67IB\n-----END CERTIFICATE-----\n",
+    "unsupportedConstraints": "-----BEGIN CERTIFICATE-----\nMIIBpDCCAVagAwIBAgIBATAFBgMrZXAwVTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMTMwMQYDVQQDDCpWZWN0b3IgUm9vdCBXaXRoIGRpcmVjdG9yeU5h\nbWUgQ29uc3RyYWludHMwHhcNMjYxMTAxMTIwMDAwWhcNMzYxMTI4MTIwMDAwWjBV\nMRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYDVQQLDANEQ0ExMzAxBgNVBAMMKlZlY3Rv\nciBSb290IFdpdGggZGlyZWN0b3J5TmFtZSBDb25zdHJhaW50czAqMAUGAytlcAMh\nALFx0wTHh+MbVAhWATstUU0iCVZY/WToMvQT43mhNxuHo0swSTAPBgNVHRMBAf8E\nBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAmBgNVHR4BAf8EHDAaoBgwFqQUMBIxEDAO\nBgNVBAoMB1ZlY3RvcnMwBQYDK2VwA0EAFKeA13ynozBjT95H/CYD5CYoOMWwv+qB\n/FNJCd2baGL0YRP7ixfeQKJOon9HOqIg0w2VOk8pds0HkUDhg6QLCw==\n-----END CERTIFICATE-----\n",
+    "nonContiguousMask": "-----BEGIN CERTIFICATE-----\nMIIBkDCCAUKgAwIBAgIBATAFBgMrZXAwUTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMS8wLQYDVQQDDCZWZWN0b3IgUm9vdCBXaXRoIGEgTm9uLUNvbnRp\nZ3VvdXMgTWFzazAeFw0yNjExMDExMjAwMDBaFw0zNjExMjgxMjAwMDBaMFExEDAO\nBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEvMC0GA1UEAwwmVmVjdG9yIFJv\nb3QgV2l0aCBhIE5vbi1Db250aWd1b3VzIE1hc2swKjAFBgMrZXADIQDrSAx1/CFu\nkFhwiZdtf1c9bkS/ARZWzxFdi2u0AusM5qM/MD0wDwYDVR0TAQH/BAUwAwEB/zAO\nBgNVHQ8BAf8EBAMCAQYwGgYDVR0eAQH/BBAwDqAMMAqHCMAAAgD/AP8AMAUGAytl\ncANBAM0Cztpw7SGK691zSfAUXw/wWnnMhQJY9WvsD6InIyioGrj/WOeifq+xncdp\neIK3e/7YJLrMdvUkv71SvxXI6gY=\n-----END CERTIFICATE-----\n",
+    "expired": "-----BEGIN CERTIFICATE-----\nMIIBTjCCAQCgAwIBAgIBATAFBgMrZXAwPjEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMRwwGgYDVQQDDBNWZWN0b3IgRXhwaXJlZCBSb290MB4XDTI2MTEw\nMTEyMDAwMFoXDTI2MTEzMDEyMDAwMFowPjEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMRwwGgYDVQQDDBNWZWN0b3IgRXhwaXJlZCBSb290MCowBQYDK2Vw\nAyEANqZNbLz/guZr9D0psJlb/EeksBIE0fFyQd8mTWIzWCCjIzAhMA8GA1UdEwEB\n/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMAUGAytlcANBAO1xDEVyUs5qMOlSqtAY\n/Lq7mRjUe+/lvQ4rnjdri6yEreVjW0+D6hYMg2DDBg2gmvikCeqnWDTdrAMOVOiE\nVwg=\n-----END CERTIFICATE-----\n",
+    "excludedIp": "-----BEGIN CERTIFICATE-----\nMIIBiDCCATqgAwIBAgIBATAFBgMrZXAwTTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMSswKQYDVQQDDCJWZWN0b3IgUm9vdCBFeGNsdWRpbmcgMTkyLjAu\nMi4wLzI0MB4XDTI2MTEwMTEyMDAwMFoXDTM2MTEyODEyMDAwMFowTTEQMA4GA1UE\nCgwHVmVjdG9yczEMMAoGA1UECwwDRENBMSswKQYDVQQDDCJWZWN0b3IgUm9vdCBF\neGNsdWRpbmcgMTkyLjAuMi4wLzI0MCowBQYDK2VwAyEA/95TUe9DRYxSTCH5PRaa\n1BAziv7AF++EAPCGV8CwE66jPzA9MA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/\nBAQDAgEGMBoGA1UdHgEB/wQQMA6hDDAKhwjAAAIA////ADAFBgMrZXADQQDgxnej\nKECQXSTIuYcaei64QxBVxtCUs90AGyMr+fMGTKKRI4DUbFSiwrG1XOGPZ0O+6Urz\n3PKjYZT1LBmUoUIO\n-----END CERTIFICATE-----\n",
+    "notCa": "-----BEGIN CERTIFICATE-----\nMIIBUTCCAQOgAwIBAgIBATAFBgMrZXAwQTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMR8wHQYDVQQDDBZWZWN0b3IgUm9vdCBXaXRob3V0IGNBMB4XDTI2\nMTEwMTEyMDAwMFoXDTM2MTEyODEyMDAwMFowQTEQMA4GA1UECgwHVmVjdG9yczEM\nMAoGA1UECwwDRENBMR8wHQYDVQQDDBZWZWN0b3IgUm9vdCBXaXRob3V0IGNBMCow\nBQYDK2VwAyEAN5N9rRL8HDN5AN4i2gYfYhB5nz31LEVYAsgO7nj/yq6jIDAeMAwG\nA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgEGMAUGAytlcANBAOnY7chsqEIAYKoz\n4T0VgSxhwnF7zyvAC4RTapkJ9erLHqomIBdjL16ZTDYkIfUx7m7y+E4YRadBwuml\nAoUnngY=\n-----END CERTIFICATE-----\n",
+    "noKeyCertSign": "-----BEGIN CERTIFICATE-----\nMIIBZjCCARigAwIBAgIBATAFBgMrZXAwSjEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMSgwJgYDVQQDDB9WZWN0b3IgUm9vdCBXaXRob3V0IGtleUNlcnRT\naWduMB4XDTI2MTEwMTEyMDAwMFoXDTM2MTEyODEyMDAwMFowSjEQMA4GA1UECgwH\nVmVjdG9yczEMMAoGA1UECwwDRENBMSgwJgYDVQQDDB9WZWN0b3IgUm9vdCBXaXRo\nb3V0IGtleUNlcnRTaWduMCowBQYDK2VwAyEA5+rJKmF78syJIBfF6p2c251UrIOD\n4G+5b8Ll+8smgCmjIzAhMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgeA\nMAUGAytlcANBAMu2SF1JjvaK/v8iIXmaxsZIMs9dAl3iNEkiSwqSWchBYbeFOJhZ\nhfCeRccxqSAFLLKNdvcq7wknDIjwPCUmdAI=\n-----END CERTIFICATE-----\n",
+    "notSelfSigned": "-----BEGIN CERTIFICATE-----\nMIIBajCCARygAwIBAgIBATAFBgMrZXAwTDEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMSowKAYDVQQDDCFWZWN0b3IgUm9vdCBTaWduZWQgQnkgQW5vdGhl\nciBLZXkwHhcNMjYxMTAxMTIwMDAwWhcNMzYxMTI4MTIwMDAwWjBMMRAwDgYDVQQK\nDAdWZWN0b3JzMQwwCgYDVQQLDANEQ0ExKjAoBgNVBAMMIVZlY3RvciBSb290IFNp\nZ25lZCBCeSBBbm90aGVyIEtleTAqMAUGAytlcAMhAEAVnh6sUBPXVbmlBe2yQoc/\nhZ12QvAfGaDS1bDduc/MoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQE\nAwIBBjAFBgMrZXADQQDo/w8aJgrcErruk0BamdSVj5wKWKDn1HgwAylrCbWltK4I\nVFafeOAVFoqTtOXvoJg1cvrSboAZz6Pk2XbW8PgA\n-----END CERTIFICATE-----\n",
+    "subtreeMinimum": "-----BEGIN CERTIFICATE-----\nMIIBjzCCAUGgAwIBAgIBATAFBgMrZXAwTTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMSswKQYDVQQDDCJWZWN0b3IgUm9vdCBXaXRoIGEgU3VidHJlZSBN\naW5pbXVtMB4XDTI2MTEwMTEyMDAwMFoXDTM2MTEyODEyMDAwMFowTTEQMA4GA1UE\nCgwHVmVjdG9yczEMMAoGA1UECwwDRENBMSswKQYDVQQDDCJWZWN0b3IgUm9vdCBX\naXRoIGEgU3VidHJlZSBNaW5pbXVtMCowBQYDK2VwAyEA7wMpvK+WEDMGzK1YGhb2\nyOlD2E0NlUJJ87b1myeyutKjRjBEMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/\nBAQDAgEGMCEGA1UdHgEB/wQXMBWgEzARggxleGFtcGxlLnRlc3SAAQAwBQYDK2Vw\nA0EA+xRkwC7Pzce/iIe85fkJGgK/NF+1vtSdtgzsN8dU9wYYrfc+2aVBaj4Kz4zw\nY3vLY7/k+6cweLOK6XDdnGZFCA==\n-----END CERTIFICATE-----\n",
+    "trailingDotConstraint": "-----BEGIN CERTIFICATE-----\nMIIBnTCCAU+gAwIBAgIBATAFBgMrZXAwVTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMTMwMQYDVQQDDCpWZWN0b3IgUm9vdCBXaXRoIGEgVHJhaWxpbmct\nRG90IENvbnN0cmFpbnQwHhcNMjYxMTAxMTIwMDAwWhcNMzYxMTI4MTIwMDAwWjBV\nMRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYDVQQLDANEQ0ExMzAxBgNVBAMMKlZlY3Rv\nciBSb290IFdpdGggYSBUcmFpbGluZy1Eb3QgQ29uc3RyYWludDAqMAUGAytlcAMh\nAOTuZV93RD8y9GDZ1gypMXTGNqjoaOYWTQXaciKe1UgZo0QwQjAPBgNVHRMBAf8E\nBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAfBgNVHR4BAf8EFTAToBEwD4INZXhhbXBs\nZS50ZXN0LjAFBgMrZXADQQBEPn2nzMbS3761krwgp0PaPh9Bo7AqMhDPypnHo46L\nzcRDJ0T3fuWy+HfaeN8ulYN67qCb2TWc9wp6z1FaLmgN\n-----END CERTIFICATE-----\n"
+  },
+  "facts": {
+    "hostname": "api.example.test",
+    "port": 443,
+    "remoteAddress": "192.0.2.1",
+    "domainAuthorized": true,
+    "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+    "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+  },
+  "nodeCases": [
+    {
+      "name": "golden node certificate",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "site certificate (OU \"DCA site\") used in a node frame",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAPdaf5ASrNyIlHB_0ARNpnrUpimnf-EZAl9XeMtWIDiRTyHfXBoA8DI9h5GKGij8s2jv2fAfTxNaLm35fxRjnQg",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "no purpose marker (a pre-2027 node certificate with only \"DCA epoch N\")",
+      "frame": {
+        "certificate": "MIIBXzCCARGgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjA6MRAwDgYDVQQKDAdWZWN0b3JzMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EA956bnyGEQ9c1PgHoiJiTURPPupSeP3ZutT5Y1sKWDDQcdFBOm7_Z4Hw5RjRgJXQNwDvnbq67lQE6X5FrH6HYAQ",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "both node and site markers",
+      "frame": {
+        "certificate": "MIIBbTCCAR-gAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBIMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTERMA8GA1UECwwIRENBIHNpdGUxDjAMBgNVBAMMBW5vZGUxMCowBQYDK2VwAyEAqHEUMd2yKqb7JcWrhEZpn2HoF5BeqBKeyvych2Bhv46jMzAxMAwGA1UdEwEB_wQCMAAwIQYDVR0RBBowGIIQYXBpLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQAtrpH-rkOu--P6g_ayvS8oJxP0aLy2Idnwyy6mv4zEPuRL4xWpt8Dd3On2r2La2nBtMuZPe8L4O2nojDuBDksO",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "unknown critical extension",
+      "frame": {
+        "certificate": "MIIBhzCCATmgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNIMEYwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMBMGCisGAQQBg7IDAQEBAf8EAgUAMAUGAytlcANBAAAPnn_2igsuf1WtARFw6WV9C14MES4E9DsazOBxmbnQMZi5WHFi8RA7rIWANg_Absb5gwnEc3FRx7QVo2AwGQo",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "unknown non-critical extension is ignored",
+      "frame": {
+        "certificate": "MIIBhDCCATagAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNFMEMwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMBAGCisGAQQBg7IDAQEEAgUAMAUGAytlcANBAHKXc5eZo0UCH1REIzuI4sFKRimfLvsaPUTeoYM-qmDr0FBQjWYB7MoDdVtS0bT2aZZknG6j3O-wIlMc3X5JTQo",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "two common names",
+      "frame": {
+        "certificate": "MIIBajCCARygAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBFMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEOMAwGA1UEAwwFbm9kZTExDjAMBgNVBAMMBW5vZGUyMCowBQYDK2VwAyEAqHEUMd2yKqb7JcWrhEZpn2HoF5BeqBKeyvych2Bhv46jMzAxMAwGA1UdEwEB_wQCMAAwIQYDVR0RBBowGIIQYXBpLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQCkBh1ia6JQgYQ-uDQonc8JQF4Ntyl972kySPgxkbHaswKm0zRlPZ2ocTwux1QQrkmF1cfMK6xFul7rPy7TCW0C",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "BMPString common name",
+      "frame": {
+        "certificate": "MIIBdzCCASmgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBSMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTETMBEGA1UEAx4KAG4AbwBkAGUAMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EAPdLl7c2k42hpaA3NjT3yghcv1s-pHlwxReXm6foScBDFuXWYN1MxDdeckYUzzuUGtxl-ZKMC6tUl7071rl0PCw",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "no common name",
+      "frame": {
+        "certificate": "MIIBYjCCARSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjA9MRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EA2WbbMaCMEyjyJzfyGsYit_oyV1U9O7kcreCQMBJFKBKBcBGFkZz1cDqO-YgEkIGL_rE_pwAWfpazakk8K5t_Bw",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "lifetime 120 days (cap 100)",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMzMwMTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBABHttIWLkBeaHbPwg3Bj4bAtjEeBnQ7aoNU8Zj99RpBJM9Vx2Jt48XZmeZkup_pZ3mpegSjrldu57wvhaah7HgU",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "lifetime exactly 100 days",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMzEwMTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAF1H1VDXmHIdIhW7pzZrTfkiMrvkJLbGBbQGOxGLQ9kfvsQGNA5tGbLF2aJfvJy8MIjXeFFBWuG62eYGMxpOGAU",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "lifetime 120 days under maxCertificateLifetimeDays 120",
+      "policy": {
+        "maxCertificateLifetimeDays": 120
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMzMwMTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBABHttIWLkBeaHbPwg3Bj4bAtjEeBnQ7aoNU8Zj99RpBJM9Vx2Jt48XZmeZkup_pZ3mpegSjrldu57wvhaah7HgU",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "non-minimal DER length (subject in long form)",
+      "frame": {
+        "certificate": "MIIBczCCASWgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjCBTTEQMA4GA1UECgwHVmVjdG9yczERMA8GA1UECwwIRENBIG5vZGUxFjAUBgNVBAsMDURDQSBlcG9jaCAzMjExDjAMBgNVBAMMBW5vZGUxMCowBQYDK2VwAyEAqHEUMd2yKqb7JcWrhEZpn2HoF5BeqBKeyvych2Bhv46jMzAxMAwGA1UdEwEB_wQCMAAwIQYDVR0RBBowGIIQYXBpLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQDgSfdhvBcEPBJlDlCOCs3XtVTlE8Hs8BO0i1sivxeM1hF_ZROtPSB8oYL-uYM9V3pwQKdEMVAGQoeph4MZ0xkO",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "duplicate subjectAltName extension",
+      "frame": {
+        "certificate": "MIIBjzCCAUGgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNQME4wDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMBsGA1UdEQQUMBKCEGFwaS5leGFtcGxlLnRlc3QwBQYDK2VwA0EA2XTD4qtBiT5Kl1RWVjDV9AczMmjtoTTcaBD7r9cJ8LNqBCKTWTVFAufHyCWUeJ1G3Jy6EhhDyF5S3uNkZ5ruBw",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subjectAltName iPAddress of 5 bytes",
+      "frame": {
+        "certificate": "MIIBeTCCASugAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqM6MDgwDAYDVR0TAQH_BAIwADAoBgNVHREEITAfghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBhwXAAAIBADAFBgMrZXADQQBdrpzqzVZOSMuzoS3vaIuZhiVCyIDluhbt4w5VfVOHb0GDEjkBHNey_Pwq1gtpw-fR4A-ZyhcJycgakHkWlloK",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "notAfter on February 30",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjMwMTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAFRVBpA48GUy1ayCDJt7BJrwIvi0VlQ-cC0i_VCitdJ0QQMjKHJIutvivComco_T80lcl1pVqHJk3jRI-Z7P4wA",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "X.509 v2 certificate",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAQIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAJ_A8M-v3qS7WwpMsw3EOVLBPaM4tms0FrrwqThpWb6SNNqrNjnPLuRVFkdRpuATUchGdlXbXCvOGymlVBAKGQ4",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "critical flag encoded as explicit FALSE",
+      "frame": {
+        "certificate": "MIIBdTCCASegAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqM2MDQwDAYDVR0TAQH_BAIwADAkBgNVHREBAQAEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAI6rwiIFSSDpa50lnl3NxT7k9ErfQvV8H5uzN7dFDbZdWeFrnVvi8GOcvUJX8YXV4D5752o9Af6hrujkqLZvzws",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "keyUsage keyCertSign without digitalSignature",
+      "frame": {
+        "certificate": "MIIBgjCCATSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNDMEEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMA4GA1UdDwEB_wQEAwICBDAFBgMrZXADQQBAiqCTfk-ALClTsnnDpdiP9YyAK1b8k6Jz8KoOaA_0YBPVLS2YLcQ3dLluh5YvphQDGAHLkWNoZ2V92DF6TtsE",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "keyUsage digitalSignature",
+      "frame": {
+        "certificate": "MIIBgjCCATSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNDMEEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQAG1Q5PWiPdpXZKx-wk91auzwGRavDppX2htD-YHHgh-GMs0zBk0kKJr43Aj6Df5NcjmF8oRXQl79yZvDp-Pf8L",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "CA certificate posing as a node",
+      "frame": {
+        "certificate": "MIIBdTCCASegAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqM2MDQwDwYDVR0TAQH_BAUwAwEB_zAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAGvlzFqGGez5FooMysBa5w-YZviwMNczeJwOa0WSnfyMWpCEX7WF1eAuC7tAcvVJNljIYCyqAXqXhuG4o4NJAQk",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "serial not minimally encoded",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIABEiM0RVZncwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAJM5Ed34PGRDUcXrV2V9bRmUoy1tYu3CnenRv1sp_WAbXum-4kHyFr71Wnayf1XOfaTbwU0M0dL_KUHq34KYRgQ",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "11223344556677",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "KljRv1CnmxstpMGL7sqJ5LLTfpOxSNKPfhGuU_ucnedy6HO0Xa-6rdoIasdNjECa6i1zbOO_B8TEd2lgwkSZDQ"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "negative serial",
+      "frame": {
+        "certificate": "MIIBcTCCASOgAwIBAgIHkSIzRFVmdzAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaME0xEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EAi44hAXL7lU3oaMLuu3wq62YXsFZdYKwAdMpD_si5t7I0vxOClGhGchNpwbHz3M-ThdCX0sNO0WXOkTl-ZcPGBA",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "91223344556677",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "5V6FY0XvV3exPYc6-LbcGpkISG6Mw4NktWv-vHGNp4g5Y4JbG8OXX5bccs24-Gwp0DA0lzmPCk7XjnzFtfKaAg"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "serial of 21 octets",
+      "frame": {
+        "certificate": "MIIBfzCCATGgAwIBAgIVAQEBAQEBAQEBAQEBAQEBAQEBAQEBMAUGAytlcDA8MRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYDVQQLDANEQ0ExGjAYBgNVBAMMEVZlY3RvciBYLjUwOSBSb290MB4XDTI2MTEzMDEyMDAwMFoXDTI3MDIyODEyMDAwMFowTTEQMA4GA1UECgwHVmVjdG9yczERMA8GA1UECwwIRENBIG5vZGUxFjAUBgNVBAsMDURDQSBlcG9jaCAzMjExDjAMBgNVBAMMBW5vZGUxMCowBQYDK2VwAyEAqHEUMd2yKqb7JcWrhEZpn2HoF5BeqBKeyvych2Bhv46jMzAxMAwGA1UdEwEB_wQCMAAwIQYDVR0RBBowGIIQYXBpLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQA51t5STdwv7V0FoAJrNxO8gxm7iGSbYUqAZf5b1778WqvDLBk20p5TfJqp37eEX_BO1qGJeZa6UgpHztoCBjIP",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "010101010101010101010101010101010101010101",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Dp5lBxfAp9Aa3oa2MrlXPcbg42uI17SUt82LH12aObM7uLwzxU3hWFE6wSuEshp7iD-znnD3cPBG96vZxczoAQ"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "serial 0x00ff112233445566 is accepted as ff112233445566",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIAP8RIjNEVWYwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAEcd4ZN5lHuGlI2adfT6CoYAjgE3_orpaC1hWjLMbsiNxvxXLH951QX8odE_-MRCjx5wE4RGizcLYZWQbCws9wU",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "ff112233445566",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "GdoU4Kz2CIlWk0kb5rACms5SumPmABOoxHKrGSxi4ChjXsEILbrKw9TrmfbDVcuV0-Ond0PNWTgloXrNFKXsBg"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "serial": "ff112233445566",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "serial 0x00ff… revoked as \"ff…\"",
+      "policy": {
+        "revokedSerials": [
+          "ff112233445566"
+        ]
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIAP8RIjNEVWYwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAEcd4ZN5lHuGlI2adfT6CoYAjgE3_orpaC1hWjLMbsiNxvxXLH951QX8odE_-MRCjx5wE4RGizcLYZWQbCws9wU",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "ff112233445566",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "GdoU4Kz2CIlWk0kb5rACms5SumPmABOoxHKrGSxi4ChjXsEILbrKw9TrmfbDVcuV0-Ond0PNWTgloXrNFKXsBg"
+            }
+          ]
+        }
+      },
+      "expect": "revoked",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "golden serial revoked in configuration",
+      "policy": {
+        "revokedSerials": [
+          "1122334455667788"
+        ]
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "revoked",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "serial with a 20-octet magnitude, high bit set (21 encoded octets)",
+      "frame": {
+        "certificate": "MIIBfzCCATGgAwIBAgIVAP8BAQEBAQEBAQEBAQEBAQEBAQEBMAUGAytlcDA8MRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYDVQQLDANEQ0ExGjAYBgNVBAMMEVZlY3RvciBYLjUwOSBSb290MB4XDTI2MTEzMDEyMDAwMFoXDTI3MDIyODEyMDAwMFowTTEQMA4GA1UECgwHVmVjdG9yczERMA8GA1UECwwIRENBIG5vZGUxFjAUBgNVBAsMDURDQSBlcG9jaCAzMjExDjAMBgNVBAMMBW5vZGUxMCowBQYDK2VwAyEAqHEUMd2yKqb7JcWrhEZpn2HoF5BeqBKeyvych2Bhv46jMzAxMAwGA1UdEwEB_wQCMAAwIQYDVR0RBBowGIIQYXBpLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQCmb541A_2PLJ-0NugVssosTC2xJ-X_iuj3P8VPcjpbrT5nLHbFvDuQLmgnxcMgxwaczo-V8bZmBbIXcWsuyOEE",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "ff01010101010101010101010101010101010101",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "gZfbbarUe5l8iTCF5iJJEu6WTWk3cyjdlo4yDgBAkPQ_AvCmI_rXW7Agaj2dQ7TVOfnTQ8FH0KtB0Lx2LdpCBA"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "serial": "ff01010101010101010101010101010101010101",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "signature AlgorithmIdentifier with NULL parameters",
+      "frame": {
+        "certificate": "MIIBdjCCASagAwIBAgIIESIzRFVmd4gwBwYDK2VwBQAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaME0xEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBwYDK2VwBQADQQCd7E1spiVs9bK5EAlhnEqrrdfxbfrWoMs641rOSQsQaIDtYllubpsKEn74mLnqu16RC-b7BZblOxLBA42DydMM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "signature algorithm outside §10.3 (ecdsa-with-SHA256 identifier)",
+      "frame": {
+        "certificate": "MIIBfDCCASmgAwIBAgIIESIzRFVmd4gwCgYIKoZIzj0EAwIwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaME0xEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwCgYIKoZIzj0EAwIDQQAkhpf8zbLBXb62iPD3oKgzYoji2jfz8ATddHQqF8lwgaYRa0I4n0T7vJ0Or7ilEeYKyDX8hhWjulaChCaOp3YE",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "SubjectPublicKeyInfo AlgorithmIdentifier with NULL parameters",
+      "frame": {
+        "certificate": "MIIBdDCCASagAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwLDAHBgMrZXAFAAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EAyNcfF1vAysqqP1gekrINN3tySvi4sGOti135JG5_7MtBM5NvO9p-DH9rdwgckJt8sDoaiZmhJHr0zFRpTdzGBg",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "constrained root, names inside",
+      "root": "constrained",
+      "frame": {
+        "certificate": "MIIBeDCCASqgAwIBAgIIESIzRFVmd4gwBQYDK2VwMEIxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEgMB4GA1UEAwwXVmVjdG9yIENvbnN0cmFpbmVkIFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAGFsyu_iRqM9llY6XSOT6i8UTtGAIaBuukTRTWLuffX4GDhoiidBDsUi_lTdUApFE73_zsjiGCKwAGfTvGjyLg0",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "constrained root, DNS name outside permitted",
+      "root": "constrained",
+      "facts": {
+        "hostname": "api.other.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      },
+      "frame": {
+        "certificate": "MIIBdjCCASigAwIBAgIIESIzRFVmd4gwBQYDK2VwMEIxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEgMB4GA1UEAwwXVmVjdG9yIENvbnN0cmFpbmVkIFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMxMC8wDAYDVR0TAQH_BAIwADAfBgNVHREEGDAWgg5hcGkub3RoZXIudGVzdIcEwAACATAFBgMrZXADQQDeB7prOZvJu7HipsLaoWpqAVsqISUvUiayxd9gsjzU8HX2qN5Q9oTWDZjTYJ0OH_grB5jXegoZCFUH7CeTNj8M",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.other.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "XCCgpqkMOoadraJFaJrp_8qXHVN7rVDsNPQI_YGNhsVxvKQXUl05w_176lau_hUr86qOSEGuLcG-l8FFN1r8Dg"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation"
+    },
+    {
+      "name": "constrained root, IP address outside permitted",
+      "root": "constrained",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "198.51.100.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      },
+      "frame": {
+        "certificate": "MIIBeDCCASqgAwIBAgIIESIzRFVmd4gwBQYDK2VwMEIxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEgMB4GA1UEAwwXVmVjdG9yIENvbnN0cmFpbmVkIFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTGM2QBMAUGAytlcANBAOoTfUXTcwLzTTp9Vnt0an0hijvrnJWTW4lqcMtO9frofVFTCxXCQkaaC4IbWbJK0XBM2vJ6IvKKCcScjxtQiQU",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation"
+    },
+    {
+      "name": "constrained root, wildcard covering an excluded name",
+      "root": "constrained",
+      "frame": {
+        "certificate": "MIIBdjCCASigAwIBAgIIESIzRFVmd4gwBQYDK2VwMEIxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEgMB4GA1UEAwwXVmVjdG9yIENvbnN0cmFpbmVkIFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMxMC8wDAYDVR0TAQH_BAIwADAfBgNVHREEGDAWgg4qLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQBWw8pC0wKLOCDRZFzvQSr2ULxSwVpYeiApj5QdZ3CXnBNWbtfIagns6xrIqyClI5nBLtns1nP7mQoaWz6XlYkA",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "revocations required, no list",
+      "policy": {
+        "revocations": "required"
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "stale-revocations",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "revocations required, list without the serial",
+      "policy": {
+        "revocations": "required"
+      },
+      "revocationList": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "wEQnoDyp9UEwB324Y9JIcI9ZgGak3-jDhGazUvoY268vOdPEq_efY6oaDE3vTBZBDtRtcc45kDHEBAtTwMF7Dw"
+          }
+        ]
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "ok",
+      "nodeId": "node1",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "revocations required, list naming the serial",
+      "policy": {
+        "revocations": "required"
+      },
+      "revocationList": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [
+            "1122334455667788",
+            "ff112233445566"
+          ],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "UBVhxL88QxEzLT-TENzm5ubv_-uY8-5f_TSFEJVfEWxM9rxWhK6_pNIU4Ffr4fpbfxNYnKp0xY-2n0z54tOIAw"
+          }
+        ]
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "revoked",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "revocations required, list stapled in the frame",
+      "policy": {
+        "revocations": "required"
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        },
+        "x509Revocations": {
+          "signed": {
+            "_type": "dsign/x509-revocations",
+            "specVersion": 1,
+            "issuedAt": "2026-12-01T11:59:00.000Z",
+            "expires": "2026-12-08T11:59:00.000Z",
+            "serials": [
+              "1122334455667788",
+              "ff112233445566"
+            ],
+            "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+          },
+          "signatures": [
+            {
+              "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+              "sig": "UBVhxL88QxEzLT-TENzm5ubv_-uY8-5f_TSFEJVfEWxM9rxWhK6_pNIU4Ffr4fpbfxNYnKp0xY-2n0z54tOIAw"
+            }
+          ]
+        }
+      },
+      "expect": "revoked",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "revocations required, list expired by verification time",
+      "policy": {
+        "revocations": "required"
+      },
+      "revocationList": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "wEQnoDyp9UEwB324Y9JIcI9ZgGak3-jDhGazUvoY268vOdPEq_efY6oaDE3vTBZBDtRtcc45kDHEBAtTwMF7Dw"
+          }
+        ]
+      },
+      "now": 1796817540000,
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "stale-revocations",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "revocations required, list expired 1 minute before verification (inside the skew)",
+      "policy": {
+        "revocations": "required"
+      },
+      "revocationList": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "wEQnoDyp9UEwB324Y9JIcI9ZgGak3-jDhGazUvoY268vOdPEq_efY6oaDE3vTBZBDtRtcc45kDHEBAtTwMF7Dw"
+          }
+        ]
+      },
+      "now": 1796731200000,
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "stale-revocations",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "validity time UTCTime without seconds",
+      "frame": {
+        "certificate": "MIIBcDCCASKgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHBcNMjYxMTMwMTIwMDAwWhcLMjcwMjI4MTIwMFowTTEQMA4GA1UECgwHVmVjdG9yczERMA8GA1UECwwIRENBIG5vZGUxFjAUBgNVBAsMDURDQSBlcG9jaCAzMjExDjAMBgNVBAMMBW5vZGUxMCowBQYDK2VwAyEAqHEUMd2yKqb7JcWrhEZpn2HoF5BeqBKeyvych2Bhv46jMzAxMAwGA1UdEwEB_wQCMAAwIQYDVR0RBBowGIIQYXBpLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQA9kXSEPSjWPXzZ4WUsDCkSi5HclElbqxvCxq1lNwlW3VtVMby6msHet7jIXMnyvpfG4LDEGeeDR0HP-ayV-B0K",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subject RDN encoded as a SEQUENCE, not a SET",
+      "frame": {
+        "certificate": "MIIBWjCCAQygAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjA1MRAwDgYDVQQKDAdWZWN0b3JzMBEwDwYDVQQLDAhEQ0Egbm9kZTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAAvugGMjxnWOLIlMmgIBk71DEZ53kGiM0CxZdwjLKBsDKuKZNFZSS7stm-1tmIrbVV2N0E4rJQG7MTKRASBEGQ0",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subject attribute with a third element",
+      "frame": {
+        "certificate": "MIIBXTCCAQ-gAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjA4MRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTERMA8GA1UEAwwFbm9kZTEMAXgwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAHBT2RvVUWx-Vckq0xKeL-8oB2Aif7ccpGJ2_yp42wMFWaYIfKacVHalGUa_5dEK4_qn5mDXuz8dcKN7Hrc8pQY",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subject ends in a truncated TLV (a lone SET tag)",
+      "frame": {
+        "certificate": "MIIBWzCCAQ2gAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjA2MRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEOMAwGA1UEAwwFbm9kZTExMCowBQYDK2VwAyEAqHEUMd2yKqb7JcWrhEZpn2HoF5BeqBKeyvych2Bhv46jMzAxMAwGA1UdEwEB_wQCMAAwIQYDVR0RBBowGIIQYXBpLmV4YW1wbGUudGVzdIcEwAACATAFBgMrZXADQQB7U5LK2LljBtModwRlvGWNc1oWQZ56ZKXvR8VLNFQVn0-ql8tFj6luTuufxigcdH7z5WM9rpOiHp9lRWLSFqMB",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subject's last RDN length overruns the subject",
+      "frame": {
+        "certificate": "MIIBWjCCAQygAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjA1MRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEPMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAEH3DhsH6imYqqEgX-fQIpqr7zLVRlbvjOYCfin05gKf-g1vMsNw4RALx13RB_HRT-soXyS-ySXfhtixicJqNwY",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "serial zero",
+      "frame": {
+        "certificate": "MIIBazCCAR2gAwIBAgIBADAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaME0xEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EABhx2Tl3ECewX0-yPhDI-TfF22zamWGnK1xVMlW4dZ5Io4hRrOjh5u1XzLjOoSQeEmhCgzQrnVbuABH62euX9CQ",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "GTsG1ITd4CpK5M1cGdzTepzo_413pM1-ii32pRKVYRFRiqItnwfVN01oYJ6M6_2JWjWPqAdCz442_ksNwucKAw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subjectAltName dNSName with a space",
+      "frame": {
+        "certificate": "MIIBiTCCATugAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNKMEgwDAYDVR0TAQH_BAIwADA4BgNVHREEMTAvghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBghViYWQgbmFtZS5leGFtcGxlLnRlc3QwBQYDK2VwA0EA_fFtszixSQfXWrTL61dNgkpFpFUBcJFkGYpOUK0lUOrZGt2uNWJhGZpT6_NfboZxBwnoAp3VR9bWLxyRf-YwBA",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subjectAltName with no entries",
+      "frame": {
+        "certificate": "MIIBWjCCAQygAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMbMBkwDAYDVR0TAQH_BAIwADAJBgNVHREEAjAAMAUGAytlcANBAPqGcdRHOOvNt6qxxCCHh7zNyVQzHCwiWnJn1To6gVWimOTyKHzU2dVTRU09wBSswdpogGbPxP-K93EIbXR83Qw",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "subjectAltName with a byte after its SEQUENCE",
+      "frame": {
+        "certificate": "MIIBczCCASWgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqM0MDIwDAYDVR0TAQH_BAIwADAiBgNVHREEGzAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBADAFBgMrZXADQQDKADKPWtvElyVpCx0Hg2Jz15Rzojc7UYceh0zXPAdb-2Pg9A9i8-9c0UTfxrusIrMe6hqWorBuoTXlWfDRPfsA",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "a byte after the certificate",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gMA",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "signature BIT STRING with an unused-bits count of 1",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAaluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "issuerUniqueID after the extensions",
+      "frame": {
+        "certificate": "MIIBdjCCASigAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBgQIAATAFBgMrZXADQQAyG4CewxmtKGL2wl5xMnutXLrjfU1EJo8Tqu4ZBGi_UCodCjMinkXxQQyvUWLbQjTtE1cl_6pl6keSqMR122oG",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "tbsCertificate signature algorithm ML-DSA-65, outer Ed25519",
+      "frame": {
+        "certificate": "MIIBeDCCASqgAwIBAgIIESIzRFVmd4gwCwYJYIZIAWUDBAMSMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAJal5vO5H4pjiKdCQ85a3VtFIZTq2geX5AsIgaZmDn70pOZp5mBfqZ76zSMkjv3XmsQYeuKWiqd0alfVMktIygY",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "validity with three times",
+      "frame": {
+        "certificate": "MIIBgTCCATOgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwLRcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBANoW62rqEsnDFGUZ7TPN2w9aFBEbPtTOaQw_iur8QQ4oI0U1yCT8UrcERB8_H04NK9PS9mtHJ8ps93RP48ffBwY",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "empty extensions",
+      "frame": {
+        "certificate": "MIIBQDCB86ADAgECAggRIjNEVWZ3iDAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaME0xEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OowIwADAFBgMrZXADQQCLig84I0cOA_oCCtn_ko0ZA-UW9hU6Tg3LAkxYDrrG-4-VFYYEw-pkREqJuFJ3kEcnukNjAojDFDMIM_tZLZ4I",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "SubjectPublicKeyInfo BIT STRING with an unused-bits count of 1",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQGocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBABmDpQPxi0js6xRjJiWua5Ca_0hJqhRcwnGZHJAPABOdhhI8GiT_rEVh9VSR7CpnVGxs-1dj_NX_10CGYO9NpAw",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "node certificate carries nameConstraints",
+      "frame": {
+        "certificate": "MIIBkjCCAUSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNTMFEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMB4GA1UdHgEB_wQUMBKgEDAOggxleGFtcGxlLnRlc3QwBQYDK2VwA0EAM7BJT7B6hgAzaKM9RdnX8VwM8fJWh5VXArgLIYEgOwVdJvN5kPhjpbIUncQ6opFirEVkZ4H5mgy3fzOIJn5_AQ",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "node certificate not yet valid",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMjAyMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAD_xfTccr4QoUxU4Ai8nVZzN3ov_kZBecwvBmajola6seD0Kpjzulz0OJ4-Pk8pE18VOplkmRNyVkA-mKd48OgU",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "credential-not-yet-valid",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "pinned root expired",
+      "root": "expired",
+      "frame": {
+        "certificate": "MIIBdDCCASagAwIBAgIIESIzRFVmd4gwBQYDK2VwMD4xEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEcMBoGA1UEAwwTVmVjdG9yIEV4cGlyZWQgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaME0xEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EAQ_Rh0CH73J_t9Vvia6WHWkBDLb1tBFZ-8UAckjhrw4yUtZl6oCR2e8iOUaM6TMmTqbkSY7JeY0jbtMfaM0YdAw",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "root-expired",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "root excludes the node's IP network",
+      "root": "excludedIp",
+      "frame": {
+        "certificate": "MIIBgzCCATWgAwIBAgIIESIzRFVmd4gwBQYDK2VwME0xEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTErMCkGA1UEAwwiVmVjdG9yIFJvb3QgRXhjbHVkaW5nIDE5Mi4wLjIuMC8yNDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaME0xEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRYwFAYDVQQLDA1EQ0EgZXBvY2ggMzIxMQ4wDAYDVQQDDAVub2RlMTAqMAUGAytlcAMhAKhxFDHdsiqm-yXFq4RGaZ9h6BeQXqgSnsr8nIdgYb-OozMwMTAMBgNVHRMBAf8EAjAAMCEGA1UdEQQaMBiCEGFwaS5leGFtcGxlLnRlc3SHBMAAAgEwBQYDK2VwA0EAJfHd5ErhxIA0sUcUS5mKIzCnFaw7OZK_PtX99ISv2VgAvfNPec_PoJumWRjp_inHZpZ_GwpPLqPDkbMySfr5BQ",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "constraint-violation",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "frame carries a credential as well as a certificate",
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        },
+        "credential": {}
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "stapled list signed by a revoked revocation certificate is ignored",
+      "policy": {
+        "revocations": "required",
+        "revokedSerials": [
+          "0a01"
+        ]
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        },
+        "x509Revocations": {
+          "signed": {
+            "_type": "dsign/x509-revocations",
+            "specVersion": 1,
+            "issuedAt": "2026-12-01T11:59:00.000Z",
+            "expires": "2026-12-08T11:59:00.000Z",
+            "serials": [],
+            "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+          },
+          "signatures": [
+            {
+              "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+              "sig": "wEQnoDyp9UEwB324Y9JIcI9ZgGak3-jDhGazUvoY268vOdPEq_efY6oaDE3vTBZBDtRtcc45kDHEBAtTwMF7Dw"
+            }
+          ]
+        }
+      },
+      "expect": "stale-revocations",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "stapled list older than the one held is ignored",
+      "revocationList": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [
+            "1122334455667788",
+            "ff112233445566"
+          ],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "UBVhxL88QxEzLT-TENzm5ubv_-uY8-5f_TSFEJVfEWxM9rxWhK6_pNIU4Ffr4fpbfxNYnKp0xY-2n0z54tOIAw"
+          }
+        ]
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        },
+        "x509Revocations": {
+          "signed": {
+            "_type": "dsign/x509-revocations",
+            "specVersion": 1,
+            "issuedAt": "2026-12-01T11:58:00.000Z",
+            "expires": "2026-12-08T11:58:00.000Z",
+            "serials": [],
+            "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+          },
+          "signatures": [
+            {
+              "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+              "sig": "ynowMGyTNmG5JvbdfOIx3KVK7j6SqlXX-de_Y3YMDBIdfD5paNxYN8enYPLtMFtYYWNgyO_6K9viw2Ve0ECXCQ"
+            }
+          ]
+        }
+      },
+      "expect": "revoked",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    },
+    {
+      "name": "extension value is not an OCTET STRING",
+      "frame": {
+        "certificate": "MIIBgjCCATSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqNDMEEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMA4GCSsGAQQBho0fAQIBADAFBgMrZXADQQAXg9LklUDJjS_-1r8IAO1isY_LN_7svDucsBZ28WCR_w3nePx86BgmcXOZwf2eUgKqr-3jrLm62TZToJp9qTIC",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        }
+      },
+      "expect": "malformed",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      }
+    }
+  ],
+  "configCases": [
+    {
+      "name": "canonical revoked serial",
+      "policy": {
+        "revokedSerials": [
+          "ff112233445566"
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "uppercase revoked serial",
+      "policy": {
+        "revokedSerials": [
+          "FF112233445566"
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "revoked serial with a leading zero octet",
+      "policy": {
+        "revokedSerials": [
+          "00ff112233445566"
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "revoked serial of odd length",
+      "policy": {
+        "revokedSerials": [
+          "f112233445566"
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "root with nameConstraints on directoryName",
+      "root": "unsupportedConstraints",
+      "policy": {},
+      "expect": "malformed"
+    },
+    {
+      "name": "root with an iPAddress constraint whose mask is not contiguous",
+      "root": "nonContiguousMask",
+      "policy": {},
+      "expect": "malformed"
+    },
+    {
+      "name": "root without basicConstraints cA",
+      "root": "notCa",
+      "policy": {},
+      "expect": "malformed"
+    },
+    {
+      "name": "root keyUsage without keyCertSign",
+      "root": "noKeyCertSign",
+      "policy": {},
+      "expect": "malformed"
+    },
+    {
+      "name": "root not signed by its own key",
+      "root": "notSelfSigned",
+      "policy": {},
+      "expect": "malformed"
+    },
+    {
+      "name": "root nameConstraints subtree with a minimum",
+      "root": "subtreeMinimum",
+      "policy": {},
+      "expect": "malformed"
+    },
+    {
+      "name": "root nameConstraints dNSName with a trailing dot",
+      "root": "trailingDotConstraint",
+      "policy": {},
+      "expect": "malformed"
+    }
+  ],
+  "revocationCases": [
+    {
+      "name": "valid list",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [
+            "1122334455667788",
+            "ff112233445566"
+          ],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "UBVhxL88QxEzLT-TENzm5ubv_-uY8-5f_TSFEJVfEWxM9rxWhK6_pNIU4Ffr4fpbfxNYnKp0xY-2n0z54tOIAw"
+          }
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "lifetime of 8 days",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-09T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "5pBYHL0ifQsrFt5ebuUARMT8MHvAfLn_EtcCaweT24H3Tr-elLRB6Dm_SkVLskkmFLA_jwZwX5hBMfjdFvfUDA"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "uppercase serial in the list",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [
+            "FF112233445566"
+          ],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "Kil93kTf3dv4C_qwDdYEIUqIx7PChmcZkFR23PgnksZu9xQUJ0_-6iy8tyCBSqfjEqDFp406rartCsAtvLGLBw"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "signed by a certificate marked \"DCA node\"",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBRjCB-aADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMDsxEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQBaDAA1BJRQ0Cp7UwVTJeogFDuVn1l0opNXm8CLw8hmiVmNdT21JQxZ_oh2qgs5clGSXsdoSIvUxNSHhz7ftUQM"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "J-poUjQa2Co-UTdNqE9c6JgiDRQBpPhC4l2y3oW_6K22jKv_1m_0C1C9TAO6wiwAMpw3tZ7Qh1b1eKuIAFrRDg"
+          }
+        ]
+      },
+      "expect": "constraint-violation"
+    },
+    {
+      "name": "revocation certificate without keyUsage",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBPDCB76ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oxAwDjAMBgNVHRMBAf8EAjAAMAUGAytlcANBANgKUYuRQncyHjvtcgd_xrBLoQdGRQ0fAaEJSz64wnamnCf0oceqpIBoJIHSuaQAWc-mvNMtntVMyJMngMhOwgo"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "im0kWJ6B1syBeuI9Pg9HxPEiI8U_PKIiiwq0LEl-uBkkadHLf2HRrY3tpdG5WFp4AISbAxxEbyOXWbRxIFG1Bg"
+          }
+        ]
+      },
+      "expect": "constraint-violation"
+    },
+    {
+      "name": "list changed after signing",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [
+            "1122334455667788"
+          ],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "wEQnoDyp9UEwB324Y9JIcI9ZgGak3-jDhGazUvoY268vOdPEq_efY6oaDE3vTBZBDtRtcc45kDHEBAtTwMF7Dw"
+          }
+        ]
+      },
+      "expect": "threshold-not-met"
+    },
+    {
+      "name": "expired list",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "wEQnoDyp9UEwB324Y9JIcI9ZgGak3-jDhGazUvoY268vOdPEq_efY6oaDE3vTBZBDtRtcc45kDHEBAtTwMF7Dw"
+          }
+        ]
+      },
+      "now": 1796817600000,
+      "expect": "stale-revocations"
+    },
+    {
+      "name": "list expired 1 minute ago (inside the skew)",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "wEQnoDyp9UEwB324Y9JIcI9ZgGak3-jDhGazUvoY268vOdPEq_efY6oaDE3vTBZBDtRtcc45kDHEBAtTwMF7Dw"
+          }
+        ]
+      },
+      "now": 1796731200000,
+      "expect": "stale-revocations"
+    },
+    {
+      "name": "list issued 10 minutes in the future",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T12:10:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "yYz3v5A_xus19eay46FHc6M0rcnxCFv0qmqqAI7kTdJagm0PH-giMOyjgSqD_VTfYxt9fWQZlpzyl7-hQBh-Aw"
+          }
+        ]
+      },
+      "expect": "credential-not-yet-valid"
+    },
+    {
+      "name": "certificate is a number",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": 5
+        },
+        "signatures": [
+          {
+            "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+            "sig": "lyHZclXEJFHxT55iW0Bp99wo6nhgrwbCNeBe5D02ZNYUt9UJtz0JphDdsS5a74jCZ0M_JYDDXBKfkt7UfJlPAw"
+          }
+        ]
+      },
+      "expect": "malformed"
+    }
+  ],
+  "siteCases": [
+    {
+      "name": "golden manifest",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "SZdC-zEINwaCF391iiNf2Hbx6hH0Ra736fXm6fWx3o-LFyYMBmo3J8r27tjZIScebd_pE-HQUmR6LSaX8uOEAQ"
+          }
+        ]
+      },
+      "expect": "ok",
+      "siteId": "example.test site",
+      "manifestSha256": "nQo3jLq1bZDTnGdC5MLS77vla0HrgkrXhrTf6hmUkFI"
+    },
+    {
+      "name": "manifest signed by a certificate marked \"DCA node\"",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBACWwGVplac1jXcSULZM-vGHWgi8Eycjihj6UZseHAfOHLqvrr-IRrMXJW8_HznfrCYgymWfba6dsvpoH2mXcBwk",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "mPfF66HnvqdP6FQnksVIyHkUtI9wnpuOQX-TSn0Hy8g720q_v3e3xhP0d2q1J06uMFzlH9epjKeeCtIIXdsKDQ"
+          }
+        ]
+      },
+      "expect": "constraint-violation"
+    },
+    {
+      "name": "manifest expires after the site certificate",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2027-02-28T12:00:01.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "rTLMzWvfpwpDjQYaalOOm3FEPd11P3YWsDrkSnm0WdzOsSebvmJhN_U2O7UL3-E72z-xtwGNkPZ8ktmrmzSNDQ"
+          }
+        ]
+      },
+      "expect": "constraint-violation"
+    },
+    {
+      "name": "same manifest at the last accepted sequence",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "SZdC-zEINwaCF391iiNf2Hbx6hH0Ra736fXm6fWx3o-LFyYMBmo3J8r27tjZIScebd_pE-HQUmR6LSaX8uOEAQ"
+          }
+        ]
+      },
+      "facts": {
+        "lastSequence": 100,
+        "lastManifestSha256": "nQo3jLq1bZDTnGdC5MLS77vla0HrgkrXhrTf6hmUkFI"
+      },
+      "expect": "ok",
+      "siteId": "example.test site",
+      "manifestSha256": "nQo3jLq1bZDTnGdC5MLS77vla0HrgkrXhrTf6hmUkFI"
+    },
+    {
+      "name": "a different manifest at the last accepted sequence",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "1FzcHBSRcqgview4Tf6pvtlMe6iKtr3mX22jFgLDG08",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "OZ5XDz-7KyU00D65dF9cOvhcYaL36IifdzRAxIU-gPaxB7N9zHnOR9xJRfNQdJAGmq3TUVdjEHtECT-I1quABw"
+          }
+        ]
+      },
+      "facts": {
+        "lastSequence": 100,
+        "lastManifestSha256": "nQo3jLq1bZDTnGdC5MLS77vla0HrgkrXhrTf6hmUkFI"
+      },
+      "expect": "metadata-conflict"
+    },
+    {
+      "name": "fallback that is not a listed path",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          },
+          "fallback": "/missing.html"
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "rt21n6D0QKOnlk9t51OUdYRJIZmXCkEbr-Ec-JDP0Lmx7GUR6dgnAgoOknLnwFXIxxl8NNZ2EiQlMoe1asgpBQ"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "files key containing \"?\"",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4",
+            "/search?q=1": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "CTHzat7rWQBHBIw-XybWhsEyVR8Z0JsApW7JWL2dxIoYGRfjmkTjMo99kTgq2VmlSYllUs833rO2Qmb6ntXYBg"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "manifest is null",
+      "manifest": null,
+      "expect": "malformed"
+    },
+    {
+      "name": "manifest origin is a number",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": 1,
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "94cAPYaDauGmco17nN4I7CBeBBbYPfdzkRSWN5zWt4RZz21FoKNF6hjAwA00E0V69aaXCbdFyKvG7b9gJFpIBQ"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "manifest for the origin without its port, fetched from port 8443",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "SZdC-zEINwaCF391iiNf2Hbx6hH0Ra736fXm6fWx3o-LFyYMBmo3J8r27tjZIScebd_pE-HQUmR6LSaX8uOEAQ"
+          }
+        ]
+      },
+      "facts": {
+        "origin": "https://example.test:8443"
+      },
+      "expect": "service-mismatch"
+    },
+    {
+      "name": "manifest sequence -1",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": -1,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "nGDl0C4yD_JZzJuvA0ph_GTqHtFRebnDMSYpxWLQ5KQaRfjAlbkSoalOrco0RRHfDrB7evi44NT2KXvM1u8fDw"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "manifest files is an empty array",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": []
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "o0TgAX_MyNm2xEHQlyTnW7_kkKM2fGGAqA9CYOP2D5AkodzrJEM6XBu_CjjhSjuw_vB9mwyxzlASiDF4T4n-DQ"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "manifest tlsKeys is a number",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          },
+          "tlsKeys": 5
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "d8LuASCO-iYF6nSTEkdXfoeATeJoyAwU1S_x0-6vcYZ7JcabXy2-lcBpLMke3MMZfm4L58W4G0f4WuC7E2LuDA"
+          }
+        ]
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "manifest for a host the site certificate does not cover",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://www.example.test",
+          "issued": "2026-12-01T12:00:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "jp9b2N-T0s4xUHQPZ6xGm8qcqYbVvpJZjxVMxOFTKbWjpu51c8mU90ovyL7Ar7M2hDyP9Pqm5-Ghxzau4ge6Dg"
+          }
+        ]
+      },
+      "facts": {
+        "origin": "https://www.example.test"
+      },
+      "expect": "service-mismatch"
+    },
+    {
+      "name": "manifest issued 10 minutes in the future",
+      "manifest": {
+        "signed": {
+          "_type": "dsign/site-manifest",
+          "specVersion": 1,
+          "origin": "https://example.test",
+          "issued": "2026-12-01T12:10:00.000Z",
+          "expires": "2026-12-31T12:00:00.000Z",
+          "sequence": 100,
+          "certificate": "MIIBZjCCARigAwIBAgICXgEwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBBMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egc2l0ZTEaMBgGA1UEAwwRZXhhbXBsZS50ZXN0IHNpdGUwKjAFBgMrZXADIQBQ4XMjGLk3Be8txgor3YG3qPYB-J2Q1Zs5UhHUbPPTj6M5MDcwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwFwYDVR0RBBAwDoIMZXhhbXBsZS50ZXN0MAUGAytlcANBAHkz7XW4VqUifgG_8XYO1LAIowQHuO5s0t2AkpAYu3dWWYLN_zkIVq-pNjcTzF7NmaOBOYjNGvkYjpK3q7LO2Ak",
+          "files": {
+            "/assets/app.js": "TMFma7PHrBUjZEUKY_MwBLuX3_HrQe2-A1FmjMS7ppA",
+            "/index.html": "uweBpFD8lGmGY1SRoYs0t6QMJolfFcY2vOqOEpRJmN4"
+          }
+        },
+        "signatures": [
+          {
+            "keyId": "e5e923386bad59a8a3f34a451683f1af3e286ca9be0e7908b3aa18fb588a5cca",
+            "sig": "sDpUxxUGeptfMABIJlqIyNfV3ZJ2nzeoWZ7DDfk4Sz5ob0iNEraoGQYD1XqwNmSnYBCjzjYBmNEXYDNqRZGbBg"
+          }
+        ]
+      },
+      "expect": "credential-not-yet-valid"
+    }
+  ],
+  "resources": [
+    {
+      "path": "/assets/app.js",
+      "body": "console.log(\"hi\")",
+      "expect": "ok"
+    },
+    {
+      "path": "/assets/app.js?v=2",
+      "body": "console.log(\"hi\")",
+      "expect": "ok",
+      "why": "the query is not part of the path"
+    },
+    {
+      "path": "/",
+      "body": "<!doctype html><title>example</title>",
+      "expect": "ok",
+      "why": "directory → its index.html"
+    },
+    {
+      "path": "/assets/app%2Ejs",
+      "body": "console.log(\"hi\")",
+      "expect": "content-mismatch",
+      "why": "no percent-decoding"
+    },
+    {
+      "path": "/assets/./app.js",
+      "body": "console.log(\"hi\")",
+      "expect": "content-mismatch",
+      "why": "no dot-segment removal"
+    },
+    {
+      "path": "/x/../assets/app.js",
+      "body": "console.log(\"hi\")",
+      "expect": "content-mismatch",
+      "why": "no dot-segment removal"
+    },
+    {
+      "path": "/Assets/app.js",
+      "body": "console.log(\"hi\")",
+      "expect": "content-mismatch",
+      "why": "byte-exact, no case folding"
+    },
+    {
+      "path": "/constructor",
+      "body": "",
+      "expect": "content-mismatch",
+      "why": "only the manifest's own entries count"
+    }
+  ]
+}

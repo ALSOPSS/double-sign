@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:trust-update",
+  "title": "Trust update bundle (protocol §2, §6.4)",
+  "type": "object",
+  "description": "Signed trust documents a server staples or a distribution point publishes. Each member is verified on its own.",
+  "properties": {
+    "roots": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dsign:schema:v1:root"
+      }
+    },
+    "epochs": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dsign:schema:v1:epoch"
+      }
+    },
+    "revocations": {
+      "$ref": "urn:dsign:schema:v1:revocations"
+    },
+    "agentRevocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "delegation",
+          "list"
+        ],
+        "properties": {
+          "delegation": {
+            "$ref": "urn:dsign:schema:v1:node-delegation"
+          },
+          "list": {
+            "$ref": "urn:dsign:schema:v1:agent-revocations"
+          }
+        }
+      }
+    }
+  }
+}

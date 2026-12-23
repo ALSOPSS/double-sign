@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this specification, the vectors or the models, please cite the paper."
+title: "Double Sign (DCA): specification, conformance vectors and formal models"
+version: "0.6"
+license: Apache-2.0
+url: "https://alsopss.com/research/double-sign/test"
+authors:
+  - family-names: McElroy
+    given-names: Aiden
+    orcid: "https://orcid.org/0009-0001-9774-9514"
+preferred-citation:
+  type: report
+  title: "A Second Key the Domain Cannot Give You: A Verified, Implementable, DNS-Independent Server Credential"
+  authors:
+    - family-names: McElroy
+      given-names: Aiden
+      orcid: "https://orcid.org/0009-0001-9774-9514"
+  year: 2026
+  doi: 10.5281/zenodo.25177466
+  url: "https://doi.org/10.5281/zenodo.25177466"

@@ -1,0 +1,415 @@
+{
+  "description": "Conformance vectors for the DCA protocol (docs/protocol.md), by file and by conformance profile (protocol §13). Each file describes its own cases in its `description`.",
+  "specVersion": 1,
+  "bindingSelectors": {
+    "DCA-TLS-Client": "node cases whose facts carry ekmB64",
+    "DCA-HTTP-Client": "node cases whose facts carry nonceB64",
+    "DCA-Peer-Server": "peerCases",
+    "DCA-Message-Receiver": "messageCases",
+    "DCA-Scoped-Client": "scopeCases"
+  },
+  "profiles": {
+    "DCA-Core": [
+      "canonical-json.json",
+      "signatures.json",
+      "strict-encoding.json",
+      "policy.json"
+    ],
+    "DCA-Anchor-Metadata": [
+      "dca-trust.json",
+      "strict-encoding.json",
+      "policy.json"
+    ],
+    "DCA-Anchor-X509": [
+      "x509-attestation.json",
+      "x509-profile.json",
+      "x509-ea.json"
+    ],
+    "DCA-X509-Rotation": [
+      "x509-rotation.json",
+      "x509-anchor-offer.json"
+    ],
+    "DCA-TLS-Client": [
+      "dca-trust.json",
+      "x509-attestation.json",
+      "x509-ea.json",
+      "strict-encoding.json",
+      "policy.json"
+    ],
+    "DCA-HTTP-Client": [
+      "dca-trust.json",
+      "x509-attestation.json",
+      "policy.json"
+    ],
+    "DCA-Web-Verifier": [
+      "site-manifest.json",
+      "x509-profile.json"
+    ],
+    "DCA-Agent": [
+      "agents.json"
+    ],
+    "DCA-Peer-Server": [
+      "peer-message.json",
+      "strict-encoding.json",
+      "policy.json"
+    ],
+    "DCA-Message-Receiver": [
+      "peer-message.json",
+      "strict-encoding.json",
+      "policy.json"
+    ],
+    "DCA-Scoped-Client": [
+      "peer-message.json",
+      "policy.json"
+    ]
+  },
+  "files": [
+    {
+      "file": "canonical-json.json",
+      "sections": [
+        "§1.1",
+        "§1.2"
+      ],
+      "profiles": [
+        "DCA-Core"
+      ]
+    },
+    {
+      "file": "signatures.json",
+      "sections": [
+        "§1",
+        "§1.3"
+      ],
+      "profiles": [
+        "DCA-Core"
+      ]
+    },
+    {
+      "file": "dca-trust.json",
+      "sections": [
+        "§2",
+        "§3",
+        "§4",
+        "§9"
+      ],
+      "profiles": [
+        "DCA-Anchor-Metadata",
+        "DCA-TLS-Client",
+        "DCA-HTTP-Client"
+      ]
+    },
+    {
+      "file": "x509-attestation.json",
+      "sections": [
+        "§3",
+        "§7.3",
+        "§9"
+      ],
+      "profiles": [
+        "DCA-Anchor-X509",
+        "DCA-TLS-Client",
+        "DCA-HTTP-Client"
+      ]
+    },
+    {
+      "file": "x509-ea.json",
+      "sections": [
+        "§3",
+        "§7.3",
+        "§7.6"
+      ],
+      "profiles": [
+        "DCA-Anchor-X509",
+        "DCA-TLS-Client"
+      ]
+    },
+    {
+      "file": "site-manifest.json",
+      "sections": [
+        "§8.5"
+      ],
+      "profiles": [
+        "DCA-Web-Verifier"
+      ]
+    },
+    {
+      "file": "agents.json",
+      "sections": [
+        "§6.6"
+      ],
+      "profiles": [
+        "DCA-Agent"
+      ]
+    },
+    {
+      "file": "peer-message.json",
+      "sections": [
+        "§14",
+        "§15",
+        "§16.1"
+      ],
+      "profiles": [
+        "DCA-Peer-Server",
+        "DCA-Message-Receiver",
+        "DCA-Scoped-Client"
+      ]
+    },
+    {
+      "file": "strict-encoding.json",
+      "sections": [
+        "§1",
+        "§1.1",
+        "§2.2",
+        "§4",
+        "§14",
+        "§15"
+      ],
+      "profiles": [
+        "DCA-Core",
+        "DCA-Anchor-Metadata",
+        "DCA-TLS-Client",
+        "DCA-Peer-Server",
+        "DCA-Message-Receiver"
+      ]
+    },
+    {
+      "file": "x509-profile.json",
+      "sections": [
+        "§7.1",
+        "§7.3",
+        "§7.4",
+        "§7.5",
+        "§8.2",
+        "§8.5"
+      ],
+      "profiles": [
+        "DCA-Anchor-X509",
+        "DCA-Web-Verifier"
+      ]
+    },
+    {
+      "file": "x509-rotation.json",
+      "sections": [
+        "§7.7",
+        "§7.3",
+        "§7.5",
+        "§8.5",
+        "§12.2"
+      ],
+      "profiles": [
+        "DCA-X509-Rotation"
+      ]
+    },
+    {
+      "file": "x509-anchor-offer.json",
+      "sections": [
+        "§7.8",
+        "§7.7"
+      ],
+      "profiles": [
+        "DCA-X509-Rotation"
+      ]
+    },
+    {
+      "file": "policy.json",
+      "sections": [
+        "§1",
+        "§1.3",
+        "§2.3",
+        "§2.7",
+        "§3",
+        "§4",
+        "§14.4",
+        "§15.3",
+        "§16.1"
+      ],
+      "profiles": [
+        "DCA-Core",
+        "DCA-Anchor-Metadata",
+        "DCA-TLS-Client",
+        "DCA-HTTP-Client",
+        "DCA-Message-Receiver",
+        "DCA-Peer-Server",
+        "DCA-Scoped-Client"
+      ]
+    }
+  ],
+  "regressions": {
+    "directory": "regressions",
+    "description": "Cases found by differential fuzzing of two independent implementations. Each file is in the format of the vector file named by its `as` member and belongs to that file's profiles; `spec` quotes the rule it tests.",
+    "files": [
+      {
+        "file": "agent-revocations-skew-epoch.json",
+        "as": "agents.json"
+      },
+      {
+        "file": "agent-revocations-skew.json",
+        "as": "agents.json"
+      },
+      {
+        "file": "agent-schema-checked.json",
+        "as": "agents.json"
+      },
+      {
+        "file": "agent-structure-order.json",
+        "as": "agents.json"
+      },
+      {
+        "file": "agents-checks.json",
+        "as": "agents.json"
+      },
+      {
+        "file": "authority-agent-roles-duplicate.json",
+        "as": "strict-encoding.json"
+      },
+      {
+        "file": "bundle-member-not-array.json",
+        "as": "agents.json"
+      },
+      {
+        "file": "bundle-unknown-member-ignored.json",
+        "as": "policy.json"
+      },
+      {
+        "file": "envelope-wrapper-first-dca.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "envelope-wrapper-first.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "epoch-authority-not-object.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "frame-before-attestation.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "key-algorithm-not-string.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "message-window-before-frame.json",
+        "as": "peer-message.json"
+      },
+      {
+        "file": "require-lifetime-ten-years.json",
+        "as": "policy.json"
+      },
+      {
+        "file": "require-name-normalized.json",
+        "as": "policy.json"
+      },
+      {
+        "file": "require-validity-order.json",
+        "as": "policy.json"
+      },
+      {
+        "file": "revocation-lists-required.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "revoked-nodes-any-string.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "role-keyid-not-string.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "scoped-checks.json",
+        "as": "policy.json"
+      },
+      {
+        "file": "signature-entry-count-site-dca.json",
+        "as": "site-manifest.json"
+      },
+      {
+        "file": "signature-entry-count-site.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "signature-entry-count-x509-and-site.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "signature-entry-count-x509-attestation.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "signature-entry-malformed-ignored.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "signature-entry-null-ignored.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "site-origin-serialized.json",
+        "as": "site-manifest.json"
+      },
+      {
+        "file": "specversion-absent.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "stapled-envelope-count-order.json",
+        "as": "policy.json"
+      },
+      {
+        "file": "stapled-limits-before-web-pki.json",
+        "as": "policy.json"
+      },
+      {
+        "file": "stapled-trust-null-signature-entry.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "trust-document-not-an-object.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "trust-update-checks.json",
+        "as": "dca-trust.json"
+      },
+      {
+        "file": "x509-attestation-structure-first.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "x509-attestation-type-before-version.json",
+        "as": "x509-attestation.json"
+      },
+      {
+        "file": "x509-basic-constraints-strict.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "x509-certificate-profile-strict.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "x509-ea-certificate-name-not-der.json",
+        "as": "x509-ea.json"
+      },
+      {
+        "file": "x509-ea-spki-algorithm-tag.json",
+        "as": "x509-ea.json"
+      },
+      {
+        "file": "x509-issuer-name-and-unique-ids.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "x509-name-structure.json",
+        "as": "x509-profile.json"
+      },
+      {
+        "file": "x509-san-dnsname-slash.json",
+        "as": "x509-profile.json"
+      }
+    ]
+  }
+}

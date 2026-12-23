@@ -1,0 +1,192 @@
+theory Cmp_mTLS
+begin
+
+/*
+ * Comparison, flow 3: service-to-service mutual TLS 1.3.
+ *
+ *   baseline  mTLS only: the client accepts a server certificate that is Web-PKI-valid for the
+ *             name N it dialled; the server accepts a client certificate for name M from the
+ *             client CA (a private CA by default; the Web PKI with CLIENT_WEBPKI).
+ *   PEER      + Double Sign Sec. 14 peer binding, anchored by Sec. 7 (one offline root signs both
+ *             node certificates). The mTLS checks stay; the server sends its Sec. 3 frame, the
+ *             client verifies it and sends a dsign/peer-attestation (serial, own name M,
+ *             peerName N, SHA-256 of its client certificate, peer exporter).
+ *
+ * Attacker capabilities (flags), on top of the Dolev-Yao network:
+ *   CAP_A  a Web PKI CA issues the attacker a certificate for any name (registrar/DNS/BGP).
+ *          With CLIENT_WEBPKI this also gives client certificates.
+ *   CAP_B  a server's TLS private key leaks.
+ *   CAP_C  a client's TLS (client-certificate) private key leaks.
+ *   CAP_D  a node's DCA node key leaks.
+ *
+ * TLS 1.3 abstraction as in tls_client.spthy; client authentication (CertificateVerify over the
+ * transcript) means a client certificate can only be presented by whoever holds its key, in a
+ * handshake of its own.
+ */
+
+builtins: signing, hashing
+
+functions: cert/2
+
+#ifdef CLIENT_WEBPKI
+macros: ClientCA() = 'webpki'
+#else
+macros: ClientCA() = 'privateca'
+#endif
+
+#ifdef PEER
+#else
+#define BASELINE
+#endif
+
+macros: EkmA(ms) = h(<'EXPORTER-double-sign-v1', ms>)
+macros: EkmB(ms) = h(<'EXPORTER-double-sign-peer-v1', ms>)
+macros: NodeCertBody(serial, X, nkpk, M) = <'x509-node', serial, X, nkpk, M>
+macros: SrvAtt(serial, N, ch, ms) = <'dsign/attestation', serial, N, ch, EkmA(ms)>
+macros: PeerAtt(serial, M, N, ch, ms) = <'dsign/peer-attestation', serial, M, N, ch, EkmB(ms)>
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+/* ------------------------------------------------------------ setup */
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+-->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+// A service X named M: a server certificate (Web PKI), a client certificate (client CA), a node
+// key and an X.509 node certificate from root R. Honest CAs issue only to the name's owner.
+rule Service_Setup:
+  let nc = NodeCertBody(~serial, $X, pk(~nk), $M) in
+  [ Fr(~tk), Fr(~ck), Fr(~nk), Fr(~serial), !RootLtk(R, rk) ]
+--[ Service($X, $M) ]->
+  [ !ServerTLS($X, $M, ~tk), !ClientTLS($X, $M, ~ck),
+    !Cert('webpki', $M, pk(~tk)), !Cert(ClientCA(), $M, pk(~ck)),
+    !NodeCred($X, $M, ~nk, ~serial),
+    Out(pk(~tk)), Out(pk(~ck)), Out(<nc, sign(nc, rk)>) ]
+
+/* ------------------------------------------------------------ attacker capabilities */
+
+#ifdef CAP_A
+rule CapA_Misissue:
+  [ Fr(~ak) ] --[ CapA($N) ]-> [ !Cert('webpki', $N, pk(~ak)), Out(~ak) ]
+#endif
+
+#ifdef CAP_B
+rule CapB_ServerKeyLeak:
+  [ !ServerTLS(X, M, tk) ] --[ CapB(X) ]-> [ Out(tk) ]
+#endif
+
+#ifdef CAP_C
+rule CapC_ClientKeyLeak:
+  [ !ClientTLS(X, M, ck) ] --[ CapC(X) ]-> [ Out(ck) ]
+#endif
+
+#ifdef CAP_D
+rule CapD_NodeKeyLeak:
+  [ !NodeCred(X, M, nk, serial) ] --[ CapD(X) ]-> [ Out(nk) ]
+#endif
+
+/* ------------------------------------------------------------ TLS 1.3 with client auth */
+
+// Client service X, named M, dials name N.
+rule Client_Start:
+  [ !ClientTLS(X, M, ck), !RootPk(R, rpk), Fr(~cid) ]
+--[ ClientRunning(X, M) ]->
+  [ CWait(~cid, X, M, $N, rpk, cert(M, pk(ck))), Out(<'ClientHello', ~cid, $N>) ]
+
+rule HS_Honest:
+  [ CWait(cid, X, M, N, rpk, cc), In(<'ClientHello', cid, N>),
+    !ServerTLS(Y, N, tk), !RootPk(R2, rpk2), Fr(~ms) ]
+--[ Session(cid, X, M, Y, N, ~ms), ServerRunning(Y, N) ]->
+  [ CSess(cid, X, M, N, rpk, ~ms, cc, cert(N, pk(tk))),
+    SSess(cid, Y, N, rpk2, ~ms, cert(N, pk(tk)), cc, M) ]
+
+// The attacker terminates client X's session with a server certificate for N it holds the key of.
+rule HS_AdvServer:
+  [ CWait(cid, X, M, N, rpk, cc), !Cert('webpki', N, pk(tk)), In(tk), Fr(~ms) ]
+--[ AdvServer(cid) ]->
+  [ CSess(cid, X, M, N, rpk, ~ms, cc, cert(N, pk(tk))), Out(~ms) ]
+
+// The attacker connects to server Y as client name M with a client certificate it holds the key of.
+rule HS_AdvClient:
+  [ !ServerTLS(Y, N, tk), !RootPk(R2, rpk2), !Cert(ClientCA(), M, pk(ck)), In(ck),
+    Fr(~ms), Fr(~sid) ]
+--[ AdvClient(~sid), ServerRunning(Y, N) ]->
+  [ SSess(~sid, Y, N, rpk2, ~ms, cert(N, pk(tk)), cert(M, pk(ck)), M), Out(~ms) ]
+
+/* ------------------------------------------------------------ acceptance */
+
+#ifdef BASELINE
+rule Client_Accept:
+  [ CSess(cid, X, M, N, rpk, ms, cc, sc) ]
+--[ ClientAcceptsServer(cid, X, M, N, ms) ]->
+  [ ]
+
+rule Server_Accept:
+  [ SSess(sid, Y, N, rpk, ms, sc, cc, M) ]
+--[ ServerAcceptsClient(sid, Y, N, M, ms) ]->
+  [ ]
+#endif
+
+#ifdef PEER
+// Sec. 14.1 step 2: the server's Sec. 3 frame.
+rule Server_Frame:
+  [ SSess(sid, Y, N, rpk, ms, sc, cc, M), !NodeCred(Y, N, nk, serial) ]
+--[ ServerRunning(Y, N) ]->
+  [ SWait(sid, Y, N, rpk, ms, sc, cc, M), Out(sign(SrvAtt(serial, N, h(sc), ms), nk)) ]
+
+// Steps 2-3: the client verifies the server (Sec. 7.3), then sends its peer attestation.
+rule Client_Verify_And_Prove:
+  let nc = NodeCertBody(serial, Y, nkpk, N) in
+  [ CSess(cid, X, M, N, rpk, ms, cc, sc), !NodeCred(X, M, nkX, sX), In(<nc, sigC, sigA>) ]
+--[ Eq(verify(sigC, nc, rpk), true), Eq(verify(sigA, SrvAtt(serial, N, h(sc), ms), nkpk), true),
+    ClientAcceptsServer(cid, X, M, N, ms) ]->
+  [ Out(sign(PeerAtt(sX, M, N, h(cc), ms), nkX)) ]
+
+// Step 4 / Sec. 14.3: client's node certificate for the name M of its client certificate,
+// peer attestation over the server's own SNI, its peer exporter and the client cert received.
+rule Server_Verify_Client:
+  let nc = NodeCertBody(serial, X, nkpk, M) in
+  [ SWait(sid, Y, N, rpk, ms, sc, cc, M), In(<nc, sigC, sigP>) ]
+--[ Eq(verify(sigC, nc, rpk), true), Eq(verify(sigP, PeerAtt(serial, M, N, h(cc), ms), nkpk), true),
+    ServerAcceptsClient(sid, Y, N, M, ms) ]->
+  [ ]
+#endif
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable_mutual:
+  exists-trace
+  "Ex cid X M Y N ms #i #j #k.
+     ClientAcceptsServer(cid, X, M, N, ms) @ #i & ServerAcceptsClient(cid, Y, N, M, ms) @ #j
+     & Session(cid, X, M, Y, N, ms) @ #k"
+
+// Server -> client.
+lemma server_aliveness:
+  "All cid X M N ms #i. ClientAcceptsServer(cid, X, M, N, ms) @ #i
+   ==> (Ex Y #j. ServerRunning(Y, N) @ #j)"
+
+lemma server_injective_agreement:
+  "All cid X M N ms #i. ClientAcceptsServer(cid, X, M, N, ms) @ #i
+   ==> (Ex Y #j. Session(cid, X, M, Y, N, ms) @ #j & #j < #i)
+       & not (Ex cid2 X2 M2 #i2. ClientAcceptsServer(cid2, X2, M2, N, ms) @ #i2 & not (#i2 = #i))"
+
+lemma server_no_relay:
+  "All cid X M N ms #i #t. ClientAcceptsServer(cid, X, M, N, ms) @ #i & AdvServer(cid) @ #t ==> F"
+
+// Client -> server.
+lemma client_aliveness:
+  "All sid Y N M ms #i. ServerAcceptsClient(sid, Y, N, M, ms) @ #i
+   ==> (Ex X #j. ClientRunning(X, M) @ #j)"
+
+lemma client_injective_agreement:
+  "All sid Y N M ms #i. ServerAcceptsClient(sid, Y, N, M, ms) @ #i
+   ==> (Ex X #j. Session(sid, X, M, Y, N, ms) @ #j & #j < #i)
+       & not (Ex sid2 Y2 N2 #i2. ServerAcceptsClient(sid2, Y2, N2, M, ms) @ #i2 & not (#i2 = #i))"
+
+lemma client_no_relay:
+  "All sid Y N M ms #i #t. ServerAcceptsClient(sid, Y, N, M, ms) @ #i & AdvClient(sid) @ #t ==> F"
+
+end

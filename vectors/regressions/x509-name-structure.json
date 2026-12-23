@@ -1,0 +1,83 @@
+{
+  "as": "x509-profile.json",
+  "description": "Regression found by differential fuzzing of two implementations. Issuer Name with an RDN SET tag changed, or an attribute OID tag changed. TS (since ec6d479) parses the Name and reports malformed; Go compares Name bytes and reports unknown-authority. The reverse also occurs: an attribute value encoded as a constructed UTF8String (0x2c) or a SEQUENCE, which Go rejects and TS accepts. §7.4 lists neither.",
+  "spec": [
+    "§7.4: \"Verifiers parse certificates strictly. Any of the following → `malformed`: - Not DER: indefinite lengths, lengths not in the shortest form ..., high-tag-number tags, or trailing bytes after any structure. ... - More than one common name in the subject, or a common name or OU that is not a UTF8String ... or PrintableString\"",
+    "§7.3 step 2.2: \"it is not signed by the pinned root (issuer name and signature) → `unknown-authority`\""
+  ],
+  "now": 1796126400000,
+  "roots": {
+    "main": "-----BEGIN CERTIFICATE-----\nMIIBSTCB/KADAgECAgEBMAUGAytlcDA8MRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYD\nVQQLDANEQ0ExGjAYBgNVBAMMEVZlY3RvciBYLjUwOSBSb290MB4XDTI2MTEwMTEy\nMDAwMFoXDTM2MTEyODEyMDAwMFowPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UE\nCwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAqMAUGAytlcAMhADbd\nexA0M0WHlcHvvlyEeFzuH1vUmEBFFJtEfSc+Nx4HoyMwITAPBgNVHRMBAf8EBTAD\nAQH/MA4GA1UdDwEB/wQEAwIBBjAFBgMrZXADQQDeKMg1e+eni1uX5WMohPNeaYgK\n5nWRlq2T84vXPL0L+1JdUs3Y9PTAZR4F/TK8wC2pIaMVZO0a1kq6MUOkilgO\n-----END CERTIFICATE-----\n",
+    "constrained": "-----BEGIN CERTIFICATE-----\nMIIBmjCCAUygAwIBAgIBATAFBgMrZXAwQjEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMSAwHgYDVQQDDBdWZWN0b3IgQ29uc3RyYWluZWQgUm9vdDAeFw0y\nNjExMDExMjAwMDBaFw0zNjExMjgxMjAwMDBaMEIxEDAOBgNVBAoMB1ZlY3RvcnMx\nDDAKBgNVBAsMA0RDQTEgMB4GA1UEAwwXVmVjdG9yIENvbnN0cmFpbmVkIFJvb3Qw\nKjAFBgMrZXADIQD0oIMPGp7r+iFMS/WMYJ267F2L+P2ym+msOl+Gz3s3BKNnMGUw\nDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwQgYDVR0eAQH/BDgwNqAc\nMA6CDGV4YW1wbGUudGVzdDAKhwjAAAIA////AKEWMBSCEmFkbWluLmV4YW1wbGUu\ndGVzdDAFBgMrZXADQQDeNv88bhX4qodzB3jM5d0DT7lVYdZp05B9HM4SPW5Wf41k\nR12gQK40yhLl9rx8NpHZJyFIMXIYFjnvYtcb67IB\n-----END CERTIFICATE-----\n",
+    "unsupportedConstraints": "-----BEGIN CERTIFICATE-----\nMIIBpDCCAVagAwIBAgIBATAFBgMrZXAwVTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMTMwMQYDVQQDDCpWZWN0b3IgUm9vdCBXaXRoIGRpcmVjdG9yeU5h\nbWUgQ29uc3RyYWludHMwHhcNMjYxMTAxMTIwMDAwWhcNMzYxMTI4MTIwMDAwWjBV\nMRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYDVQQLDANEQ0ExMzAxBgNVBAMMKlZlY3Rv\nciBSb290IFdpdGggZGlyZWN0b3J5TmFtZSBDb25zdHJhaW50czAqMAUGAytlcAMh\nALFx0wTHh+MbVAhWATstUU0iCVZY/WToMvQT43mhNxuHo0swSTAPBgNVHRMBAf8E\nBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAmBgNVHR4BAf8EHDAaoBgwFqQUMBIxEDAO\nBgNVBAoMB1ZlY3RvcnMwBQYDK2VwA0EAFKeA13ynozBjT95H/CYD5CYoOMWwv+qB\n/FNJCd2baGL0YRP7ixfeQKJOon9HOqIg0w2VOk8pds0HkUDhg6QLCw==\n-----END CERTIFICATE-----\n",
+    "nonContiguousMask": "-----BEGIN CERTIFICATE-----\nMIIBkDCCAUKgAwIBAgIBATAFBgMrZXAwUTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMS8wLQYDVQQDDCZWZWN0b3IgUm9vdCBXaXRoIGEgTm9uLUNvbnRp\nZ3VvdXMgTWFzazAeFw0yNjExMDExMjAwMDBaFw0zNjExMjgxMjAwMDBaMFExEDAO\nBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEvMC0GA1UEAwwmVmVjdG9yIFJv\nb3QgV2l0aCBhIE5vbi1Db250aWd1b3VzIE1hc2swKjAFBgMrZXADIQDrSAx1/CFu\nkFhwiZdtf1c9bkS/ARZWzxFdi2u0AusM5qM/MD0wDwYDVR0TAQH/BAUwAwEB/zAO\nBgNVHQ8BAf8EBAMCAQYwGgYDVR0eAQH/BBAwDqAMMAqHCMAAAgD/AP8AMAUGAytl\ncANBAM0Cztpw7SGK691zSfAUXw/wWnnMhQJY9WvsD6InIyioGrj/WOeifq+xncdp\neIK3e/7YJLrMdvUkv71SvxXI6gY=\n-----END CERTIFICATE-----\n"
+  },
+  "facts": {
+    "hostname": "api.example.test",
+    "port": 443,
+    "remoteAddress": "192.0.2.1",
+    "domainAuthorized": true,
+    "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+    "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+  },
+  "nodeCases": [
+    {
+      "name": "issuer attribute OID tag 0x06 → 0x46",
+      "policy": {
+        "revocations": "required"
+      },
+      "frame": {
+        "certificate": "MIIBcjCCASSgAwIBAgIIESIzRFVmd4gwBQYDK2VwMDwxEDAOBgNVBAoMB1ZlY3RvcnMxDDAKRgNVBAsMA0RDQTEaMBgGA1UEAwwRVmVjdG9yIFguNTA5IFJvb3QwHhcNMjYxMTMwMTIwMDAwWhcNMjcwMjI4MTIwMDAwWjBNMRAwDgYDVQQKDAdWZWN0b3JzMREwDwYDVQQLDAhEQ0Egbm9kZTEWMBQGA1UECwwNRENBIGVwb2NoIDMyMTEOMAwGA1UEAwwFbm9kZTEwKjAFBgMrZXADIQCocRQx3bIqpvslxauERmmfYegXkF6oEp7K_JyHYGG_jqMzMDEwDAYDVR0TAQH_BAIwADAhBgNVHREEGjAYghBhcGkuZXhhbXBsZS50ZXN0hwTAAAIBMAUGAytlcANBAKluAkwA5tr-dR-pR3Hk7BMJqLwcGIYP2uFDCR4hI_u--mfGl0XzLC4kVtE6UnxJlNTYT2yH4pzM1sV-mTtp1gM",
+        "attestation": {
+          "signed": {
+            "_type": "dsign/http-attestation",
+            "specVersion": 1,
+            "credentialSerial": "1122334455667788",
+            "serverName": "api.example.test",
+            "certificateSha256": "ICTq_aS5ILb56dAU3wQyXSJJfoQAapQBj3LZblXGW58",
+            "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+            "timestamp": "2026-12-01T11:59:50.000Z"
+          },
+          "signatures": [
+            {
+              "keyId": "f6ca2f50d08039581dc0bca59e6cc56772145db93474f40d151b720018693f05",
+              "sig": "Zfn1mYJJify9xZSIvXYjEUyVLgI9Jyfn8V3iqiRUpjnGtxdmmZfKcxNKOY_lqxWeGxDKHu9YdcjWYcVJW6X5Dw"
+            }
+          ]
+        },
+        "x509Revocations": {
+          "signed": {
+            "_type": "dsign/x509-revocations",
+            "specVersion": 1,
+            "issuedAt": "2026-12-01T11:59:00.000Z",
+            "expires": "2026-12-08T11:59:00.000Z",
+            "serials": [
+              "1122334455667788",
+              "ff112233445566"
+            ],
+            "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+          },
+          "signatures": [
+            {
+              "keyId": "4c017afa5d289b13e73cff14f7e62c56ff446b6072a6fba63604d4dcb9cfc93a",
+              "sig": "UBVhxL88QxEzLT-TENzm5ubv_-uY8-5f_TSFEJVfEWxM9rxWhK6_pNIU4Ffr4fpbfxNYnKp0xY-2n0z54tOIAw"
+            }
+          ]
+        }
+      },
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+        "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+      },
+      "expect": "malformed"
+    }
+  ],
+  "configCases": [],
+  "revocationCases": [],
+  "siteCases": [],
+  "resources": []
+}

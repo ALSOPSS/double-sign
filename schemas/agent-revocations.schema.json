@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:agent-revocations",
+  "title": "Agent revocation list (protocol §6.4)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "delegationSerial",
+        "version",
+        "issuedAt"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/agent-revocations"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "delegationSerial": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/serial"
+        },
+        "version": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/posint"
+        },
+        "issuedAt": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/revocationLists"
+        }
+      ]
+    }
+  }
+}

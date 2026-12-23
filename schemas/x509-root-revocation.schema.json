@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:x509-root-revocation",
+  "title": "X.509 root revocation (protocol §7.7)",
+  "description": "A signed envelope with one signature entry, by the key of the root it revokes (the current or the previous root). Cannot be undone. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "anchorId",
+        "rootSha256",
+        "issuedAt"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/x509-root-revocation"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "anchorId": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/sha256Hex",
+          "description": "SHA-256 of the generation-0 root certificate DER, lowercase hex"
+        },
+        "rootSha256": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/sha256Hex",
+          "description": "SHA-256 of the DER of the root it revokes"
+        },
+        "issuedAt": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      }
+    }
+  }
+}

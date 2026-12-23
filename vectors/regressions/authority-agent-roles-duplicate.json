@@ -1,0 +1,218 @@
+{
+  "as": "strict-encoding.json",
+  "description": "Regression found by differential fuzzing of two implementations. An epoch authority whose constraints.agents.roles lists a role twice. The roles schema has uniqueItems; TS rejects the epoch, Go accepts it.",
+  "spec": [
+    "§11.3: \"A version-1 document that fails its schema is `malformed`\"",
+    "schemas/common.schema.json roles: \"uniqueItems\": true"
+  ],
+  "now": 1781524800000,
+  "clockSkewSeconds": 300,
+  "limits": {
+    "maxJsonDepth": 32,
+    "maxGraceSeconds": 31557600,
+    "maxLifetimeSeconds": 315576000
+  },
+  "json": {
+    "cases": []
+  },
+  "base64url": {
+    "cases": []
+  },
+  "hex": {
+    "cases": []
+  },
+  "time": {
+    "cases": []
+  },
+  "names": {
+    "cases": []
+  },
+  "addresses": {
+    "cases": []
+  },
+  "root": "root",
+  "trust": [
+    "epoch",
+    "revocations"
+  ],
+  "epochCases": [
+    {
+      "name": "authority agents.roles with a duplicate (re-signed)",
+      "document": "epoch: agent lifetime ceiling ten years-roles-duplicate",
+      "variantOf": "epoch",
+      "expect": "malformed"
+    }
+  ],
+  "nodeCases": [],
+  "peerCases": [],
+  "messageCases": [],
+  "documents": {
+    "epoch": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 86400
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "Mc_rL7ZljFg6L0WwyLDlKh6VZ9s1xpb1-p8aHHKdcobN8ELjtIWRFnBeXZ--cJnBCZDowA506cV7keNwwLkVDw"
+        }
+      ]
+    },
+    "epoch: agent lifetime ceiling ten years-roles-duplicate": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 317,
+        "notBefore": "2026-06-01T00:00:00.000Z",
+        "notAfter": "2026-07-01T00:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16": {
+            "keyId": "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16",
+            "algorithm": "ed25519",
+            "publicKey": "Tuyr2ibtP0hJWn7K0E2LbqdU8JTX560Nrpf2V7UgzjQ"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "e953f7e19a40321796c44a6e3dd2b01ac366daaec2d871a76391eb02df0c8e16"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry",
+                  "telemetry"
+                ],
+                "maxCredentialLifetimeSeconds": 315576000
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+          "sig": "W-ywHGZjx3JSOV5woLmDxpBjvOmRAV9en48Ie9Dks_d-jT82aYX_rfEw_uqfDYxrszBnSIDMAhw0ovwiIiYhAg"
+        }
+      ]
+    },
+    "revocations": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-06-15T11:59:00.000Z",
+        "expires": "2026-06-16T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a",
+          "sig": "12AR79Pwz5gcpV_t9s4z_QBdxncHcu4G--nrFI4qWLp66ZFCS0WSjtikwHv3iC-B5CiydDMvIS6LwEhBOuxxCw"
+        }
+      ]
+    },
+    "root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2036-01-01T00:00:00.000Z",
+        "keys": {
+          "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad": {
+            "keyId": "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad",
+            "algorithm": "ed25519",
+            "publicKey": "OjSPkFWl5BrWmKD75Y0MUkCuTZkWfyTRTdOZTt75nDM"
+          },
+          "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7": {
+            "keyId": "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7",
+            "algorithm": "ed25519",
+            "publicKey": "F12DzfphKqFVzw4xoksZBksWLnzb88X1yL9dDJ7AEzY"
+          },
+          "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a": {
+            "keyId": "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a",
+            "algorithm": "ed25519",
+            "publicKey": "Dp5xIP-VCB3B1h9eUQoSXIpCQq4DDf99zOxBuEgmG9E"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "be82548860a260bec7f6df2584376ac8d388f8f50329aa9305d90515477f22a7"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "274317d889a8ddf66175fe319c2a469616f28c330c7637b109beedf5d938bc2a"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "b1bce1c06b58e2bb559308b331e53317a32ab9cf89c500bf1b99038bb09dd6ad",
+          "sig": "IF0wf-OYPM0Sg7qw2libaP6_0poWlQo8GwJwEythLtXVpP4UciXkPF9SNM5036E1fdDjufy8dyoJWfnti1cLBw"
+        }
+      ]
+    }
+  }
+}

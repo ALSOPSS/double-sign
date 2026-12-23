@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:attestation-frame",
+  "title": "Attestation frame (protocol §3, §7.2, §9.2)",
+  "type": "object",
+  "required": [
+    "attestation"
+  ],
+  "description": "The JSON payload of the §3 frame (after the 8-byte DSG1 header) and the body of the §9 HTTP response.",
+  "properties": {
+    "credential": {
+      "$ref": "urn:dsign:schema:v1:node-credential"
+    },
+    "certificate": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/base64url"
+    },
+    "attestation": {
+      "$ref": "urn:dsign:schema:v1:attestation"
+    },
+    "trust": {
+      "$ref": "urn:dsign:schema:v1:trust-update"
+    },
+    "x509Rotation": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "X.509 anchoring only: root rotation documents (protocol §7.7)",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "urn:dsign:schema:v1:x509-root-successor"
+          },
+          {
+            "$ref": "urn:dsign:schema:v1:x509-root-veto"
+          },
+          {
+            "$ref": "urn:dsign:schema:v1:x509-root-revocation"
+          }
+        ]
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "credential"
+      ]
+    },
+    {
+      "required": [
+        "certificate"
+      ]
+    }
+  ]
+}

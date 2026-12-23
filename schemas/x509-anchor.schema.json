@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:x509-anchor",
+  "title": "Rotating X.509 trust anchor (protocol §7.7, §12.2)",
+  "description": "Provisioned out of band; not signed. The recovery key's key ID MUST differ from the root key's, and at generation 0 anchorId MUST be the SHA-256 of root. Unknown fields are ignored (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "_type",
+    "specVersion",
+    "anchorId",
+    "generation",
+    "root",
+    "recovery"
+  ],
+  "properties": {
+    "_type": {
+      "const": "dsign/x509-anchor"
+    },
+    "specVersion": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+    },
+    "anchorId": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/sha256Hex",
+      "description": "SHA-256 of the generation-0 root certificate DER, lowercase hex; stable across rotations"
+    },
+    "generation": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/uint"
+    },
+    "root": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/base64url",
+      "description": "The current root certificate, DER"
+    },
+    "recovery": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "publicKey"
+      ],
+      "properties": {
+        "algorithm": {
+          "enum": [
+            "ml-dsa-65",
+            "ed25519"
+          ]
+        },
+        "publicKey": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/base64url"
+        }
+      },
+      "description": "{ algorithm, publicKey } (protocol §1); its key ID is recomputed by the reader."
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:agent-proof",
+  "title": "Agent proof (protocol \u00a76.5)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol \u00a711.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "credentialSerial",
+        "role",
+        "ekm",
+        "certificateSha256",
+        "timestamp"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/agent-proof"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "credentialSerial": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/serial"
+        },
+        "role": {
+          "enum": [
+            "client",
+            "server"
+          ]
+        },
+        "ekm": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/bytes32"
+        },
+        "certificateSha256": {
+          "anyOf": [
+            {
+              "$ref": "urn:dsign:schema:v1:common#/$defs/sha256"
+            },
+            {
+              "const": ""
+            }
+          ]
+        },
+        "timestamp": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,523 @@
+# Every results/*.summary that run.sh wrote, in name order (DCA repository revision 28a6094).
+
+# agent_delegation+NO_CERTHASH  (exit 0, wall 234.328228953s)
+  processing time: 233.92s
+  executable_mutual (exists-trace): verified (27 steps)
+  client_authenticates_server (all-traces): verified (76 steps)
+  server_authenticates_client (all-traces): verified (76 steps)
+  client_authenticates_server_if_tlskeys_secret (all-traces): verified (68 steps)
+  server_authenticates_client_if_tlskeys_secret (all-traces): verified (68 steps)
+  delegation_containment (all-traces): verified (46 steps)
+  rogue_node_in_scope (exists-trace): verified (17 steps)
+
+# agent_delegation+NO_EKM  (exit 0, wall 508.945512467s)
+  processing time: 508.08s
+  executable_mutual (exists-trace): verified (29 steps)
+  client_authenticates_server (all-traces): falsified - found trace (16 steps)
+  server_authenticates_client (all-traces): falsified - found trace (16 steps)
+  client_authenticates_server_if_tlskeys_secret (all-traces): verified (90 steps)
+  server_authenticates_client_if_tlskeys_secret (all-traces): falsified - found trace (16 steps)
+  delegation_containment (all-traces): verified (46 steps)
+  rogue_node_in_scope (exists-trace): verified (19 steps)
+
+# agent_delegation+NO_ROLE  (exit 0, wall 164.430053148s)
+  processing time: 164.12s
+  executable_mutual (exists-trace): verified (22 steps)
+  client_authenticates_server (all-traces): falsified - found trace (16 steps)
+  server_authenticates_client (all-traces): falsified - found trace (16 steps)
+  client_authenticates_server_if_tlskeys_secret (all-traces): verified (71 steps)
+  server_authenticates_client_if_tlskeys_secret (all-traces): verified (71 steps)
+  delegation_containment (all-traces): verified (46 steps)
+  rogue_node_in_scope (exists-trace): verified (18 steps)
+
+# agent_delegation+NO_SCOPE_CHECK  (exit 0, wall 325.264153279s)
+  processing time: 324.74s
+  executable_mutual (exists-trace): verified (27 steps)
+  client_authenticates_server (all-traces): verified (76 steps)
+  server_authenticates_client (all-traces): verified (76 steps)
+  client_authenticates_server_if_tlskeys_secret (all-traces): verified (68 steps)
+  server_authenticates_client_if_tlskeys_secret (all-traces): verified (68 steps)
+  delegation_containment (all-traces): falsified - found trace (17 steps)
+  rogue_node_in_scope (exists-trace): verified (21 steps)
+
+# agent_delegation  (exit 0, wall 136.418232415s)
+  processing time: 136.10s
+  executable_mutual (exists-trace): verified (27 steps)
+  client_authenticates_server (all-traces): verified (76 steps)
+  server_authenticates_client (all-traces): verified (76 steps)
+  client_authenticates_server_if_tlskeys_secret (all-traces): verified (68 steps)
+  server_authenticates_client_if_tlskeys_secret (all-traces): verified (68 steps)
+  delegation_containment (all-traces): verified (46 steps)
+  rogue_node_in_scope (exists-trace): verified (21 steps)
+
+# http_binding+NO_CERTHASH  (exit 0, wall 23.016278087s)
+  processing time: 22.87s
+  executable (exists-trace): verified (13 steps)
+  http_injective_agreement (all-traces): falsified - found trace (13 steps)
+  http_certificate_binding (all-traces): falsified - found trace (13 steps)
+  http_server_auth_peer (all-traces): falsified - found trace (13 steps)
+  http_server_auth_peer_if_tlskey_secret (all-traces): falsified - found trace (13 steps)
+  http_no_relay_if_tlskey_secret (all-traces): falsified - found trace (13 steps)
+  http_relay_with_tls_key_only (exists-trace): verified (13 steps)
+
+# http_binding+NO_NONCE  (exit 0, wall 19.250053532s)
+  processing time: 19.11s
+  executable (exists-trace): verified (12 steps)
+  http_injective_agreement (all-traces): falsified - found trace (12 steps)
+  http_certificate_binding (all-traces): verified (28 steps)
+  http_server_auth_peer (all-traces): falsified - found trace (12 steps)
+  http_server_auth_peer_if_tlskey_secret (all-traces): verified (29 steps)
+  http_no_relay_if_tlskey_secret (all-traces): verified (18 steps)
+  http_relay_with_tls_key_only (exists-trace): verified (13 steps)
+
+# http_binding+NO_SNI  (exit 0, wall 21.382521290s)
+  processing time: 21.27s
+  executable (exists-trace): verified (13 steps)
+  http_injective_agreement (all-traces): verified (36 steps)
+  http_certificate_binding (all-traces): verified (28 steps)
+  http_server_auth_peer (all-traces): falsified - found trace (13 steps)
+  http_server_auth_peer_if_tlskey_secret (all-traces): verified (29 steps)
+  http_no_relay_if_tlskey_secret (all-traces): verified (18 steps)
+  http_relay_with_tls_key_only (exists-trace): verified (14 steps)
+
+# http_binding  (exit 0, wall 18.420976997s)
+  processing time: 18.29s
+  executable (exists-trace): verified (13 steps)
+  http_injective_agreement (all-traces): verified (36 steps)
+  http_certificate_binding (all-traces): verified (28 steps)
+  http_server_auth_peer (all-traces): falsified - found trace (13 steps)
+  http_server_auth_peer_if_tlskey_secret (all-traces): verified (29 steps)
+  http_no_relay_if_tlskey_secret (all-traces): verified (18 steps)
+  http_relay_with_tls_key_only (exists-trace): verified (14 steps)
+
+# message_binding+NO_AUDIENCE  (exit 0, wall 13.383878787s)
+  processing time: 13.28s
+  executable (exists-trace): verified (13 steps)
+  authenticity (all-traces): falsified - found trace (13 steps)
+  audience_binding (all-traces): falsified - found trace (14 steps)
+  no_replay_per_receiver (all-traces): verified (2 steps)
+  same_name_deployments_each_accept (exists-trace): verified (17 steps)
+
+# message_binding+NO_CACHE  (exit 0, wall 57.004849223s)
+  processing time: 56.82s
+  executable (exists-trace): verified (13 steps)
+  authenticity (all-traces): verified (15 steps)
+  audience_binding (all-traces): verified (16 steps)
+  no_replay_per_receiver (all-traces): falsified - found trace (18 steps)
+  same_name_deployments_each_accept (exists-trace): verified (17 steps)
+
+# message_binding+NO_CONTENT  (exit 0, wall 11.022368132s)
+  processing time: 10.93s
+  executable (exists-trace): verified (12 steps)
+  authenticity (all-traces): falsified - found trace (12 steps)
+  audience_binding (all-traces): verified (16 steps)
+  no_replay_per_receiver (all-traces): verified (2 steps)
+  same_name_deployments_each_accept (exists-trace): verified (16 steps)
+
+# message_binding+UNSHARED_CACHE  (exit 0, wall 60.534802825s)
+  processing time: 60.31s
+  executable (exists-trace): verified (13 steps)
+  authenticity (all-traces): verified (15 steps)
+  audience_binding (all-traces): verified (16 steps)
+  no_replay_per_receiver (all-traces): falsified - found trace (18 steps)
+  same_name_deployments_each_accept (exists-trace): verified (17 steps)
+
+# message_binding  (exit 0, wall 19.414742624s)
+  processing time: 19.28s
+  executable (exists-trace): verified (13 steps)
+  authenticity (all-traces): verified (15 steps)
+  audience_binding (all-traces): verified (16 steps)
+  no_replay_per_receiver (all-traces): verified (2 steps)
+  same_name_deployments_each_accept (exists-trace): verified (17 steps)
+
+# peer_binding+NO_PEERNAME  (exit 0, wall 95.633726472s)
+  processing time: 95.29s
+  executable_mutual (exists-trace): verified (22 steps)
+  server_authenticated_to_client (all-traces): verified (64 steps)
+  client_authenticated_to_server (all-traces): verified (60 steps)
+  client_authenticated_to_server_if_tlskeys_secret (all-traces): verified (52 steps)
+  client_auth_if_no_compromised_node_for_server_name (all-traces): verified (40 steps)
+  no_reflection (all-traces): verified (52 steps)
+
+# peer_binding+NO_SEP  (exit 0, wall 110.716792629s)
+  processing time: 110.31s
+  executable_mutual (exists-trace): verified (22 steps)
+  server_authenticated_to_client (all-traces): verified (66 steps)
+  client_authenticated_to_server (all-traces): falsified - found trace (12 steps)
+  client_authenticated_to_server_if_tlskeys_secret (all-traces): falsified - found trace (12 steps)
+  client_auth_if_no_compromised_node_for_server_name (all-traces): falsified - found trace (12 steps)
+  no_reflection (all-traces): falsified - found trace (12 steps)
+
+# peer_binding+WEAKTLS+NO_PEERNAME  (exit 0, wall 259.906953397s)
+  processing time: 259.24s
+  executable_mutual (exists-trace): verified (22 steps)
+  server_authenticated_to_client (all-traces): falsified - found trace (13 steps)
+  client_authenticated_to_server (all-traces): falsified - found trace (21 steps)
+  client_authenticated_to_server_if_tlskeys_secret (all-traces): falsified - found trace (25 steps)
+  client_auth_if_no_compromised_node_for_server_name (all-traces): falsified - found trace (25 steps)
+  no_reflection (all-traces): verified (58 steps)
+
+# peer_binding+WEAKTLS  (exit 0, wall 305.022043450s)
+  processing time: 304.42s
+  executable_mutual (exists-trace): verified (22 steps)
+  server_authenticated_to_client (all-traces): falsified - found trace (13 steps)
+  client_authenticated_to_server (all-traces): falsified - found trace (21 steps)
+  client_authenticated_to_server_if_tlskeys_secret (all-traces): falsified - found trace (25 steps)
+  client_auth_if_no_compromised_node_for_server_name (all-traces): verified (62 steps)
+  no_reflection (all-traces): verified (58 steps)
+
+# peer_binding  (exit 0, wall 75.386491298s)
+  processing time: 75.12s
+  executable_mutual (exists-trace): verified (22 steps)
+  server_authenticated_to_client (all-traces): verified (64 steps)
+  client_authenticated_to_server (all-traces): verified (60 steps)
+  client_authenticated_to_server_if_tlskeys_secret (all-traces): verified (52 steps)
+  client_auth_if_no_compromised_node_for_server_name (all-traces): verified (40 steps)
+  no_reflection (all-traces): verified (52 steps)
+
+# scoped_anchors+TRY_ALL  (exit 0, wall 18.946780132s)
+  processing time: 18.83s
+  executable (exists-trace): verified (12 steps)
+  scoped_server_auth (all-traces): falsified - found trace (16 steps)
+
+# scoped_anchors  (exit 0, wall 8.004959346s)
+  processing time: 7.91s
+  executable (exists-trace): verified (12 steps)
+  scoped_server_auth (all-traces): verified (27 steps)
+
+# tls_binding+HTTP_ENDPOINT+NO_TYPESEP  (exit 0, wall 28.615108042s)
+  processing time: 28.47s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): falsified - found trace (13 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (30 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (13 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (34 steps)
+  no_relay (all-traces): falsified - found trace (14 steps)
+  certificate_binding (all-traces): verified (29 steps)
+  attack_with_node_key (exists-trace): verified (16 steps)
+  attack_with_authority_key (exists-trace): verified (16 steps)
+
+# tls_binding+HTTP_ENDPOINT  (exit 0, wall 36.806783965s)
+  processing time: 36.64s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): verified (27 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (27 steps)
+  attestation_injective_agreement (all-traces): verified (31 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (31 steps)
+  no_relay (all-traces): verified (16 steps)
+  certificate_binding (all-traces): verified (27 steps)
+  attack_with_node_key (exists-trace): verified (17 steps)
+  attack_with_authority_key (exists-trace): verified (18 steps)
+
+# tls_binding+NO_CERTHASH  (exit 0, wall 18.358147599s)
+  processing time: 18.21s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): verified (27 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (27 steps)
+  attestation_injective_agreement (all-traces): verified (31 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (31 steps)
+  no_relay (all-traces): verified (16 steps)
+  certificate_binding (all-traces): verified (27 steps)
+  attack_with_node_key (exists-trace): verified (14 steps)
+  attack_with_authority_key (exists-trace): verified (14 steps)
+
+# tls_binding+NO_EKM  (exit 0, wall 24.351558723s)
+  processing time: 24.19s
+  executable (exists-trace): verified (13 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): falsified - found trace (13 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (32 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (13 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): falsified - found trace (13 steps)
+  no_relay (all-traces): falsified - found trace (14 steps)
+  certificate_binding (all-traces): verified (30 steps)
+  attack_with_node_key (exists-trace): verified (16 steps)
+  attack_with_authority_key (exists-trace): verified (16 steps)
+
+# tls_binding+NO_SERIAL  (exit 0, wall 30.327717563s)
+  processing time: 30.12s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): verified (27 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (27 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (12 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): falsified - found trace (12 steps)
+  no_relay (all-traces): verified (16 steps)
+  certificate_binding (all-traces): verified (27 steps)
+  attack_with_node_key (exists-trace): verified (17 steps)
+  attack_with_authority_key (exists-trace): verified (18 steps)
+
+# tls_binding+NO_SNI  (exit 0, wall 31.031899014s)
+  processing time: 30.89s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): verified (27 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (27 steps)
+  attestation_injective_agreement (all-traces): verified (31 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (31 steps)
+  no_relay (all-traces): verified (16 steps)
+  certificate_binding (all-traces): verified (27 steps)
+  attack_with_node_key (exists-trace): verified (17 steps)
+  attack_with_authority_key (exists-trace): verified (18 steps)
+
+# tls_binding+WEAKTLS+NO_CERTHASH  (exit 0, wall 20.001026215s)
+  processing time: 19.88s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): falsified - found trace (11 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): falsified - found trace (11 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (11 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): falsified - found trace (11 steps)
+  no_relay (all-traces): falsified - found trace (12 steps)
+  certificate_binding (all-traces): falsified - found trace (11 steps)
+  attack_with_node_key (exists-trace): verified (13 steps)
+  attack_with_authority_key (exists-trace): verified (14 steps)
+
+# tls_binding+WEAKTLS+NO_SNI  (exit 0, wall 45.776829651s)
+  processing time: 45.60s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): falsified - found trace (12 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (32 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (17 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (64 steps)
+  no_relay (all-traces): falsified - found trace (13 steps)
+  certificate_binding (all-traces): verified (30 steps)
+  attack_with_node_key (exists-trace): verified (16 steps)
+  attack_with_authority_key (exists-trace): verified (15 steps)
+
+# tls_binding+WEAKTLS  (exit 0, wall 41.475929489s)
+  processing time: 41.25s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): falsified - found trace (12 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (32 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (17 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (64 steps)
+  no_relay (all-traces): falsified - found trace (13 steps)
+  certificate_binding (all-traces): verified (30 steps)
+  attack_with_node_key (exists-trace): verified (16 steps)
+  attack_with_authority_key (exists-trace): verified (15 steps)
+
+# tls_binding  (exit 0, wall 28.039019843s)
+  processing time: 27.84s
+  executable (exists-trace): verified (12 steps)
+  ekm_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): verified (27 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (27 steps)
+  attestation_injective_agreement (all-traces): verified (31 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (31 steps)
+  no_relay (all-traces): verified (16 steps)
+  certificate_binding (all-traces): verified (27 steps)
+  attack_with_node_key (exists-trace): verified (17 steps)
+  attack_with_authority_key (exists-trace): verified (18 steps)
+
+# tls_ea_binding+NO_FINISHED  (exit 0, wall 13.324755804s)
+  processing time: 13.20s
+  executable (exists-trace): verified (9 steps)
+  ems_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): verified (29 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (29 steps)
+  attestation_injective_agreement (all-traces): verified (41 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (41 steps)
+  no_relay (all-traces): verified (16 steps)
+  certificate_binding (all-traces): verified (29 steps)
+  attack_with_node_key (exists-trace): verified (14 steps)
+  attack_with_root_key (exists-trace): verified (14 steps)
+
+# tls_ea_binding+NO_HC  (exit 0, wall 31.793873048s)
+  processing time: 31.60s
+  executable (exists-trace): verified (10 steps)
+  ems_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): falsified - found trace (14 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): falsified - found trace (14 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (14 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): falsified - found trace (14 steps)
+  no_relay (all-traces): falsified - found trace (15 steps)
+  certificate_binding (all-traces): falsified - found trace (14 steps)
+  attack_with_node_key (exists-trace): verified (16 steps)
+  attack_with_root_key (exists-trace): verified (16 steps)
+
+# tls_ea_binding+WEAKTLS  (exit 0, wall 33.735619129s)
+  processing time: 33.58s
+  executable (exists-trace): verified (10 steps)
+  ems_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): falsified - found trace (9 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): falsified - found trace (9 steps)
+  attestation_injective_agreement (all-traces): falsified - found trace (9 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): falsified - found trace (9 steps)
+  no_relay (all-traces): falsified - found trace (10 steps)
+  certificate_binding (all-traces): falsified - found trace (9 steps)
+  attack_with_node_key (exists-trace): verified (12 steps)
+  attack_with_root_key (exists-trace): verified (12 steps)
+
+# tls_ea_binding  (exit 0, wall 15.548395067s)
+  processing time: 15.43s
+  executable (exists-trace): verified (10 steps)
+  ems_secrecy (all-traces): verified (4 steps)
+  server_auth_peer (all-traces): verified (29 steps)
+  server_auth_peer_if_tlskey_secret (all-traces): verified (29 steps)
+  attestation_injective_agreement (all-traces): verified (41 steps)
+  attestation_injective_agreement_if_tlskey_secret (all-traces): verified (41 steps)
+  no_relay (all-traces): verified (16 steps)
+  certificate_binding (all-traces): verified (29 steps)
+  attack_with_node_key (exists-trace): verified (16 steps)
+  attack_with_root_key (exists-trace): verified (16 steps)
+
+# x509_anchor_offer+NO_CHAIN@attack_anchor_id_claimed  (exit 0, wall 11.976184590s)
+  processing time: 11.83s
+  attack_anchor_id_claimed (exists-trace): verified (8 steps)
+
+# x509_anchor_offer+NO_ROOT_SIG@attack_recovery_swapped  (exit 0, wall 7.801795499s)
+  processing time: 7.68s
+  attack_recovery_swapped (exists-trace): verified (7 steps)
+
+# x509_anchor_offer@anchor_id_authentic  (exit 0, wall 9.582633188s)
+  processing time: 9.44s
+  anchor_id_authentic (all-traces): verified (77 steps)
+
+# x509_anchor_offer@attack_recovery_swapped  (exit 0, wall 6.861386170s)
+  processing time: 6.75s
+  attack_recovery_swapped (exists-trace): falsified - no trace found (6 steps)
+
+# x509_anchor_offer@executable_chain  (exit 0, wall 13.237006101s)
+  processing time: 13.07s
+  executable_chain (exists-trace): verified (16 steps)
+
+# x509_anchor_offer@executable_offer  (exit 0, wall 7.887794502s)
+  processing time: 7.76s
+  executable_offer (exists-trace): verified (10 steps)
+
+# x509_anchor_offer@fingerprint_authenticates  (exit 0, wall 8.078046352s)
+  processing time: 7.97s
+  fingerprint_authenticates (all-traces): verified (10 steps)
+
+# x509_anchor_offer@offer_binds_recovery  (exit 0, wall 7.864213191s)
+  processing time: 7.77s
+  offer_binds_recovery (all-traces): verified (6 steps)
+
+# x509_anchor_offer@residual_first_use_unauthenticated  (exit 0, wall 30.681293331s)
+  processing time: 30.48s
+  residual_first_use_unauthenticated (exists-trace): verified (8 steps)
+
+# x509_anchor_offer@residual_stolen_recovery_key  (exit 0, wall 9.793824330s)
+  processing time: 9.68s
+  residual_stolen_recovery_key (exists-trace): verified (14 steps)
+
+# x509_anchor_offer@residual_stolen_root_key  (exit 0, wall 8.146158747s)
+  processing time: 8.04s
+  residual_stolen_root_key (exists-trace): verified (10 steps)
+
+# x509_rotation+CHAIN+NO_GENERATION@no_skip  (exit 0, wall 18.092926621s)
+  processing time: 17.92s
+  no_skip (all-traces): falsified - found trace (7 steps)
+
+# x509_rotation+CHAIN  (exit 0, wall 14.083101060s)
+  processing time: 13.88s
+  no_skip (all-traces): verified (10 steps)
+  generations_increase (all-traces): verified (37 steps)
+  no_rollback (all-traces): verified (2 steps)
+  no_equivocation (all-traces): verified (4 steps)
+
+# x509_rotation+NO_CANCEL_PERM@attack_vetoed_successor_revived  (exit 0, wall 31.635036037s)
+  processing time: 31.45s
+  attack_vetoed_successor_revived (exists-trace): verified (19 steps)
+
+# x509_rotation+NO_PREV@lost_root_needs_recovery  (exit 0, wall 16.484495275s)
+  processing time: 16.32s
+  lost_root_needs_recovery (all-traces): verified (47 steps)
+
+# x509_rotation+NO_PREV@planned_needs_root_and_recovery  (exit 0, wall 18.378835677s)
+  processing time: 18.24s
+  planned_needs_root_and_recovery (all-traces): verified (92 steps)
+
+# x509_rotation+NO_RECOVERY_SIG@attack_root_thief_rotates  (exit 0, wall 16.814596231s)
+  processing time: 16.61s
+  attack_root_thief_rotates (exists-trace): verified (16 steps)
+
+# x509_rotation+NO_REVOKE_FINAL@attack_revoked_root_cancels_recovery  (exit 0, wall 18.348812308s)
+  processing time: 18.21s
+  attack_revoked_root_cancels_recovery (exists-trace): verified (19 steps)
+
+# x509_rotation+NO_SCOPE@attack_scope_grows  (exit 0, wall 16.441464815s)
+  processing time: 16.30s
+  attack_scope_grows (exists-trace): verified (15 steps)
+
+# x509_rotation+NO_VETO_RULE@root_thief_veto_ignored_on_planned  (exit 0, wall 13.629416386s)
+  processing time: 13.49s
+  root_thief_veto_ignored_on_planned (exists-trace): falsified - no trace found (17 steps)
+
+# x509_rotation@cancelled_never_accepted  (exit 0, wall 15.959087880s)
+  processing time: 15.80s
+  cancelled_never_accepted (all-traces): verified (62 steps)
+
+# x509_rotation@executable_lost_root  (exit 0, wall 32.928703506s)
+  processing time: 32.70s
+  executable_lost_root (exists-trace): verified (13 steps)
+
+# x509_rotation@executable_planned  (exit 0, wall 36.897448321s)
+  processing time: 36.65s
+  executable_planned (exists-trace): verified (14 steps)
+
+# x509_rotation@executable_two_generations  (exit 0, wall 27.104065164s)
+  processing time: 26.92s
+  executable_two_generations (exists-trace): verified (30 steps)
+
+# x509_rotation@lost_root_needs_recovery  (exit 0, wall 14.588027016s)
+  processing time: 14.44s
+  lost_root_needs_recovery (all-traces): verified (44 steps)
+
+# x509_rotation@planned_cancel_needs_recovery_key  (exit 0, wall 17.749688301s)
+  processing time: 17.61s
+  planned_cancel_needs_recovery_key (all-traces): verified (18 steps)
+
+# x509_rotation@planned_needs_root_and_recovery  (exit 0, wall 17.101453997s)
+  processing time: 16.98s
+  planned_needs_root_and_recovery (all-traces): verified (74 steps)
+
+# x509_rotation@recovery_after_root_theft  (exit 0, wall 18.852009557s)
+  processing time: 18.69s
+  recovery_after_root_theft (exists-trace): verified (22 steps)
+
+# x509_rotation@recovery_key_alone_cannot_rotate_if_monitored  (exit 0, wall 13.394135275s)
+  processing time: 13.24s
+  recovery_key_alone_cannot_rotate_if_monitored (all-traces): verified (46 steps)
+
+# x509_rotation@residual_recovery_key_and_blocked_veto  (exit 0, wall 79.577380876s)
+  processing time: 79.20s
+  residual_recovery_key_and_blocked_veto (exists-trace): verified (20 steps)
+
+# x509_rotation@residual_root_and_recovery_keys  (exit 0, wall 71.156531291s)
+  processing time: 70.81s
+  residual_root_and_recovery_keys (exists-trace): verified (21 steps)
+
+# x509_rotation@revocation_blocks_planned  (exit 0, wall 15.899968361s)
+  processing time: 15.74s
+  revocation_blocks_planned (all-traces): verified (61 steps)
+
+# x509_rotation@revoked_root_cannot_cancel_recovery  (exit 0, wall 11.763759587s)
+  processing time: 11.62s
+  revoked_root_cannot_cancel_recovery (all-traces): verified (2 steps)
+
+# x509_rotation@root_key_alone_cannot_rotate  (exit 0, wall 14.913281443s)
+  processing time: 14.77s
+  root_key_alone_cannot_rotate (all-traces): verified (71 steps)
+
+# x509_rotation@root_thief_veto_ignored_on_planned  (exit 0, wall 17.745970713s)
+  processing time: 17.59s
+  root_thief_veto_ignored_on_planned (exists-trace): verified (24 steps)
+
+# x509_rotation@rotation_authentic  (exit 0, wall 15.376911626s)
+  processing time: 15.22s
+  rotation_authentic (all-traces): verified (116 steps)
+
+# x509_rotation@scope_cannot_grow  (exit 0, wall 13.017571851s)
+  processing time: 12.88s
+  scope_cannot_grow (all-traces): verified (20 steps)
+
+# x509_rotation@veto_reaches_client  (exit 0, wall 19.820148520s)
+  processing time: 19.67s
+  veto_reaches_client (exists-trace): verified (21 steps)

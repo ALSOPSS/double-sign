@@ -1,0 +1,68 @@
+{
+  "description": "protocol §1.1 canonicalize(value) and §1.2 signing_input(body), signing input as hex",
+  "valid": [
+    {
+      "value": {
+        "b": 2,
+        "a": 1
+      },
+      "canonical": "{\"a\":1,\"b\":2}",
+      "signingInputHex": "646f75626c652d7369676e2f76310a7b2261223a312c2262223a327d"
+    },
+    {
+      "value": {
+        "z": [
+          3,
+          {
+            "y": true,
+            "x": null
+          }
+        ],
+        "é": "ü\n\""
+      },
+      "canonical": "{\"z\":[3,{\"x\":null,\"y\":true}],\"é\":\"ü\\n\\\"\"}",
+      "signingInputHex": "646f75626c652d7369676e2f76310a7b227a223a5b332c7b2278223a6e756c6c2c2279223a747275657d5d2c22c3a9223a22c3bc5c6e5c22227d"
+    },
+    {
+      "value": {
+        "_type": "dsign/example",
+        "specVersion": 1,
+        "n": -42,
+        "s": ""
+      },
+      "canonical": "{\"_type\":\"dsign/example\",\"n\":-42,\"s\":\"\",\"specVersion\":1}",
+      "signingInputHex": "646f75626c652d7369676e2f76310a7b225f74797065223a22647369676e2f6578616d706c65222c226e223a2d34322c2273223a22222c227370656356657273696f6e223a317d"
+    },
+    {
+      "value": {
+        "nested": {
+          "b": {
+            "d": 1,
+            "c": 2
+          },
+          "a": []
+        }
+      },
+      "canonical": "{\"nested\":{\"a\":[],\"b\":{\"c\":2,\"d\":1}}}",
+      "signingInputHex": "646f75626c652d7369676e2f76310a7b226e6573746564223a7b2261223a5b5d2c2262223a7b2263223a322c2264223a317d7d7d"
+    }
+  ],
+  "rejected": [
+    {
+      "json": "{\"n\":1.5}",
+      "why": "non-integer number"
+    },
+    {
+      "json": "{\"n\":9007199254740992}",
+      "why": "unsafe integer"
+    },
+    {
+      "json": "{\"a\":1,\"a\":2}",
+      "why": "duplicate key"
+    },
+    {
+      "json": "{\"x\":[{\"b\":1,\"\\u0062\":1}]}",
+      "why": "duplicate key after unescaping"
+    }
+  ]
+}

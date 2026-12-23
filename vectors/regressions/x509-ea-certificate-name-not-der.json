@@ -1,0 +1,76 @@
+{
+  "as": "x509-ea.json",
+  "description": "Regression found by differential fuzzing of two implementations. An authenticator frame whose node certificate issuer Name holds an OID with a length (0x43) that overruns its enclosing SEQUENCE. The certificate is not DER, so step 2.1 (malformed) precedes step 2.2 (unknown-authority). TS parseCertificate keeps Name bytes raw and never parses them.",
+  "spec": [
+    "§7.3 step 2: \"1. it does not parse under the profile of §7.4 → `malformed`; 2. it is not signed by the pinned root (issuer name and signature) → `unknown-authority`\"",
+    "§7.4: \"Verifiers parse certificates strictly. Any of the following → `malformed`: - Not DER: ...\""
+  ],
+  "now": 1796126400000,
+  "roots": {
+    "main": "-----BEGIN CERTIFICATE-----\nMIIBSTCB/KADAgECAgEBMAUGAytlcDA8MRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYD\nVQQLDANEQ0ExGjAYBgNVBAMMEVZlY3RvciBYLjUwOSBSb290MB4XDTI2MTEwMTEy\nMDAwMFoXDTM2MTEyODEyMDAwMFowPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UE\nCwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAqMAUGAytlcAMhADbd\nexA0M0WHlcHvvlyEeFzuH1vUmEBFFJtEfSc+Nx4HoyMwITAPBgNVHRMBAf8EBTAD\nAQH/MA4GA1UdDwEB/wQEAwIBBjAFBgMrZXADQQDeKMg1e+eni1uX5WMohPNeaYgK\n5nWRlq2T84vXPL0L+1JdUs3Y9PTAZR4F/TK8wC2pIaMVZO0a1kq6MUOkilgO\n-----END CERTIFICATE-----\n"
+  },
+  "facts": {
+    "hostname": "api.example.test",
+    "port": 443,
+    "remoteAddress": "192.0.2.1",
+    "domainAuthorized": true,
+    "hash": "sha256",
+    "handshakeContextHex": "3a16209b6a006da4ed63c6c780dfe6999787273595789e47f1069418c64e2b6b",
+    "finishedKeyHex": "fd5156b4b9db53028433800822a864e24c2b021131655d13a06cdb457863d56f",
+    "signatureSchemes": [
+      2309,
+      2310,
+      2308,
+      1027,
+      1283,
+      1539,
+      2055,
+      2056,
+      2052,
+      2053,
+      2054,
+      1025,
+      1281,
+      1537
+    ]
+  },
+  "cases": [
+    {
+      "name": "issuer Name OID length 0x03 → 0x43 (frame byte 102)",
+      "policy": {
+        "revocations": "required"
+      },
+      "frameHex": "445345410000020d000002070b00019718d1faa006a9aa2c557ff50e859eab8dbc000001a23179b6f000017b0001763082017230820124a00302010202081122334455667788300506032b6570303c3110300e060355040a0c07566563746f7273310c300a064355040b0c03444341311a301806035504030c11566563746f7220582e35303920526f6f74301e170d3236313133303132303030305a170d3237303232383132303030305a304d3110300e060355040a0c07566563746f72733111300f060355040b0c08444341206e6f646531163014060355040b0c0d4443412065706f636820333231310e300c06035504030c056e6f646531302a300506032b6570032100a8711431ddb22aa6fb25c5ab8446699f61e817905ea8129ecafc9c876061bf8ea3333031300c0603551d130101ff0402300030210603551d11041a301882106170692e6578616d706c652e746573748704c0000201300506032b6570034100a96e024c00e6dafe751fa94771e4ec1309a8bc1c18860fdae143091e2123fbbefa67c69745f32c2e2456d13a527c4994d4d84f6c87e29cccd6c57e993b69d60300000f00004408070040d58d43315f265d5598a4b975547787395b1362fef6e0effd6195a01864c88bb31841389cf03a2e28d0fec09738dc5c54b226b5e6be66ef7c9962f81ee5b3130f14000020e41ba47ebcdb6811a1255a6d10b5d8bed75fe05da587637b6037916732a5718d7b7d",
+      "facts": {
+        "hostname": "api.example.test",
+        "port": 443,
+        "remoteAddress": "192.0.2.1",
+        "domainAuthorized": true,
+        "hash": "sha256",
+        "handshakeContextHex": "3a16209b6a006da4ed63c6c780dfe6999787273595789e47f1069418c64e2b6b",
+        "finishedKeyHex": "fd5156b4b9db53028433800822a864e24c2b021131655d13a06cdb457863d56f",
+        "signatureSchemes": [
+          2309,
+          2310,
+          2308,
+          1027,
+          1283,
+          1539,
+          2055,
+          2056,
+          2052,
+          2053,
+          2054,
+          1025,
+          1281,
+          1537
+        ]
+      },
+      "expect": "malformed",
+      "differential": {
+        "ts": "unknown-authority",
+        "go": "malformed"
+      }
+    }
+  ]
+}

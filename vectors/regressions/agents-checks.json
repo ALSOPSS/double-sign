@@ -1,0 +1,2796 @@
+{
+  "as": "agents.json",
+  "description": "Added because check-deletion mutation testing (scripts/mutation/mutate.mjs) found the check untested: deleting it changed no vector outcome. Fixed seeds and clock: regenerate with scripts/mutation/regressions.mjs. Agent verification (protocol §6.6): one case per delegation, agent-credential and proof check. Format and evaluation as agents.json. Default policy (revocations required).",
+  "spec": [
+    "§6.6 Agent verification algorithm",
+    "§6.2–§6.4 document fields; §11.3: a document that fails its schema is `malformed`"
+  ],
+  "now": 1796126400000,
+  "root": "root",
+  "documents": {
+    "root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d": {
+            "keyId": "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d",
+            "algorithm": "ed25519",
+            "publicKey": "tYx47bpNdZ1zOL3kk_wI1ESxtWQftvlEJ7GjnwITep0"
+          },
+          "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34": {
+            "keyId": "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34",
+            "algorithm": "ed25519",
+            "publicKey": "fs5hrKcX2A4IhdX_5k9BMyNGLfD2CcESAPZJWk1i-10"
+          },
+          "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0": {
+            "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+            "algorithm": "ed25519",
+            "publicKey": "dqJmpdnf9TgrJvv-Ne00EJyjZmghbBXkynR9CBVyNsc"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d",
+          "sig": "jC6kbTmo0Pi9-uNwVu1OOgBtgu_VK5TGXCSB0HjXXSZ1sGNUf8l6k_kaDBvisHobaOOTuoD4-LRXX0rRBdzMAA"
+        }
+      ]
+    },
+    "epoch-v1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 323,
+        "notBefore": "2026-11-11T12:00:00.000Z",
+        "notAfter": "2026-12-21T12:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f": {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "algorithm": "ed25519",
+            "publicKey": "OU8Nm2vuDwFF7OTQqNOparnY7Bmb3O2vcCW-JNZF8jE"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "maxCredentialLifetimeSeconds": 604800
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34",
+          "sig": "V2phQUUkoAoWED1F2DtTk1gmrk5PoptnjTqKeSQJPf_PRwlwGUbHiWQUN8MMjcCAcFOHZogh3ntey-eceyhJDA"
+        }
+      ]
+    },
+    "revocations-v1": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+          "sig": "_0ND-02Blh8VekhuHFsP4yu6ieMt-DczHbc390EbaBjm_OYDx-NP1zXlKKa9fkizCoAZ8YRlzs-uo2QOKzVOBA"
+        }
+      ]
+    },
+    "frame-golden": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-null-malformed": null,
+    "frame-delegation-epoch-324": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 324,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "dHTLY6AmM7CnSMna11eqzykZS8GT_6rqvXFIB44UFMaE56ORLaoLXoIppwJH9RbVSpMDk_wwu1Fdp6Xi7IOKDA"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-unknown-authority": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "rogue-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "FIuemtyxhY3EQsdf0tpcKmnv7thZ0DYioFAJDTdhqiKsqNXgF-XnEOoOXlXT8F8lGPjv2dCFVN6O1RjIQH0IAA"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-cannot-enroll": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": false,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "O2YcCVCecvrtmXT_seaauPLIm7i0gZWJLQvWnFBhfDOcC2zjw3jMux8wcWT_9eusy8Ue8Ia3pp_VIEvTBQIfAQ"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-role-beyond-limits": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect",
+              "admin"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "nLeRoY0BeO3XeNwX1apBp8l3lv9wwuGIjttLhwhToBs3-Brr_Xk-K9r1ic5599ILgCfPnyY4Hc63X_1lLqPvDg"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-lifetime-beyond-limits": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 691200,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "FTbxDbdbxlJihhUKY1zLuEinrSfth4ntmhosQS89QTevzzxvE7R967ULXPBICLTXRGjlhteDbJ3aEa__EUHlCg"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-not-yet-valid": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-12-02T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "gjrh1Sp8rEh4h68tDKdeSzsa4TWoog67oGIYcaYQCRTvPEUNDDZOIWpWja_OL_XLYNQaqtI4kKwWuyxWISs-Dw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-expired": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-11-30T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "SDMMKHLCaqK4zcPBH3C2qQLXVpwhSDcBSc1Kfbdxa2u8NwP2yOWj5J0ANOjQNNWd1GwVLT09j0rGYVV-awejBw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "revocations-v1-revoking-delegation-serial": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [
+          "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+        ],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+          "sig": "iF3Rg4y3tjZnm4wwNFPHrsIvaqxYmeV5pZ-RNSK-DhAoEthWj1ug-bwSXJZAdIA4n4gJYN5YNvdhTX8Bca7vCQ"
+        }
+      ]
+    },
+    "revocations-v1-revoking-delegation-key": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": [
+          "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7"
+        ]
+      },
+      "signatures": [
+        {
+          "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+          "sig": "sF0wb5b1kJXvV4mQf6o-bAE7hdkVdQExSML6_TtXl4ebKwK6rUa0XexFCeZUOALVnpm-ivfStbKzA6izsmH_AA"
+        }
+      ]
+    },
+    "revocations-v1-revoking-authority-key": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": [
+          "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f"
+        ]
+      },
+      "signatures": [
+        {
+          "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+          "sig": "bU5LQVhLblMwNcZAwI4EzwIUCOhQCGXQJ8H2Hh0laryOzNuWEk3OJUNMQeQrEurnn7ELODG77bK5MCDy-Qp-Aw"
+        }
+      ]
+    },
+    "frame-delegation-serial-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "UWXtQvFqxLJyUXvTTuHCP11-WnS2nWyNKdVHg4IyF4L3EDp3NOZ80OZEZ85oll_gTBIorgHuQWqKEJAl8NUaDQ"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-nodeid-empty-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "ctgqO6014dn2QKTrBIL_gF3RXaOSLmy4KHqhbbaMi-0dkLbLOzincVbJce3FnUlbBINNuSHbKNotIf9Ix09NCQ"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-canenroll-string-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": "yes",
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "YAI30efzJQ74-_yv6z-4xIeVd7vNzKBYasKkl7-gPUeiOojtjeijwC-lOwYngMVy8jhHOC699ebPpV3nzKQfAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-scope-null-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": null,
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "wBxkP4Y43rsEFE_eX99yNP6irx3Zehwo8YrPuW0VLh47Fc3hqsZmmysE5EGTRVXYOaBcu6fSLsa0F7QsD6KABg"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-scope-role-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "Telemetry"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "lHPd604goz112i7jcwqSB4rduxqI0DC1YGQ_ALgRunhnyPrKVPz89q-kURrV3vKuM9v3rmWjFHniAEpJM57BDw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-agent-serial-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "xaQluf5B9Jkac0LX31AsPhHcr1uFIrICe19ZbDWfTOJzNL8EeZkmQJSVksrWmiqoo6OE41s8GBUSjKFvM5DFCg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "tD8FKsRZcjUf7zSk5_cAAoYiQ-lBwo1aXYga3Oyt41Q-i6Hi4UjAlYsJdZ_4A_d0kymWRtBajVh-6NrFawtRAg"
+          }
+        ]
+      }
+    },
+    "frame-agent-id-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1 x",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "O5uqSsIyWKSL80hRvdqJv_52wVa9CXF5hnAgHL3W6_M33oeJctd2wFprmbGlUj8SBTX6beLJ6cTC3ruh_2FLDA"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-agent-parent-empty-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "xhLHqvxEP881D9hdtu0nI_XKk1xZfymQ3YslaYxto4OpM8gXOOmlavfsUhIT1kxYhbV2EVEbdA0I1DZ9StYiCA"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-agent-delegation-serial-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "jQvm6_xabtsX7RSyB2FBRSSaBHw8xvPM77wp_MlzKC9SsIS8b7rDsbvDdxJGdRGetFeAZrhqHd49I3iCT35wBg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-agent-role-outside-scope": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "T2Hpx-DFPBGFWYutGjtkXk5-dgG4tkFkkNLnV6yPCK8XJwCDyV2lT3lHGR1bJ6lUOhnSl7FU5dRhlBieiXXaCQ"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry",
+            "peer:connect"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "IzWzwf05TfpyvKuBq1caoQPxszVV7uBbIzd2aVF11JAjrwkZYwojgvadcoRPhtmxkHU9pNaGyTVPqd36oRmSDA"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-agent-lifetime-beyond-delegation": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-11-30T12:00:00.000Z",
+          "notAfter": "2026-12-02T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "t-j1UG6GwVlLhOD2bei32lYmMJu4LIGEE7v2xkvfxnOGx6fJYCDWGtuV5C0Rhp8mcVIEBZHM4lHdY2FQhWdVBg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-agent-not-yet-valid": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T12:06:40.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "cGQes07A-b3ceLIEJhguOzfT5fuILJZUXnnbftIxLrfqMQQhXuiTs7zpvfrUwIGyv9SuNzIRuWxF614EjgY8DA"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "revocations-v1-revoking-agent-key": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": [
+          "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce"
+        ]
+      },
+      "signatures": [
+        {
+          "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+          "sig": "NEXnxDOSzjSomubNjBY9Lq4Fbo05_zSyUVKzYW-GVqeMn5aAsmzKLH5JPaL_hUuekvptajSwCG3mcR75_A6xCg"
+        }
+      ]
+    },
+    "agent-revocations-v1-revoking-agent-key": {
+      "agentRevocations": [
+        {
+          "delegation": {
+            "signed": {
+              "_type": "dsign/node-delegation",
+              "specVersion": 1,
+              "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "authority": "vector-node-ca",
+              "epoch": 323,
+              "nodeId": "node-a",
+              "delegationKey": {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "algorithm": "ed25519",
+                "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+              },
+              "canEnrollAgents": true,
+              "agentScope": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "agentIds": [
+                  "agent-*"
+                ]
+              },
+              "maxCredentialLifetimeSeconds": 86400,
+              "notBefore": "2026-11-21T12:00:00.000Z",
+              "notAfter": "2026-12-11T12:00:00.000Z"
+            },
+            "signatures": [
+              {
+                "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+                "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+              }
+            ]
+          },
+          "list": {
+            "signed": {
+              "_type": "dsign/agent-revocations",
+              "specVersion": 1,
+              "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "version": 1,
+              "issuedAt": "2026-12-01T11:59:30.000Z",
+              "revokedCredentials": [],
+              "revokedKeys": [
+                "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce"
+              ]
+            },
+            "signatures": [
+              {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "sig": "lA37bFs6owIN3w-Kn8RJMOFnSABDry2HLa2JnVA1XKSHyUWql2bYEUFzOjJQDQYhgomTZ3Zt-TXYnjhMXK3JAg"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "frame-proof-other-serial": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "KrIdTG1Xr08C9z4IVwIwdsezEwQqqw9EyD8BD6cXl70bMYGh0f7YPiIjsEuzPac6J_eohakK0djU20qwgm3XAA"
+          }
+        ]
+      }
+    },
+    "frame-proof-serial-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "tD8FKsRZcjUf7zSk5_cAAoYiQ-lBwo1aXYga3Oyt41Q-i6Hi4UjAlYsJdZ_4A_d0kymWRtBajVh-6NrFawtRAg"
+          }
+        ]
+      }
+    },
+    "frame-agent-serial-only-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "xaQluf5B9Jkac0LX31AsPhHcr1uFIrICe19ZbDWfTOJzNL8EeZkmQJSVksrWmiqoo6OE41s8GBUSjKFvM5DFCg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-agent-key-null-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": null,
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "Lw3uIXepw_d675oLm5p1coiOHrOWGYvgfn5px5MWBG8yBCGmlj8Jh4lCL3RXbqedUhi4Wj6qQ0Z73e9PR5NrAQ"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-delegation-extra-signature-entry": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          },
+          {
+            "keyId": "junk",
+            "sig": "AA"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      }
+    },
+    "frame-trust-null-malformed": {
+      "delegation": {
+        "signed": {
+          "_type": "dsign/node-delegation",
+          "specVersion": 1,
+          "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "authority": "vector-node-ca",
+          "epoch": 323,
+          "nodeId": "node-a",
+          "delegationKey": {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "algorithm": "ed25519",
+            "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+          },
+          "canEnrollAgents": true,
+          "agentScope": {
+            "roles": [
+              "telemetry",
+              "peer:connect"
+            ],
+            "agentIds": [
+              "agent-*"
+            ]
+          },
+          "maxCredentialLifetimeSeconds": 86400,
+          "notBefore": "2026-11-21T12:00:00.000Z",
+          "notAfter": "2026-12-11T12:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+          }
+        ]
+      },
+      "credential": {
+        "signed": {
+          "_type": "dsign/agent-credential",
+          "specVersion": 1,
+          "serial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "agentId": "agent-1",
+          "agentKey": {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "algorithm": "ed25519",
+            "publicKey": "F2womJZS134df_N5erFk9arVfwDdLxiHs4J8kPw9CIk"
+          },
+          "parentNode": "node-a",
+          "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "roles": [
+            "telemetry"
+          ],
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2026-12-02T00:00:00.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+            "sig": "bqbAnDxMd8yQTLTf90pazEkTc_yW0osnBWhHnGly_AXjUigP1J-CnTD1khZKQVeDCwLHSDW44S8H4CNe7G4xAg"
+          }
+        ]
+      },
+      "proof": {
+        "signed": {
+          "_type": "dsign/agent-proof",
+          "specVersion": 1,
+          "credentialSerial": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "role": "client",
+          "ekm": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+          "certificateSha256": "ilq5hu4fWfHD5XwMza1uegiKTK-dvDzGDpe-vMtCEcU",
+          "timestamp": "2026-12-01T11:59:50.000Z"
+        },
+        "signatures": [
+          {
+            "keyId": "754f5b5b7c0473625afe384f91f5d9b2a263a9b2e5d51968b73a26221f40a8ce",
+            "sig": "AQrcfBoxCVEUGSLMZu0i2OfDID9imJPQRGhLVuRewqc69BB91DpZbewpb7jNJ7X0eU_owhXw9EwpUAKCwXxxDA"
+          }
+        ]
+      },
+      "trust": null
+    }
+  },
+  "cases": [
+    {
+      "name": "golden agent",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-golden",
+      "expect": "ok",
+      "agentId": "agent-1"
+    },
+    {
+      "name": "frame is not an object",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-null-malformed",
+      "expect": "malformed",
+      "spec": "§4 step 0.2: the frame is an object"
+    },
+    {
+      "name": "delegation for an epoch the client does not accept",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-epoch-324",
+      "expect": "epoch-not-accepted",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation names an authority not in the epoch",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-unknown-authority",
+      "expect": "unknown-authority",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation with canEnrollAgents false",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-cannot-enroll",
+      "expect": "constraint-violation",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation scope grants a role outside the authority limits",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-role-beyond-limits",
+      "expect": "constraint-violation",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation lifetime ceiling above the authority limit",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-lifetime-beyond-limits",
+      "expect": "constraint-violation",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation not yet valid",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-not-yet-valid",
+      "expect": "credential-not-yet-valid",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation expired",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-expired",
+      "expect": "credential-expired",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation serial revoked by the root",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1-revoking-delegation-serial"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-golden",
+      "expect": "revoked",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation key revoked by the root",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1-revoking-delegation-key"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-golden",
+      "expect": "revoked",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "authority key revoked by the root",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1-revoking-authority-key"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-golden",
+      "expect": "revoked",
+      "spec": "§6.6 step 3"
+    },
+    {
+      "name": "delegation serial not lowercase hex",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-serial-malformed",
+      "expect": "malformed",
+      "spec": "§6.2 serial; §11.3"
+    },
+    {
+      "name": "delegation nodeId empty",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-nodeid-empty-malformed",
+      "expect": "malformed",
+      "spec": "§6.2; §11.3"
+    },
+    {
+      "name": "delegation canEnrollAgents not a boolean",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-canenroll-string-malformed",
+      "expect": "malformed",
+      "spec": "§6.2; §11.3"
+    },
+    {
+      "name": "delegation agentScope null",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-scope-null-malformed",
+      "expect": "malformed",
+      "spec": "§6.2; §11.3"
+    },
+    {
+      "name": "delegation scope role not a role token",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-scope-role-malformed",
+      "expect": "malformed",
+      "spec": "§6.2; §11.3"
+    },
+    {
+      "name": "agent credential serial not lowercase hex",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-serial-malformed",
+      "expect": "malformed",
+      "spec": "§6.3; §11.3"
+    },
+    {
+      "name": "agentId with a space",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-id-malformed",
+      "expect": "malformed",
+      "spec": "§6.3; §11.3"
+    },
+    {
+      "name": "agent credential parentNode empty",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-parent-empty-malformed",
+      "expect": "malformed",
+      "spec": "§6.3; §11.3"
+    },
+    {
+      "name": "agent credential delegationSerial not lowercase hex",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-delegation-serial-malformed",
+      "expect": "malformed",
+      "spec": "§6.3; §11.3"
+    },
+    {
+      "name": "agent credential grants a role outside the delegation scope",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-role-outside-scope",
+      "expect": "constraint-violation",
+      "spec": "§6.6 step 4"
+    },
+    {
+      "name": "agent credential lifetime above the delegation ceiling",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-lifetime-beyond-delegation",
+      "expect": "constraint-violation",
+      "spec": "§6.6 step 4"
+    },
+    {
+      "name": "agent credential not yet valid",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-not-yet-valid",
+      "expect": "credential-not-yet-valid",
+      "spec": "§6.6 step 4"
+    },
+    {
+      "name": "agent key revoked by the root",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1-revoking-agent-key"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-golden",
+      "expect": "revoked",
+      "spec": "§6.6 step 4"
+    },
+    {
+      "name": "agent key revoked by its node",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1",
+        "agent-revocations-v1-revoking-agent-key"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-golden",
+      "expect": "revoked",
+      "spec": "§6.6 step 4"
+    },
+    {
+      "name": "proof names another credential serial",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-proof-other-serial",
+      "expect": "attestation-mismatch",
+      "spec": "§6.6 step 5"
+    },
+    {
+      "name": "proof credentialSerial not lowercase hex",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-proof-serial-malformed",
+      "expect": "malformed",
+      "spec": "§6.5; §11.3: structure is checked before signatures"
+    },
+    {
+      "name": "agent credential serial not lowercase hex, proof naming a well-formed serial",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-serial-only-malformed",
+      "expect": "malformed",
+      "spec": "§6.3; §11.3: structure is checked before signatures"
+    },
+    {
+      "name": "agent credential agentKey null",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-agent-key-null-malformed",
+      "expect": "malformed",
+      "spec": "§6.3; §11.3"
+    },
+    {
+      "name": "delegation with more signature entries than the authority has keys",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-delegation-extra-signature-entry",
+      "expect": "malformed",
+      "spec": "§1.3: at most one entry per key of the role"
+    },
+    {
+      "name": "stapled trust null",
+      "trust": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "facts": {
+        "ekmB64": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "peerRole": "client",
+        "peerCertificateDerB64": "dGhlIGFnZW50J3MgVExTIGNsaWVudCBjZXJ0aWZpY2F0ZQ"
+      },
+      "frame": "frame-trust-null-malformed",
+      "expect": "malformed",
+      "spec": "§4 step 0.2; §11.3"
+    }
+  ]
+}

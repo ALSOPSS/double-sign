@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:site-manifest",
+  "title": "Site manifest (protocol §8.2)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2). Signed by the key of the site certificate it carries.",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "origin",
+        "issued",
+        "expires",
+        "sequence",
+        "certificate",
+        "files"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/site-manifest"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "origin": {
+          "type": "string",
+          "pattern": "^https://[^/?#]+$"
+        },
+        "issued": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "expires": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "sequence": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/uint"
+        },
+        "certificate": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/base64url"
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^/"
+          },
+          "additionalProperties": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/sha256"
+          }
+        },
+        "fallback": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "tlsKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/sha256"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,138 @@
+theory DCA_Scoped_Anchors
+begin
+
+/*
+ * Double Sign (DCA), scoped trust anchors: docs/protocol.md Sec. 16.1 (src/scoped.ts), on top
+ * of the Sec. 3 binding of tls_binding.spthy (strong TLS 1.3, Web PKI fully compromised, any TLS
+ * key may leak).
+ *
+ * A client trusts several roots (operators, partners). Its local configuration maps each name
+ * to exactly one root (the most specific matching pattern; ties are a configuration error), and
+ * it verifies a name only against that root. Pattern matching is abstracted to the resulting
+ * name -> root map (!Scope), which the restriction OneAnchorPerName keeps functional.
+ *
+ * Flag TRY_ALL: the client accepts a chain to any trusted root (no scoping), the alternative the
+ * spec rejects.
+ */
+
+builtins: signing, hashing
+
+functions: cert/2
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneKeyPerNode:
+  "All n #i #j. NodeKeyGen(n) @ #i & NodeKeyGen(n) @ #j ==> #i = #j"
+
+restriction OneRootPerName:
+  "All r #i #j. RootGen(r) @ #i & RootGen(r) @ #j ==> #i = #j"
+
+restriction OneAnchorPerName:
+  "All n r1 r2 #i #j. ScopeSet(n, r1) @ #i & ScopeSet(n, r2) @ #j ==> #i = #j"
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+--[ RootGen($R) ]->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+rule Epoch_Role_Setup:
+  let rootb = <'dsign/root', R, pk(~ek)> in
+  [ !RootLtk(R, rk), Fr(~ek) ]
+-->
+  [ !EpochLtk(R, ~ek), Out(<rootb, sign(rootb, rk)>) ]
+
+rule Authority_Setup:
+  let epochb = <'dsign/epoch', R, $A, pk(~ak)> in
+  [ !EpochLtk(R, ek), Fr(~ak) ]
+-->
+  [ !AuthLtk(R, $A, ~ak), Out(<epochb, sign(epochb, ek)>) ]
+
+rule Node_Key:
+  [ Fr(~nk) ]
+--[ NodeKeyGen($Node) ]->
+  [ !NodeKey($Node, ~nk), Out(pk(~nk)) ]
+
+rule Node_TLS_Cert:
+  [ Fr(~tk) ]
+-->
+  [ !NodeTLS($Node, $N, ~tk), Out(pk(~tk)) ]
+
+rule Issue_Credential:
+  let credb = <'dsign/node-credential', ~serial, A, Node, pk(nk), $N> in
+  [ !AuthLtk(R, A, ak), !NodeKey(Node, nk), Fr(~serial) ]
+--[ CredIssued(R, ~serial, Node, pk(nk), $N) ]->
+  [ !NodeCred(Node, nk, ~serial, $N), Out(<credb, sign(credb, ak)>) ]
+
+// Compromise of a whole operator: its root, epoch and authority keys all carry the root name.
+rule Reveal_Root:      [ !RootLtk(R, rk) ]       --[ RevealUnder(R) ]-> [ Out(rk) ]
+rule Reveal_EpochKey:  [ !EpochLtk(R, ek) ]      --[ RevealUnder(R) ]-> [ Out(ek) ]
+rule Reveal_Authority: [ !AuthLtk(R, A, ak) ]    --[ RevealUnder(R) ]-> [ Out(ak) ]
+rule Reveal_NodeKey:   [ !NodeKey(Node, nk) ]    --[ RevealKey(pk(nk)) ]-> [ Out(nk) ]
+rule Reveal_TLS_Key:   [ !NodeTLS(Node, N, tk) ] --[ RevealTLS(Node) ]-> [ Out(tk) ]
+
+// Client configuration: name $N is scoped to root R.
+rule Scope_Config:
+  [ !RootPk(R, rpk) ]
+--[ ScopeSet($N, R) ]->
+  [ !Scope($N, R, rpk) ]
+
+#ifdef TRY_ALL
+rule Client_Hello:
+  [ Fr(~cid), !RootPk(R, rpk) ]
+-->
+  [ ClientWait(~cid, $N, R, rpk), Out(<'ClientHello', ~cid, $N>) ]
+#else
+rule Client_Hello:
+  [ Fr(~cid), !Scope(N, R, rpk) ]
+-->
+  [ ClientWait(~cid, N, R, rpk), Out(<'ClientHello', ~cid, N>) ]
+#endif
+
+rule Handshake_Honest:
+  [ ClientWait(cid, N, R, rpk), In(<'ClientHello', cid, N>), !NodeTLS(Node, N, tk), Fr(~ekm) ]
+--[ ServerSession(Node, cid, N, ~ekm) ]->
+  [ ServerReady(Node, N, ~ekm, cert(N, pk(tk))), ClientSess(cid, N, R, rpk, ~ekm, cert(N, pk(tk))) ]
+
+rule Handshake_AdvClient:
+  [ !NodeTLS(Node, N, tk), In(<'ClientHello', N>), Fr(~ekm) ]
+-->
+  [ ServerReady(Node, N, ~ekm, cert(N, pk(tk))), Out(~ekm) ]
+
+rule Handshake_AdvServer:
+  [ ClientWait(cid, N, R, rpk), In(tk), Fr(~ekm) ]
+-->
+  [ ClientSess(cid, N, R, rpk, ~ekm, cert(N, pk(tk))), Out(~ekm) ]
+
+rule Server_Attest:
+  [ ServerReady(Node, N, ekm, c), !NodeCred(Node, nk, serial, N) ]
+-->
+  [ Out(sign(<'dsign/attestation', serial, N, h(c), ekm>, nk)) ]
+
+rule Client_Verify:
+  let rootb  = <'dsign/root', R, epk>
+      epochb = <'dsign/epoch', R, A, apk>
+      credb  = <'dsign/node-credential', serial, A, Node, nkpk, N>
+  in
+  [ ClientSess(cid, N, R, rpk, ekm, c), In(<rootb, sigR, epochb, sigE, credb, sigC, sigA>) ]
+--[ Eq(verify(sigR, rootb, rpk), true), Eq(verify(sigE, epochb, epk), true),
+    Eq(verify(sigC, credb, apk), true),
+    Eq(verify(sigA, <'dsign/attestation', serial, N, h(c), ekm>, nkpk), true),
+    ClientAccept(cid, N, R, Node, serial, nkpk, ekm) ]->
+  [ ]
+
+lemma executable:
+  exists-trace
+  "Ex cid N R Node s k e #i. ClientAccept(cid, N, R, Node, s, k, e) @ #i
+     & not (Ex r #x. RevealUnder(r) @ #x) & not (Ex kk #x. RevealKey(kk) @ #x)"
+
+// If the root that N is scoped to (with its epoch and authority keys) is honest, the client
+// accepts for N only an honest node credentialed under that root, and that node is its peer,
+// even when every other trusted root is fully compromised.
+lemma scoped_server_auth:
+  "All cid N R Node s nkpk ekm Rs #i #c.
+     ClientAccept(cid, N, R, Node, s, nkpk, ekm) @ #i & ScopeSet(N, Rs) @ #c
+     & not (Ex #r. RevealUnder(Rs) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex #j #k. CredIssued(Rs, s, Node, nkpk, N) @ #j & ServerSession(Node, cid, N, ekm) @ #k)"
+
+end

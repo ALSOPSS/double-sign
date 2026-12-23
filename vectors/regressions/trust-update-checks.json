@@ -1,0 +1,510 @@
+{
+  "as": "dca-trust.json",
+  "description": "Added because check-deletion mutation testing (scripts/mutation/mutate.mjs) found the check untested: deleting it changed no vector outcome. Fixed seeds and clock: regenerate with scripts/mutation/regressions.mjs. Trust updates: rootCases apply `document` as the next root (protocol §2.1); updateCases apply each `prior` (all succeed), then `document`, here agent revocation lists (§6.4) as trust bundles { agentRevocations: [{ delegation, list }] }. Format and evaluation as dca-trust.json.",
+  "spec": [
+    "§2.1 Root",
+    "§6.4 Agent revocations: signed by the delegation key, for that delegation, version only moves forward",
+    "§11.3"
+  ],
+  "now": 1796126400000,
+  "root": "root",
+  "rootCases": [
+    {
+      "name": "next root without roles",
+      "document": "root-v2-roles-missing-malformed",
+      "expect": "malformed",
+      "spec": "§2.1; §11.3"
+    }
+  ],
+  "updateCases": [
+    {
+      "name": "agent revocation list",
+      "prior": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "document": "agent-revocations-v1",
+      "expect": "ok"
+    },
+    {
+      "name": "older agent revocation list after a newer one",
+      "prior": [
+        "epoch-v1",
+        "revocations-v1",
+        "agent-revocations-v2"
+      ],
+      "document": "agent-revocations-v1",
+      "expect": "rollback",
+      "spec": "§6.4"
+    },
+    {
+      "name": "agent revocation list naming another delegation",
+      "prior": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "document": "agent-revocations-other-delegation",
+      "expect": "constraint-violation",
+      "spec": "§6.4"
+    },
+    {
+      "name": "agent revocation list delegationSerial not lowercase hex",
+      "prior": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "document": "agent-revocations-delegation-serial-malformed",
+      "expect": "malformed",
+      "spec": "§6.4; §11.3"
+    },
+    {
+      "name": "agent revocation list revokedKeys entry not a key ID",
+      "prior": [
+        "epoch-v1",
+        "revocations-v1"
+      ],
+      "document": "agent-revocations-revoked-keys-malformed",
+      "expect": "malformed",
+      "spec": "§6.4; §11.3"
+    }
+  ],
+  "nodeCases": [],
+  "documents": {
+    "root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d": {
+            "keyId": "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d",
+            "algorithm": "ed25519",
+            "publicKey": "tYx47bpNdZ1zOL3kk_wI1ESxtWQftvlEJ7GjnwITep0"
+          },
+          "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34": {
+            "keyId": "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34",
+            "algorithm": "ed25519",
+            "publicKey": "fs5hrKcX2A4IhdX_5k9BMyNGLfD2CcESAPZJWk1i-10"
+          },
+          "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0": {
+            "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+            "algorithm": "ed25519",
+            "publicKey": "dqJmpdnf9TgrJvv-Ne00EJyjZmghbBXkynR9CBVyNsc"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d",
+          "sig": "jC6kbTmo0Pi9-uNwVu1OOgBtgu_VK5TGXCSB0HjXXSZ1sGNUf8l6k_kaDBvisHobaOOTuoD4-LRXX0rRBdzMAA"
+        }
+      ]
+    },
+    "epoch-v1": {
+      "signed": {
+        "_type": "dsign/epoch",
+        "specVersion": 1,
+        "version": 1,
+        "epoch": 323,
+        "notBefore": "2026-11-11T12:00:00.000Z",
+        "notAfter": "2026-12-21T12:00:00.000Z",
+        "graceSeconds": 259200,
+        "keys": {
+          "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f": {
+            "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+            "algorithm": "ed25519",
+            "publicKey": "OU8Nm2vuDwFF7OTQqNOparnY7Bmb3O2vcCW-JNZF8jE"
+          }
+        },
+        "authorities": [
+          {
+            "name": "vector-node-ca",
+            "keyIds": [
+              "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f"
+            ],
+            "threshold": 1,
+            "constraints": {
+              "domains": [
+                "example.test"
+              ],
+              "networks": [
+                "192.0.2.0/24"
+              ],
+              "agents": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "maxCredentialLifetimeSeconds": 604800
+              }
+            }
+          }
+        ],
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34",
+          "sig": "V2phQUUkoAoWED1F2DtTk1gmrk5PoptnjTqKeSQJPf_PRwlwGUbHiWQUN8MMjcCAcFOHZogh3ntey-eceyhJDA"
+        }
+      ]
+    },
+    "revocations-v1": {
+      "signed": {
+        "_type": "dsign/revocations",
+        "specVersion": 1,
+        "version": 1,
+        "issuedAt": "2026-12-01T11:59:00.000Z",
+        "expires": "2026-12-02T12:00:00.000Z",
+        "revokedCredentials": [],
+        "revokedKeys": []
+      },
+      "signatures": [
+        {
+          "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+          "sig": "_0ND-02Blh8VekhuHFsP4yu6ieMt-DczHbc390EbaBjm_OYDx-NP1zXlKKa9fkizCoAZ8YRlzs-uo2QOKzVOBA"
+        }
+      ]
+    },
+    "agent-revocations-v2": {
+      "agentRevocations": [
+        {
+          "delegation": {
+            "signed": {
+              "_type": "dsign/node-delegation",
+              "specVersion": 1,
+              "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "authority": "vector-node-ca",
+              "epoch": 323,
+              "nodeId": "node-a",
+              "delegationKey": {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "algorithm": "ed25519",
+                "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+              },
+              "canEnrollAgents": true,
+              "agentScope": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "agentIds": [
+                  "agent-*"
+                ]
+              },
+              "maxCredentialLifetimeSeconds": 86400,
+              "notBefore": "2026-11-21T12:00:00.000Z",
+              "notAfter": "2026-12-11T12:00:00.000Z"
+            },
+            "signatures": [
+              {
+                "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+                "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+              }
+            ]
+          },
+          "list": {
+            "signed": {
+              "_type": "dsign/agent-revocations",
+              "specVersion": 1,
+              "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "version": 2,
+              "issuedAt": "2026-12-01T11:59:30.000Z",
+              "revokedCredentials": [],
+              "revokedKeys": []
+            },
+            "signatures": [
+              {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "sig": "zlRYN03bspRWbsL918xbE0ewFXuycHjp4qEQTh_rcuTGR0A_HUsf7slpWPzI9wtLEHEk-8JWBIFtkLgvOkvHBA"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "root-v2-roles-missing-malformed": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 2,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d": {
+            "keyId": "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d",
+            "algorithm": "ed25519",
+            "publicKey": "tYx47bpNdZ1zOL3kk_wI1ESxtWQftvlEJ7GjnwITep0"
+          },
+          "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34": {
+            "keyId": "9b4d755fe499743d520b8b1ca8e036f1afbd383ef76b778473154b65781ddb34",
+            "algorithm": "ed25519",
+            "publicKey": "fs5hrKcX2A4IhdX_5k9BMyNGLfD2CcESAPZJWk1i-10"
+          },
+          "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0": {
+            "keyId": "425da873c78320c66c5c6ae785e04ebf7700735d1e3931362bd8fc2a42733ec0",
+            "algorithm": "ed25519",
+            "publicKey": "dqJmpdnf9TgrJvv-Ne00EJyjZmghbBXkynR9CBVyNsc"
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "fefb7a7c1749297b63d402be13216fef89aa1b5ed5864a6c147623da6638623d",
+          "sig": "Y8K_Xjx3QILyriAQOsQ8W1aB7aeDB7BuHYvQc9J2_MTFhGCx_CtZWUlYnflerrfN_XfWB1CcJPXqBz8cQLqIBg"
+        }
+      ]
+    },
+    "agent-revocations-v1": {
+      "agentRevocations": [
+        {
+          "delegation": {
+            "signed": {
+              "_type": "dsign/node-delegation",
+              "specVersion": 1,
+              "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "authority": "vector-node-ca",
+              "epoch": 323,
+              "nodeId": "node-a",
+              "delegationKey": {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "algorithm": "ed25519",
+                "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+              },
+              "canEnrollAgents": true,
+              "agentScope": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "agentIds": [
+                  "agent-*"
+                ]
+              },
+              "maxCredentialLifetimeSeconds": 86400,
+              "notBefore": "2026-11-21T12:00:00.000Z",
+              "notAfter": "2026-12-11T12:00:00.000Z"
+            },
+            "signatures": [
+              {
+                "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+                "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+              }
+            ]
+          },
+          "list": {
+            "signed": {
+              "_type": "dsign/agent-revocations",
+              "specVersion": 1,
+              "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "version": 1,
+              "issuedAt": "2026-12-01T11:59:30.000Z",
+              "revokedCredentials": [],
+              "revokedKeys": []
+            },
+            "signatures": [
+              {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "sig": "wXM4hzqHDFXBBTlyxK-MsjYvedwcOsCN12EL_UhP1YCf2r_xDFozmdn8jj7HaJjjY3LhEKpDr5QF0BjmDsm0DQ"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "agent-revocations-other-delegation": {
+      "agentRevocations": [
+        {
+          "delegation": {
+            "signed": {
+              "_type": "dsign/node-delegation",
+              "specVersion": 1,
+              "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "authority": "vector-node-ca",
+              "epoch": 323,
+              "nodeId": "node-a",
+              "delegationKey": {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "algorithm": "ed25519",
+                "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+              },
+              "canEnrollAgents": true,
+              "agentScope": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "agentIds": [
+                  "agent-*"
+                ]
+              },
+              "maxCredentialLifetimeSeconds": 86400,
+              "notBefore": "2026-11-21T12:00:00.000Z",
+              "notAfter": "2026-12-11T12:00:00.000Z"
+            },
+            "signatures": [
+              {
+                "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+                "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+              }
+            ]
+          },
+          "list": {
+            "signed": {
+              "_type": "dsign/agent-revocations",
+              "specVersion": 1,
+              "delegationSerial": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+              "version": 1,
+              "issuedAt": "2026-12-01T11:59:30.000Z",
+              "revokedCredentials": [],
+              "revokedKeys": []
+            },
+            "signatures": [
+              {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "sig": "ZHIBD_eDGIuIKYPgVMSc3F8vR7S0ZDBgKjg9EkLwtxPtItgOMLP62pFWZV12-ErBPqaiBODZ-V0BPFIOoTOeBA"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "agent-revocations-delegation-serial-malformed": {
+      "agentRevocations": [
+        {
+          "delegation": {
+            "signed": {
+              "_type": "dsign/node-delegation",
+              "specVersion": 1,
+              "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "authority": "vector-node-ca",
+              "epoch": 323,
+              "nodeId": "node-a",
+              "delegationKey": {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "algorithm": "ed25519",
+                "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+              },
+              "canEnrollAgents": true,
+              "agentScope": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "agentIds": [
+                  "agent-*"
+                ]
+              },
+              "maxCredentialLifetimeSeconds": 86400,
+              "notBefore": "2026-11-21T12:00:00.000Z",
+              "notAfter": "2026-12-11T12:00:00.000Z"
+            },
+            "signatures": [
+              {
+                "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+                "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+              }
+            ]
+          },
+          "list": {
+            "signed": {
+              "_type": "dsign/agent-revocations",
+              "specVersion": 1,
+              "delegationSerial": "D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1",
+              "version": 1,
+              "issuedAt": "2026-12-01T11:59:30.000Z",
+              "revokedCredentials": [],
+              "revokedKeys": []
+            },
+            "signatures": [
+              {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "sig": "ROzNDxSys5sana3wNMtAWOF7MTZmoo3tivEm1ori0A7jiisIP2h_HXpBPM36ubnJWnwm6GDKikmskIaF2qgjAw"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "agent-revocations-revoked-keys-malformed": {
+      "agentRevocations": [
+        {
+          "delegation": {
+            "signed": {
+              "_type": "dsign/node-delegation",
+              "specVersion": 1,
+              "serial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "authority": "vector-node-ca",
+              "epoch": 323,
+              "nodeId": "node-a",
+              "delegationKey": {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "algorithm": "ed25519",
+                "publicKey": "tYRgxcghISNeoovmH9nCMvV9I0-CGCbEretU-Ovz7X0"
+              },
+              "canEnrollAgents": true,
+              "agentScope": {
+                "roles": [
+                  "telemetry",
+                  "peer:connect"
+                ],
+                "agentIds": [
+                  "agent-*"
+                ]
+              },
+              "maxCredentialLifetimeSeconds": 86400,
+              "notBefore": "2026-11-21T12:00:00.000Z",
+              "notAfter": "2026-12-11T12:00:00.000Z"
+            },
+            "signatures": [
+              {
+                "keyId": "a83b2fb260737b5d9c53e9049a892ae45f13821942e448496beb9a8199304c3f",
+                "sig": "pbJet0_TD8i4ZnAukqvtiFNwGLHc0MP8rtP-QFNyODTrDl3rp4oVaBfLVlS8pQw-h4jPsYuKxVd0J3zDhSohAw"
+              }
+            ]
+          },
+          "list": {
+            "signed": {
+              "_type": "dsign/agent-revocations",
+              "specVersion": 1,
+              "delegationSerial": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "version": 1,
+              "issuedAt": "2026-12-01T11:59:30.000Z",
+              "revokedCredentials": [],
+              "revokedKeys": [
+                "not-a-key-id"
+              ]
+            },
+            "signatures": [
+              {
+                "keyId": "53bb2fcb266bc1c309be923e6ddc5b034c5c5520cd777b34fffac6f55d967da7",
+                "sig": "u4SJDf9Aj7t8O-xKiw6Am1FyS06WwGRiS7N9zVK6xQrYxA0muRMDlT89BTfHTxTUTcOHkghleskUH1Q2EaV4AA"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

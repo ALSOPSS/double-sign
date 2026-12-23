@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:delegation-request",
+  "title": "Delegation request (protocol \u00a76.2)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol \u00a711.2). Signed by delegationKey itself (proof of possession).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "nodeId",
+        "delegationKey",
+        "agentScope",
+        "maxCredentialLifetimeSeconds",
+        "epoch",
+        "createdAt"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/delegation-request"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "nodeId": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/nonEmpty"
+        },
+        "delegationKey": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/publicKey"
+        },
+        "agentScope": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/agentScope"
+        },
+        "maxCredentialLifetimeSeconds": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/lifetimeSeconds"
+        },
+        "epoch": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/uint"
+        },
+        "createdAt": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      }
+    }
+  }
+}

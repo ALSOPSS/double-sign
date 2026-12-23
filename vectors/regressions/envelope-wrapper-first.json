@@ -1,0 +1,59 @@
+{
+  "as": "x509-profile.json",
+  "description": "Regression found by differential fuzzing of two implementations. The envelope wrapper (`signatures` an array) is checked first (§11.3, as amended in ec6d479). TS checks `specVersion` and certificate steps before it for X.509 revocation lists, site manifests and DCA documents (see also ts-envelope-wrapper-after-version-dca.json).",
+  "spec": [
+    "§11.3: \"A verifier first checks the envelope wrapper (§1.3: `signed` an object, `signatures` an array within the entry limits, → `malformed`), then `_type` (→ `malformed`), then `specVersion` (→ `unsupported-version`, §11.1), before anything else\""
+  ],
+  "now": 1796126400000,
+  "roots": {
+    "main": "-----BEGIN CERTIFICATE-----\nMIIBSTCB/KADAgECAgEBMAUGAytlcDA8MRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYD\nVQQLDANEQ0ExGjAYBgNVBAMMEVZlY3RvciBYLjUwOSBSb290MB4XDTI2MTEwMTEy\nMDAwMFoXDTM2MTEyODEyMDAwMFowPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UE\nCwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAqMAUGAytlcAMhADbd\nexA0M0WHlcHvvlyEeFzuH1vUmEBFFJtEfSc+Nx4HoyMwITAPBgNVHRMBAf8EBTAD\nAQH/MA4GA1UdDwEB/wQEAwIBBjAFBgMrZXADQQDeKMg1e+eni1uX5WMohPNeaYgK\n5nWRlq2T84vXPL0L+1JdUs3Y9PTAZR4F/TK8wC2pIaMVZO0a1kq6MUOkilgO\n-----END CERTIFICATE-----\n",
+    "constrained": "-----BEGIN CERTIFICATE-----\nMIIBmjCCAUygAwIBAgIBATAFBgMrZXAwQjEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMSAwHgYDVQQDDBdWZWN0b3IgQ29uc3RyYWluZWQgUm9vdDAeFw0y\nNjExMDExMjAwMDBaFw0zNjExMjgxMjAwMDBaMEIxEDAOBgNVBAoMB1ZlY3RvcnMx\nDDAKBgNVBAsMA0RDQTEgMB4GA1UEAwwXVmVjdG9yIENvbnN0cmFpbmVkIFJvb3Qw\nKjAFBgMrZXADIQD0oIMPGp7r+iFMS/WMYJ267F2L+P2ym+msOl+Gz3s3BKNnMGUw\nDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwQgYDVR0eAQH/BDgwNqAc\nMA6CDGV4YW1wbGUudGVzdDAKhwjAAAIA////AKEWMBSCEmFkbWluLmV4YW1wbGUu\ndGVzdDAFBgMrZXADQQDeNv88bhX4qodzB3jM5d0DT7lVYdZp05B9HM4SPW5Wf41k\nR12gQK40yhLl9rx8NpHZJyFIMXIYFjnvYtcb67IB\n-----END CERTIFICATE-----\n",
+    "unsupportedConstraints": "-----BEGIN CERTIFICATE-----\nMIIBpDCCAVagAwIBAgIBATAFBgMrZXAwVTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMTMwMQYDVQQDDCpWZWN0b3IgUm9vdCBXaXRoIGRpcmVjdG9yeU5h\nbWUgQ29uc3RyYWludHMwHhcNMjYxMTAxMTIwMDAwWhcNMzYxMTI4MTIwMDAwWjBV\nMRAwDgYDVQQKDAdWZWN0b3JzMQwwCgYDVQQLDANEQ0ExMzAxBgNVBAMMKlZlY3Rv\nciBSb290IFdpdGggZGlyZWN0b3J5TmFtZSBDb25zdHJhaW50czAqMAUGAytlcAMh\nALFx0wTHh+MbVAhWATstUU0iCVZY/WToMvQT43mhNxuHo0swSTAPBgNVHRMBAf8E\nBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAmBgNVHR4BAf8EHDAaoBgwFqQUMBIxEDAO\nBgNVBAoMB1ZlY3RvcnMwBQYDK2VwA0EAFKeA13ynozBjT95H/CYD5CYoOMWwv+qB\n/FNJCd2baGL0YRP7ixfeQKJOon9HOqIg0w2VOk8pds0HkUDhg6QLCw==\n-----END CERTIFICATE-----\n",
+    "nonContiguousMask": "-----BEGIN CERTIFICATE-----\nMIIBkDCCAUKgAwIBAgIBATAFBgMrZXAwUTEQMA4GA1UECgwHVmVjdG9yczEMMAoG\nA1UECwwDRENBMS8wLQYDVQQDDCZWZWN0b3IgUm9vdCBXaXRoIGEgTm9uLUNvbnRp\nZ3VvdXMgTWFzazAeFw0yNjExMDExMjAwMDBaFw0zNjExMjgxMjAwMDBaMFExEDAO\nBgNVBAoMB1ZlY3RvcnMxDDAKBgNVBAsMA0RDQTEvMC0GA1UEAwwmVmVjdG9yIFJv\nb3QgV2l0aCBhIE5vbi1Db250aWd1b3VzIE1hc2swKjAFBgMrZXADIQDrSAx1/CFu\nkFhwiZdtf1c9bkS/ARZWzxFdi2u0AusM5qM/MD0wDwYDVR0TAQH/BAUwAwEB/zAO\nBgNVHQ8BAf8EBAMCAQYwGgYDVR0eAQH/BBAwDqAMMAqHCMAAAgD/AP8AMAUGAytl\ncANBAM0Cztpw7SGK691zSfAUXw/wWnnMhQJY9WvsD6InIyioGrj/WOeifq+xncdp\neIK3e/7YJLrMdvUkv71SvxXI6gY=\n-----END CERTIFICATE-----\n"
+  },
+  "facts": {
+    "hostname": "api.example.test",
+    "port": 443,
+    "remoteAddress": "192.0.2.1",
+    "domainAuthorized": true,
+    "certificateDerB64": "c3RhbmQtaW4gZm9yIHRoZSBUTFMgbGVhZiBjZXJ0aWZpY2F0ZSB0aGUgY2xpZW50IHNhdw",
+    "nonceB64": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk"
+  },
+  "nodeCases": [],
+  "configCases": [],
+  "revocationCases": [
+    {
+      "name": "list signed by a \"DCA node\" certificate, without signatures",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 1,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [],
+          "certificate": "MIIBRjCB-aADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMDsxEDAOBgNVBAoMB1ZlY3RvcnMxETAPBgNVBAsMCERDQSBub2RlMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQBaDAA1BJRQ0Cp7UwVTJeogFDuVn1l0opNXm8CLw8hmiVmNdT21JQxZ_oh2qgs5clGSXsdoSIvUxNSHhz7ftUQM"
+        }
+      },
+      "expect": "malformed"
+    },
+    {
+      "name": "specVersion 2, without signatures",
+      "list": {
+        "signed": {
+          "_type": "dsign/x509-revocations",
+          "specVersion": 2,
+          "issuedAt": "2026-12-01T11:59:00.000Z",
+          "expires": "2026-12-08T11:59:00.000Z",
+          "serials": [
+            "1122334455667788",
+            "ff112233445566"
+          ],
+          "certificate": "MIIBTDCB_6ADAgECAgIKATAFBgMrZXAwPDEQMA4GA1UECgwHVmVjdG9yczEMMAoGA1UECwwDRENBMRowGAYDVQQDDBFWZWN0b3IgWC41MDkgUm9vdDAeFw0yNjExMzAxMjAwMDBaFw0yNzAyMjgxMjAwMDBaMEExEDAOBgNVBAoMB1ZlY3RvcnMxFzAVBgNVBAsMDkRDQSByZXZvY2F0aW9uMRQwEgYDVQQDDAtyZXZvY2F0aW9uczAqMAUGAytlcAMhAHlU-UdCaP3GdEX5JLFh9E5KW0tNsvnvflfJM7z75H-1oyAwHjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB_wQEAwIHgDAFBgMrZXADQQCNSbv_BLaEzkX-4fH4MRJNvPdwz3S2Z7yP6P7DoNku73n92wQuEE6nS446lEeKCm077aRfYyTCpqH-UhhrjJYH"
+        }
+      },
+      "expect": "malformed"
+    }
+  ],
+  "siteCases": [],
+  "resources": []
+}

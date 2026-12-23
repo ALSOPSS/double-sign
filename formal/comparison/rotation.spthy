@@ -1,0 +1,99 @@
+theory Cmp_Root_Rotation
+begin
+
+/*
+ * Comparison, flow 5: root rotation.
+ *
+ *   baseline  one root signing key (as with a single CA or code-signing key): a new root is
+ *             accepted if the current root key signed it.
+ *   DCA       Sec. 2.1 / TUF-style threshold rotation: the current root lists three keys with a
+ *             threshold of two; root v2 is accepted only if two DISTINCT keys of the current root
+ *             signed it AND two distinct keys listed in v2 itself signed it.
+ *
+ * This is the one model where thresholds are not abstracted to one signature, because the
+ * question is exactly "is one key enough". Capabilities (flags):
+ *   STEAL1  root key 1 is stolen (in the baseline, the only key).
+ *   STEAL2  root keys 1 and 2 are stolen (a full threshold: the expected limit).
+ * The recovery role, versions beyond 2, expiry and rollback are not modelled.
+ */
+
+builtins: signing
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction NotEqual:
+  "All x y #i. Neq(x, y) @ #i ==> not (x = y)"
+
+// Root v1 for $R, provisioned out of band and pinned by clients.
+rule Root_V1:
+  [ Fr(~k1), Fr(~k2), Fr(~k3) ]
+-->
+  [ !RootV1($R, ~k1, ~k2, ~k3), !Pinned($R, pk(~k1), pk(~k2), pk(~k3)),
+    Out(pk(~k1)), Out(pk(~k2)), Out(pk(~k3)) ]
+
+// The genuine operator rotates to v2: every v1 key and every v2 key signs.
+rule Rotate:
+  let b = <'dsign/root', R, '2', pk(~n1), pk(~n2), pk(~n3)> in
+  [ !RootV1(R, k1, k2, k3), Fr(~n1), Fr(~n2), Fr(~n3) ]
+--[ Rotated(R, b) ]->
+  [ Out(<b, sign(b, k1), sign(b, k2), sign(b, k3), sign(b, ~n1), sign(b, ~n2), sign(b, ~n3)>) ]
+
+#ifdef STEAL1
+rule Steal_Key1:
+  [ !RootV1(R, k1, k2, k3) ] --[ Stolen(R, '1') ]-> [ Out(k1) ]
+#endif
+
+#ifdef STEAL2
+rule Steal_Key1:
+  [ !RootV1(R, k1, k2, k3) ] --[ Stolen(R, '1') ]-> [ Out(k1) ]
+
+rule Steal_Key2:
+  [ !RootV1(R, k1, k2, k3) ] --[ Stolen(R, '2') ]-> [ Out(k2) ]
+#endif
+
+#ifdef DCA
+// Two distinct v1 keys (one rule per pair, so no disjunction for the prover) and two distinct keys
+// of v2 itself. Which two of v2's keys sign is fixed to the first two listed: v2 is chosen by
+// whoever proposes it, so this loses nothing.
+rule Client_Accept_V2_12:
+  let b = <'dsign/root', R, '2', q1, q2, q3> in
+  [ !Pinned(R, p1, p2, p3), In(<b, sa, sb, ta, tb>) ]
+--[ Eq(verify(sa, b, p1), true), Eq(verify(sb, b, p2), true),
+    Neq(q1, q2), Eq(verify(ta, b, q1), true), Eq(verify(tb, b, q2), true),
+    AcceptRoot(R, b) ]->
+  [ ]
+
+rule Client_Accept_V2_13:
+  let b = <'dsign/root', R, '2', q1, q2, q3> in
+  [ !Pinned(R, p1, p2, p3), In(<b, sa, sb, ta, tb>) ]
+--[ Eq(verify(sa, b, p1), true), Eq(verify(sb, b, p3), true),
+    Neq(q1, q2), Eq(verify(ta, b, q1), true), Eq(verify(tb, b, q2), true),
+    AcceptRoot(R, b) ]->
+  [ ]
+
+rule Client_Accept_V2_23:
+  let b = <'dsign/root', R, '2', q1, q2, q3> in
+  [ !Pinned(R, p1, p2, p3), In(<b, sa, sb, ta, tb>) ]
+--[ Eq(verify(sa, b, p2), true), Eq(verify(sb, b, p3), true),
+    Neq(q1, q2), Eq(verify(ta, b, q1), true), Eq(verify(tb, b, q2), true),
+    AcceptRoot(R, b) ]->
+  [ ]
+#else
+// Baseline: the single root key is key 1.
+rule Client_Accept_V2:
+  let b = <'dsign/root', R, '2', q1, q2, q3> in
+  [ !Pinned(R, p1, p2, p3), In(<b, s>) ]
+--[ Eq(verify(s, b, p1), true), AcceptRoot(R, b) ]->
+  [ ]
+#endif
+
+lemma executable:
+  exists-trace
+  "Ex R b #i #j. AcceptRoot(R, b) @ #i & Rotated(R, b) @ #j"
+
+// Only the genuine operator's rotation is accepted.
+lemma root_rotation_authentic:
+  "All R b #i. AcceptRoot(R, b) @ #i ==> (Ex #j. Rotated(R, b) @ #j & #j < #i)"
+
+end

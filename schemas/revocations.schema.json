@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:revocations",
+  "title": "Revocation list (protocol §2.3)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "version",
+        "issuedAt",
+        "expires"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/revocations"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "version": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/posint"
+        },
+        "issuedAt": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "expires": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/revocationLists"
+        }
+      ]
+    }
+  }
+}

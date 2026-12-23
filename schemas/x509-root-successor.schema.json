@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:x509-root-successor",
+  "title": "X.509 root successor (protocol §7.7)",
+  "description": "A signed envelope. planned: signed by the current root key, the recovery key and the new root key; lost-root: by the recovery key and the new root key. At most as many signature entries as the path has keys. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "anchorId",
+        "previousRootSha256",
+        "generation",
+        "rootCertificate",
+        "recovery",
+        "path",
+        "published"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/x509-root-successor"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "anchorId": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/sha256Hex",
+          "description": "SHA-256 of the generation-0 root certificate DER, lowercase hex"
+        },
+        "previousRootSha256": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/sha256Hex",
+          "description": "SHA-256 of the current root certificate DER"
+        },
+        "generation": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/uint",
+          "description": "One more than the current root's generation"
+        },
+        "rootCertificate": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/base64url",
+          "description": "The new root certificate, DER"
+        },
+        "recovery": {
+          "type": "object",
+          "required": [
+            "algorithm",
+            "publicKey"
+          ],
+          "properties": {
+            "algorithm": {
+              "enum": [
+                "ml-dsa-65",
+                "ed25519"
+              ]
+            },
+            "publicKey": {
+              "$ref": "urn:dsign:schema:v1:common#/$defs/base64url"
+            }
+          },
+          "description": "The recovery key for the new root"
+        },
+        "path": {
+          "enum": [
+            "planned",
+            "lost-root"
+          ]
+        },
+        "published": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      }
+    }
+  }
+}

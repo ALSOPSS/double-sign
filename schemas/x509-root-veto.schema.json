@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:x509-root-veto",
+  "title": "X.509 root successor veto (protocol §7.7)",
+  "description": "A signed envelope, signed by the current root key (cancels only a lost-root successor) or the recovery key (any successor); at most 2 signature entries. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "anchorId",
+        "successorSha256",
+        "issuedAt"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/x509-root-veto"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "anchorId": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/sha256Hex",
+          "description": "SHA-256 of the generation-0 root certificate DER, lowercase hex"
+        },
+        "successorSha256": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/sha256Hex",
+          "description": "SHA-256 of canonicalize(signed) of the successor it cancels"
+        },
+        "issuedAt": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,211 @@
+theory DCA_TLS_EA_Binding
+begin
+
+/*
+ * Double Sign (DCA), X.509 anchoring with the RFC 9261 carriage: docs/protocol.md Sec. 7.1, 7.3, 7.6.
+ *
+ * Trust chain: pinned root certificate -> node certificate -> Exported Authenticator.
+ * The server sends a spontaneous server authenticator (RFC 9261 Sec. 5):
+ *   Certificate       = <'Certificate', ctx, node certificate>
+ *   CertificateVerify = sign(<'Exported Authenticator', h(<HC, Certificate>)>, node key)
+ *   Finished          = hmac(FK, h(<HC, Certificate, CertificateVerify>))
+ * HC and FK are the two RFC 9261 exporters. Nothing else is signed: unlike the Sec. 3 DSG1 frame there is no
+ * serverName, serial or Web PKI certificate hash in the proof. The name and certificate are bound only through
+ * the TLS 1.3 exporter, i.e. the handshake transcript.
+ *
+ * TLS 1.3 is abstracted as in tls_binding.spthy: every handshake yields a fresh exporter master secret known
+ * exactly to its two endpoints; both exporters are derived from it. Web PKI is fully compromised and the
+ * genuine node's TLS private key may leak (Reveal_TLS_Key).
+ *
+ * Preprocessor flags (tamarin-prover -D=FLAG):
+ *   WEAKTLS      exporter not bound to the handshake (TLS 1.2 without Extended Master Secret): a man in
+ *                the middle can make its session with the client and with the node share one secret.
+ *                RFC 9261 Sec. 5 forbids EAs on such connections.
+ *   NO_FINISHED  the client does not check Finished (is the MAC needed, given the signature?).
+ *   NO_HC        CertificateVerify signs the Certificate message without the Handshake Context.
+ */
+
+builtins: signing, hashing
+
+functions: cert/2, hmac/2
+
+#ifdef NO_HC
+macros: CvInput(hc, cm) = <'Exported Authenticator', h(cm)>
+#else
+macros: CvInput(hc, cm) = <'Exported Authenticator', h(<hc, cm>)>
+#endif
+#ifdef NO_FINISHED
+macros: FinChecked(x) = 'unchecked'
+#else
+macros: FinChecked(x) = x
+#endif
+macros: HC(ems) = h(<'EXPORTER-server authenticator handshake context', ems>)
+macros: FK(ems) = h(<'EXPORTER-server authenticator finished key', ems>)
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneKeyPerNode:
+  "All n #i #j. NodeKeyGen(n) @ #i & NodeKeyGen(n) @ #j ==> #i = #j"
+
+/* ------------------------------------------------------------ X.509 anchoring (Sec. 7.1) */
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+--[ RootKey($R, pk(~rk)) ]->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+rule Node_Key:
+  [ Fr(~nk) ]
+--[ NodeKeyGen($Node) ]->
+  [ !NodeKey($Node, ~nk), Out(pk(~nk)) ]
+
+rule Node_TLS_Cert:
+  [ Fr(~tk) ]
+--[ TLSCert($Node, $N, pk(~tk)) ]->
+  [ !NodeTLS($Node, $N, ~tk), Out(pk(~tk)) ]
+
+// The root issues a node certificate (OU "DCA node", SAN N) from the node's own CSR.
+rule Issue_Node_Certificate:
+  let certb = <'x509/DCA node', ~serial, Node, pk(nk), $N> in
+  [ !RootLtk(R, rk), !NodeKey(Node, nk), Fr(~serial) ]
+--[ CertIssued(~serial, R, pk(rk), Node, pk(nk), $N) ]->
+  [ !NodeCert(Node, nk, ~serial, $N, <certb, sign(certb, rk)>), Out(<certb, sign(certb, rk)>) ]
+
+/* ------------------------------------------------------------ compromise */
+
+rule Reveal_Root:     [ !RootLtk(R, rk) ]        --[ RevealKey(pk(rk)) ]->      [ Out(rk) ]
+rule Reveal_NodeKey:  [ !NodeKey(Node, nk) ]     --[ RevealKey(pk(nk)) ]->      [ Out(nk) ]
+rule Reveal_TLS_Key:  [ !NodeTLS(Node, N, tk) ]  --[ RevealTLS(Node, pk(tk)) ]-> [ Out(tk) ]
+
+/* ------------------------------------------------------------ TLS 1.3 handshake (abstract) */
+
+rule Client_Hello:
+  [ Fr(~cid), !RootPk(R, rpk) ]
+--[ ClientStart(~cid, $N) ]->
+  [ ClientWait(~cid, $N, R, rpk), Out(<'ClientHello', ~cid, $N>) ]
+
+rule Handshake_Honest:
+  [ ClientWait(cid, N, R, rpk), In(<'ClientHello', cid, N>), !NodeTLS(Node, N, tk), Fr(~ems) ]
+--[ ServerSession(Node, cid, N, HC(~ems)), ClientTLS(cid, N, HC(~ems), cert(N, pk(tk))), HonestTLS(cid, ~ems) ]->
+  [ ServerReady(Node, N, ~ems, cert(N, pk(tk))),
+    ClientSess(cid, N, R, rpk, ~ems, cert(N, pk(tk))) ]
+
+#ifdef WEAKTLS
+rule Handshake_AdvClient:
+  [ !NodeTLS(Node, N, tk), In(<'ClientHello', ems, N>) ]
+--[ ServerSession(Node, 'adv', N, HC(ems)) ]->
+  [ ServerReady(Node, N, ems, cert(N, pk(tk))) ]
+
+rule Handshake_AdvServer:
+  [ ClientWait(cid, N, R, rpk), In(<tk, ems>) ]
+--[ ClientTLS(cid, N, HC(ems), cert(N, pk(tk))), AdvTerminated(cid) ]->
+  [ ClientSess(cid, N, R, rpk, ems, cert(N, pk(tk))) ]
+#else
+rule Handshake_AdvClient:
+  [ !NodeTLS(Node, N, tk), In(<'ClientHello', N>), Fr(~ems) ]
+--[ ServerSession(Node, 'adv', N, HC(~ems)) ]->
+  [ ServerReady(Node, N, ~ems, cert(N, pk(tk))), Out(~ems) ]
+
+rule Handshake_AdvServer:
+  [ ClientWait(cid, N, R, rpk), In(tk), Fr(~ems) ]
+--[ ClientTLS(cid, N, HC(~ems), cert(N, pk(tk))), AdvTerminated(cid) ]->
+  [ ClientSess(cid, N, R, rpk, ~ems, cert(N, pk(tk))), Out(~ems) ]
+#endif
+
+/* ------------------------------------------------------------ the authenticator (Sec. 7.6) */
+
+// After the handshake the node sends Certificate || CertificateVerify || Finished on the public channel.
+rule Server_Authenticator:
+  let cm  = <'Certificate', ~ctx, nc>
+      cv  = sign(CvInput(HC(ems), cm), nk)
+      fin = hmac(FK(ems), h(<HC(ems), cm, cv>))
+  in
+  [ ServerReady(Node, N, ems, c), !NodeCert(Node, nk, serial, N, nc), Fr(~ctx) ]
+--[ Attest(Node, pk(nk), serial, N, HC(ems), h(c)) ]->
+  [ Out(<cm, cv, fin>) ]
+
+// Sec. 7.3 / 7.6: node certificate from the pinned root covering N, CertificateVerify under its key over this
+// connection's Handshake Context, Finished under this connection's Finished MAC Key.
+rule Client_Verify:
+  let certb = <'x509/DCA node', serial, Node, nkpk, N>
+      cm    = <'Certificate', ctx, <certb, sigR>>
+  in
+  [ ClientSess(cid, N, R, rpk, ems, c), In(<cm, cv, fin>) ]
+--[ Eq(verify(sigR, certb, rpk), true),
+    Eq(verify(cv, CvInput(HC(ems), cm), nkpk), true),
+    Eq(FinChecked(fin), FinChecked(hmac(FK(ems), h(<HC(ems), cm, cv>)))),
+    ClientAccept(cid, N, Node, serial, nkpk, HC(ems), h(c)),
+    Chain(cid, rpk) ]->
+  [ ]
+
+/* ------------------------------------------------------------ lemmas (as tls_binding.spthy) */
+
+lemma executable:
+  exists-trace
+  "Ex cid N Node s nkpk hc ch #i.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i
+     & not (Ex #t. AdvTerminated(cid) @ #t)
+     & not (Ex k #r. RevealKey(k) @ #r)
+     & not (Ex n k #r. RevealTLS(n, k) @ #r)"
+
+lemma ems_secrecy:
+  "All cid ems #i. HonestTLS(cid, ems) @ #i ==> not (Ex #k. K(ems) @ #k)"
+
+lemma server_auth_peer:
+  "All cid N Node s nkpk hc ch rpk #i.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex R #j #k. ServerSession(Node, cid, N, hc) @ #j & CertIssued(s, R, rpk, Node, nkpk, N) @ #k)"
+
+lemma server_auth_peer_if_tlskey_secret:
+  "All cid N Node s nkpk hc ch rpk #i.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+     & not (Ex k #r. RevealTLS(Node, k) @ #r)
+   ==> (Ex R #j #k. ServerSession(Node, cid, N, hc) @ #j & CertIssued(s, R, rpk, Node, nkpk, N) @ #k)"
+
+lemma attestation_injective_agreement:
+  "All cid N Node s nkpk hc ch rpk #i.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex #j. Attest(Node, nkpk, s, N, hc, ch) @ #j & #j < #i
+        & not (Ex cid2 #i2. ClientAccept(cid2, N, Node, s, nkpk, hc, ch) @ #i2 & not (#i2 = #i)))"
+
+lemma attestation_injective_agreement_if_tlskey_secret:
+  "All cid N Node s nkpk hc ch rpk #i.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+     & not (Ex k #r. RevealTLS(Node, k) @ #r)
+   ==> (Ex #j. Attest(Node, nkpk, s, N, hc, ch) @ #j & #j < #i
+        & not (Ex cid2 #i2. ClientAccept(cid2, N, Node, s, nkpk, hc, ch) @ #i2 & not (#i2 = #i)))"
+
+lemma no_relay:
+  "All cid N Node s nkpk hc ch rpk #i #t.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & AdvTerminated(cid) @ #t
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> F"
+
+// The Web PKI certificate the client saw is the attesting node's own, although no certificate hash is signed.
+lemma certificate_binding:
+  "All cid N Node s nkpk hc ch rpk #i.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex tkpk #j. TLSCert(Node, N, tkpk) @ #j & ch = h(cert(N, tkpk)))"
+
+lemma attack_with_node_key:
+  exists-trace
+  "Ex cid N Node s nkpk hc ch rpk #i #t #r.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & AdvTerminated(cid) @ #t & RevealKey(nkpk) @ #r
+     & not (Ex k #r2. RevealKey(k) @ #r2 & not (k = nkpk))"
+
+lemma attack_with_root_key:
+  exists-trace
+  "Ex cid N Node s nkpk hc ch rpk #i #t #r.
+     ClientAccept(cid, N, Node, s, nkpk, hc, ch) @ #i & Chain(cid, rpk) @ #i
+     & AdvTerminated(cid) @ #t & RevealKey(rpk) @ #r
+     & not (Ex k #r2. RevealKey(k) @ #r2 & not (k = rpk))"
+
+end

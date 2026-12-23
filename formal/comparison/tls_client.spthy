@@ -1,0 +1,204 @@
+theory Cmp_TLS_Client
+begin
+
+/*
+ * Comparison, flows 1 and 2: a client (monitoring agent, browser or API client) opens TLS 1.3 to
+ * name N and, once it accepts the server, sends a bearer credential (agent token, session cookie,
+ * API key) over the session.
+ *
+ *   baseline  TLS 1.3 + Web PKI only: the client accepts any certificate that is Web-PKI-valid for N.
+ *   FRAME     + Double Sign Sec. 3 frame, anchored by Sec. 7 (an offline X.509 root, pinned by the
+ *             client, signs the node certificate; the node signs serial, SNI, SHA-256 of its leaf
+ *             certificate and the TLS exporter). Flow 1 +DCA, and flow 2 + Sec. 3.
+ *   HTTP9     + Double Sign Sec. 9 (GET /.well-known/dca/attest?nonce=..., node signs serial, Host,
+ *             SHA-256 of its configured certificate and the nonce), same Sec. 7 anchoring. Flow 2 + Sec. 9.
+ *
+ * The Web PKI check stays in every variant (Sec. 7.3 step 1); DCA is added, nothing removed.
+ *
+ * Attacker: Dolev-Yao network (always). Capabilities, each a separate rule switched on by a flag:
+ *   CAP_A  DNS/registrar takeover or BGP hijack: a Web PKI CA issues the attacker a valid
+ *          certificate for any name N, with a key the attacker chose. The issuance is logged in CT
+ *          (CTLog action): CT detects after the fact, it does not prevent.
+ *   CAP_B  the genuine server's TLS private key leaks.
+ *   CAP_D  the server's DCA node key leaks.
+ * (CAP_C, client key / shared secret, does not apply to this flow.) The root is offline and never
+ * compromised here (see rotation.spthy for root keys).
+ *
+ * TLS 1.3 as in ../tls_binding.spthy: a handshake yields a fresh secret ms known exactly to its two
+ * endpoints, the exporter for a label is h(<label, ms>), the client sees the leaf certificate of
+ * whoever completed the handshake, and presenting a certificate needs its private key.
+ */
+
+#ifdef FRAME
+#define DCA
+#endif
+#ifdef HTTP9
+#define DCA
+#endif
+#ifdef DCA
+#else
+#define BASELINE
+#endif
+
+builtins: signing, hashing, symmetric-encryption
+
+functions: cert/2
+
+macros: Ekm(ms) = h(<'EXPORTER-double-sign-v1', ms>)
+macros: NodeCertBody(serial, S, nkpk, N) = <'x509-node', serial, S, nkpk, N>
+macros: Att(serial, N, ch, ms) = <'dsign/attestation', serial, N, ch, Ekm(ms)>
+macros: HAtt(serial, N, ch, n) = <'dsign/http-attestation', serial, N, ch, n>
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+/* ------------------------------------------------------------ setup */
+
+// Sec. 7.1: offline root, pinned by clients out of band.
+rule Root_Setup:
+  [ Fr(~rk) ]
+-->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+// A genuine server S for name N. Its Web PKI certificate is issued by an honest CA after domain
+// validation that only the real owner passes (MPIC and CAA are part of that validation and are
+// assumed perfect here). Every issuance is CT-logged. Under DCA it also has a node key and an
+// X.509 node certificate from root R (in the baseline these exist but nobody checks them).
+rule Server_Setup:
+  let nc = NodeCertBody(~serial, $S, pk(~nk), $N) in
+  [ Fr(~tk), Fr(~nk), Fr(~serial), !RootLtk(R, rk) ]
+--[ Server($S, $N), CTLog($N, pk(~tk)) ]->
+  [ !ServerTLS($S, $N, ~tk), !WebCert($N, pk(~tk)), !NodeCred($S, $N, ~nk, ~serial),
+    Out(pk(~tk)), Out(<nc, sign(nc, rk)>) ]
+
+// A client C of name N with a bearer credential for it, pinning root R.
+rule Client_Setup:
+  [ Fr(~tok), !RootPk(R, rpk) ]
+-->
+  [ !Client($C, $N, rpk, ~tok) ]
+
+/* ------------------------------------------------------------ attacker capabilities */
+
+#ifdef CAP_A
+rule CapA_Misissue:
+  [ Fr(~ak) ]
+--[ CapA($N), CTLog($N, pk(~ak)) ]->
+  [ !WebCert($N, pk(~ak)), Out(~ak) ]
+#endif
+
+#ifdef CAP_B
+rule CapB_TLSKeyLeak:
+  [ !ServerTLS(S, N, tk) ] --[ CapB(S) ]-> [ Out(tk) ]
+#endif
+
+#ifdef CAP_D
+rule CapD_NodeKeyLeak:
+  [ !NodeCred(S, N, nk, serial) ] --[ CapD(S) ]-> [ Out(nk) ]
+#endif
+
+/* ------------------------------------------------------------ TLS 1.3 (abstract) */
+
+rule Client_Hello:
+  [ !Client(C, N, rpk, tok), Fr(~cid) ]
+-->
+  [ CWait(~cid, C, N, rpk, tok), Out(<'ClientHello', ~cid, N>) ]
+
+// The network routes the client to a genuine server for N.
+rule HS_Honest:
+  [ CWait(cid, C, N, rpk, tok), In(<'ClientHello', cid, N>), !ServerTLS(S, N, tk), Fr(~ms) ]
+--[ ServerSession(S, cid, N, ~ms), Running(S, N) ]->
+  [ CSess(cid, C, N, rpk, tok, ~ms, cert(N, pk(tk))), SSess(S, N, ~ms, cert(N, pk(tk))) ]
+
+// The attacker is a client of a genuine server (it learns that session's secret).
+rule HS_AdvClient:
+  [ !ServerTLS(S, N, tk), Fr(~ms) ]
+--[ ServerSession(S, 'adv', N, ~ms), Running(S, N) ]->
+  [ SSess(S, N, ~ms, cert(N, pk(tk))), Out(~ms) ]
+
+// The attacker terminates the client's session (it controls routing): it needs a certificate
+// that is Web-PKI-valid for N and whose private key it knows.
+rule HS_AdvServer:
+  [ CWait(cid, C, N, rpk, tok), !WebCert(N, pk(tk)), In(tk), Fr(~ms) ]
+--[ AdvTerminated(cid, N, pk(tk)) ]->
+  [ CSess(cid, C, N, rpk, tok, ~ms, cert(N, pk(tk))), Out(~ms) ]
+
+/* ------------------------------------------------------------ acceptance */
+
+#ifdef FRAME
+// Sec. 3: right after the handshake the node sends its frame.
+rule Server_Frame:
+  [ SSess(S, N, ms, crt), !NodeCred(S, N, nk, serial) ]
+--[ Running(S, N) ]->
+  [ Out(sign(Att(serial, N, h(crt), ms), nk)) ]
+
+// Sec. 7.3: node certificate signed by the pinned root and naming N; attestation over this
+// session's exporter and the certificate the client saw. Only then is the credential sent.
+rule Client_Accept:
+  let nc = NodeCertBody(serial, S, nkpk, N) in
+  [ CSess(cid, C, N, rpk, tok, ms, crt), In(<nc, sigC, sigA>) ]
+--[ Eq(verify(sigC, nc, rpk), true), Eq(verify(sigA, Att(serial, N, h(crt), ms), nkpk), true),
+    ClientAccept(cid, C, N, ms), TokenSent(C, N, tok) ]->
+  [ Out(senc(tok, ms)) ]
+#endif
+
+#ifdef HTTP9
+// Sec. 9.1: fresh nonce per request (sent in clear: an over-approximation of the attacker).
+rule Client_Request:
+  [ CSess(cid, C, N, rpk, tok, ms, crt), Fr(~nonce) ]
+-->
+  [ CReq(cid, C, N, rpk, tok, ms, crt, ~nonce), Out(<'GET', N, ~nonce>) ]
+
+// Sec. 9.2: the node answers any requester for the certificate it is configured with.
+rule Server_HTTP_Attest:
+  [ In(<'GET', N, nonce>), !ServerTLS(S, N, tk), !NodeCred(S, N, nk, serial) ]
+--[ Running(S, N) ]->
+  [ Out(sign(HAtt(serial, N, h(cert(N, pk(tk))), nonce), nk)) ]
+
+rule Client_Accept:
+  let nc = NodeCertBody(serial, S, nkpk, N) in
+  [ CReq(cid, C, N, rpk, tok, ms, crt, nonce), In(<nc, sigC, sigA>) ]
+--[ Eq(verify(sigC, nc, rpk), true), Eq(verify(sigA, HAtt(serial, N, h(crt), nonce), nkpk), true),
+    ClientAccept(cid, C, N, ms), TokenSent(C, N, tok) ]->
+  [ Out(senc(tok, ms)) ]
+#endif
+
+#ifdef BASELINE
+// Baseline: Web PKI validation passed in the handshake; HSTS means there is no plaintext path.
+rule Client_Accept:
+  [ CSess(cid, C, N, rpk, tok, ms, crt) ]
+--[ ClientAccept(cid, C, N, ms), TokenSent(C, N, tok) ]->
+  [ Out(senc(tok, ms)) ]
+#endif
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable:
+  exists-trace
+  "Ex cid C N ms S #i #j. ClientAccept(cid, C, N, ms) @ #i & ServerSession(S, cid, N, ms) @ #j"
+
+// Aliveness: some genuine server for N has been running.
+lemma server_aliveness:
+  "All cid C N ms #i. ClientAccept(cid, C, N, ms) @ #i
+   ==> (Ex S #j. Running(S, N) @ #j)"
+
+// Injective agreement: the client's TLS peer in this very session is a genuine server for N,
+// and no other client acceptance uses the same session (no replay into another session).
+lemma server_injective_agreement:
+  "All cid C N ms #i. ClientAccept(cid, C, N, ms) @ #i
+   ==> (Ex S #j. ServerSession(S, cid, N, ms) @ #j & #j < #i)
+       & not (Ex cid2 C2 #i2. ClientAccept(cid2, C2, N, ms) @ #i2 & not (#i2 = #i))"
+
+// No relay: nothing is accepted in a session the attacker terminated.
+lemma no_relay:
+  "All cid C N ms pkt #i #t. ClientAccept(cid, C, N, ms) @ #i & AdvTerminated(cid, N, pkt) @ #t ==> F"
+
+// Consequence for the application: the bearer credential stays secret.
+lemma credential_secrecy:
+  "All C N tok #i. TokenSent(C, N, tok) @ #i ==> not (Ex #k. K(tok) @ #k)"
+
+// CT: every certificate used to terminate a client's session was logged before use. Holds
+// always; it only says the owner COULD notice (for CAP_B the logged certificate is its own).
+lemma ct_logs_terminating_cert:
+  "All cid N pkt #t. AdvTerminated(cid, N, pkt) @ #t ==> (Ex #l. CTLog(N, pkt) @ #l & #l < #t)"
+
+end

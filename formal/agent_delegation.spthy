@@ -1,0 +1,254 @@
+theory DCA_Agent_Delegation
+begin
+
+/*
+ * Double Sign (DCA), delegated agent hierarchy: docs/protocol.md Sec. 6 (src/delegation.ts,
+ * src/agent.ts, src/agent-verifier.ts, src/agent-tls.ts).
+ *
+ * Chain: root -> epoch role -> node authority -> node delegation (delegationKey, agent scope)
+ *        -> agent credential (signed by delegationKey) -> agent proof (signed by agentKey).
+ * Thresholds are abstracted to one signature. The authority's `agents` ceiling is folded into
+ * the delegation: an honest authority issues a delegation only within it.
+ *
+ * Agent IDs are pairs <scope, name>; a delegation covers exactly one scope (the `prefix*` of
+ * agentScope.agentIds), and the verifier checks the agent ID's scope against the delegation.
+ * Roles (permissions) are not modelled; the proof's `role` field (client/server) is.
+ *
+ * TLS 1.3 as in tls_binding.spthy (fresh EKM per handshake, label EXPORTER-double-sign-agent-v1).
+ * TLS certificates carry no identity (self-signed allowed); a client may present none, in which
+ * case its proof carries the hash of the empty certificate. Every agent TLS key may leak.
+ *
+ * Enrollment (Sec. 6.3) is the out-of-band authorize() decision plus a proof-of-possession
+ * request; it is modelled as one rule run by an honest node for an honest agent.
+ *
+ * Flags: NO_ROLE, NO_EKM, NO_CERTHASH drop that proof field; NO_SCOPE_CHECK removes the
+ * verifier's agent-ID-in-scope check.
+ */
+
+builtins: signing, hashing
+
+functions: cert/1
+
+#ifdef NO_ROLE
+macros: FRole(x) = 'omitted'
+#else
+macros: FRole(x) = x
+#endif
+#ifdef NO_EKM
+macros: FEkm(x) = 'omitted'
+#else
+macros: FEkm(x) = x
+#endif
+#ifdef NO_CERTHASH
+macros: FCh(x) = 'omitted'
+#else
+macros: FCh(x) = x
+#endif
+#ifdef NO_SCOPE_CHECK
+macros: FScope(x) = 'unchecked'
+#else
+macros: FScope(x) = x
+#endif
+macros: PrfB(serial, role, ekm, ch) = <'dsign/agent-proof', serial, FRole(role), FEkm(ekm), FCh(ch)>
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneEnrollmentPerAgent:
+  "All a #i #j. Enroll(a) @ #i & Enroll(a) @ #j ==> #i = #j"
+
+/* ------------------------------------------------------------ trust metadata */
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+--[ RootKey($R, pk(~rk)) ]->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+rule Epoch_Role_Setup:
+  let rootb = <'dsign/root', R, pk(~ek)> in
+  [ !RootLtk(R, rk), Fr(~ek) ]
+-->
+  [ !EpochLtk(R, ~ek), Out(<rootb, sign(rootb, rk)>) ]
+
+rule Authority_Setup:
+  let epochb = <'dsign/epoch', R, $A, pk(~ak)> in
+  [ !EpochLtk(R, ek), Fr(~ak) ]
+-->
+  [ !AuthLtk(R, $A, ~ak), Out(<epochb, sign(epochb, ek)>) ]
+
+// Sec. 6.2: the authority delegates agent enrollment for one scope to node $Node.
+rule Issue_Delegation:
+  let delb = <'dsign/node-delegation', ~ds, A, $Node, pk(~dk), $scope> in
+  [ !AuthLtk(R, A, ak), Fr(~ds), Fr(~dk) ]
+--[ DelegationIssued(~ds, A, pk(ak), $Node, pk(~dk), $scope) ]->
+  [ !Deleg($Node, ~dk, ~ds, $scope), Out(<delb, sign(delb, ak)>), Out(pk(~dk)) ]
+
+// Sec. 6.3: an honest node enrolls an honest agent; the agent's key never leaves the agent.
+rule Enroll_Agent:
+  let id    = <scope, $name>
+      credb = <'dsign/agent-credential', ~as, id, pk(~agk), Node, ds>
+  in
+  [ !Deleg(Node, dk, ds, scope), Fr(~agk), Fr(~as), Fr(~tlk) ]
+--[ Enroll(id), AgentEnrolled(id, pk(~agk), ~as, Node, ds) ]->
+  [ !Agent(id, ~agk, ~as, Node, ds), !AgentTLS(id, ~tlk),
+    Out(<credb, sign(credb, dk)>), Out(pk(~agk)), Out(pk(~tlk)) ]
+
+/* ------------------------------------------------------------ compromise */
+
+rule Reveal_Root:          [ !RootLtk(R, rk) ]           --[ RevealKey(pk(rk)) ]-> [ Out(rk) ]
+rule Reveal_EpochKey:      [ !EpochLtk(R, ek) ]          --[ RevealKey(pk(ek)) ]-> [ Out(ek) ]
+rule Reveal_Authority:     [ !AuthLtk(R, A, ak) ]        --[ RevealKey(pk(ak)) ]-> [ Out(ak) ]
+// A compromised (rogue) node: its delegation key.
+rule Reveal_DelegationKey: [ !Deleg(Node, dk, ds, sc) ]  --[ RevealKey(pk(dk)) ]-> [ Out(dk) ]
+rule Reveal_AgentKey:      [ !Agent(id, agk, as, N, ds) ] --[ RevealKey(pk(agk)) ]-> [ Out(agk) ]
+rule Reveal_AgentTLSKey:   [ !AgentTLS(id, tlk) ]        --[ RevealTLS(id) ]-> [ Out(tlk) ]
+
+/* ------------------------------------------------------------ TLS 1.3 (abstract), Sec. 6.5 */
+
+rule Client_Start_WithCert:
+  [ !Agent(X, agk, as, N, ds), !AgentTLS(X, tlk), !RootPk(R, rpk), Fr(~sid) ]
+-->
+  [ CWait(~sid, X, rpk, cert(pk(tlk))), Out(<'ClientHello', ~sid>) ]
+
+rule Client_Start_NoCert:
+  [ !Agent(X, agk, as, N, ds), !RootPk(R, rpk), Fr(~sid) ]
+-->
+  [ CWait(~sid, X, rpk, 'nocert'), Out(<'ClientHello', ~sid>) ]
+
+// Honest client agent X reaches honest server agent Y.
+rule Handshake_Honest:
+  [ CWait(sid, X, rpk, cc), In(<'ClientHello', sid>),
+    !Agent(Y, agkY, asY, NY, dsY), !AgentTLS(Y, tlkY), !RootPk(R2, rpk2), Fr(~ekm) ]
+--[ Session(sid, X, Y, ~ekm), HonestTLS(~ekm) ]->
+  [ CSess(sid, X, rpk, ~ekm, cc, cert(pk(tlkY))),
+    SSess(sid, Y, rpk2, ~ekm, cert(pk(tlkY)), cc) ]
+
+// The attacker terminates an honest client's TLS (any server certificate whose key it knows).
+rule Handshake_AdvServer:
+  [ CWait(sid, X, rpk, cc), In(tk), Fr(~ekm) ]
+--[ AdvServer(sid) ]->
+  [ CSess(sid, X, rpk, ~ekm, cc, cert(pk(tk))), Out(~ekm) ]
+
+// The attacker is the client of an honest server agent, with or without a client certificate.
+rule Handshake_AdvClient_Cert:
+  [ !Agent(Y, agkY, asY, NY, dsY), !AgentTLS(Y, tlkY), !RootPk(R2, rpk2), In(tk), Fr(~ekm), Fr(~ssid) ]
+--[ AdvClient(~ssid) ]->
+  [ SSess(~ssid, Y, rpk2, ~ekm, cert(pk(tlkY)), cert(pk(tk))), Out(~ekm) ]
+
+rule Handshake_AdvClient_NoCert:
+  [ !Agent(Y, agkY, asY, NY, dsY), !AgentTLS(Y, tlkY), !RootPk(R2, rpk2), Fr(~ekm), Fr(~ssid) ]
+--[ AdvClient(~ssid) ]->
+  [ SSess(~ssid, Y, rpk2, ~ekm, cert(pk(tlkY)), 'nocert'), Out(~ekm) ]
+
+/* ------------------------------------------------------------ proofs (Sec. 6.5, 6.6) */
+
+rule Server_Proof:
+  [ SSess(sid, Y, rpk, ekm, own, peer), !Agent(Y, agk, as, N, ds) ]
+--[ Proof(Y, pk(agk), as, 'server', ekm, h(own)), ServerRuns(sid, Y, ekm) ]->
+  [ SWait(sid, Y, rpk, ekm, own, peer), Out(sign(PrfB(as, 'server', ekm, h(own)), agk)) ]
+
+rule Client_Proof:
+  [ CSess(sid, X, rpk, ekm, own, peer), !Agent(X, agk, as, N, ds) ]
+--[ Proof(X, pk(agk), as, 'client', ekm, h(own)), ClientRuns(sid, X, ekm) ]->
+  [ CReady(sid, X, rpk, ekm, own, peer), Out(sign(PrfB(as, 'client', ekm, h(own)), agk)) ]
+
+// Sec. 6.6 steps 3-5, run by either side on the peer's frame. The pattern enforces
+// delegationSerial / parentNode match; the Eq on FScope is the agent-ID-in-scope check.
+rule Client_Verify:
+  let rootb  = <'dsign/root', R, epk>
+      epochb = <'dsign/epoch', R, A, apk>
+      delb   = <'dsign/node-delegation', ds, A, Node, dkpk, scope>
+      credb  = <'dsign/agent-credential', as, <iscope, name>, agkpk, Node, ds>
+  in
+  [ CReady(sid, X, rpk, ekm, own, peer),
+    In(<rootb, sR, epochb, sE, delb, sD, credb, sC, sP>) ]
+--[ Eq(verify(sR, rootb, rpk), true), Eq(verify(sE, epochb, epk), true),
+    Eq(verify(sD, delb, apk), true), Eq(verify(sC, credb, dkpk), true),
+    Eq(FScope(iscope), FScope(scope)),
+    Eq(verify(sP, PrfB(as, 'server', ekm, h(peer)), agkpk), true),
+    ClientAccepts(sid, X, <iscope, name>, agkpk, as, Node, ds, ekm),
+    Chain(sid, rpk, epk, apk, dkpk) ]->
+  [ ]
+
+rule Server_Verify:
+  let rootb  = <'dsign/root', R, epk>
+      epochb = <'dsign/epoch', R, A, apk>
+      delb   = <'dsign/node-delegation', ds, A, Node, dkpk, scope>
+      credb  = <'dsign/agent-credential', as, <iscope, name>, agkpk, Node, ds>
+  in
+  [ SWait(sid, Y, rpk, ekm, own, peer),
+    In(<rootb, sR, epochb, sE, delb, sD, credb, sC, sP>) ]
+--[ Eq(verify(sR, rootb, rpk), true), Eq(verify(sE, epochb, epk), true),
+    Eq(verify(sD, delb, apk), true), Eq(verify(sC, credb, dkpk), true),
+    Eq(FScope(iscope), FScope(scope)),
+    Eq(verify(sP, PrfB(as, 'client', ekm, h(peer)), agkpk), true),
+    ServerAccepts(sid, Y, <iscope, name>, agkpk, as, Node, ds, ekm),
+    Chain(sid, rpk, epk, apk, dkpk) ]->
+  [ ]
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable_mutual:
+  exists-trace
+  "Ex sid X Y kx ky ax ay nx ny dx dy ekm #i #j.
+     ClientAccepts(sid, X, Y, ky, ay, ny, dy, ekm) @ #i
+     & ServerAccepts(sid, Y, X, kx, ax, nx, dx, ekm) @ #j
+     & not (Ex k #r. RevealKey(k) @ #r) & not (Ex a #r. RevealTLS(a) @ #r)"
+
+// Client side: the peer that proved agent identity Y is Y itself, as the TLS server of this
+// very session, and Y's proof was made for the server role in it (injective).
+lemma client_authenticates_server:
+  "All sid X Y agkpk as Node ds ekm rpk epk apk dkpk #i.
+     ClientAccepts(sid, X, Y, agkpk, as, Node, ds, ekm) @ #i & Chain(sid, rpk, epk, apk, dkpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(dkpk) @ #r)
+     & not (Ex #r. RevealKey(agkpk) @ #r)
+   ==> (Ex #j #k. Session(sid, X, Y, ekm) @ #j & AgentEnrolled(Y, agkpk, as, Node, ds) @ #k
+        & not (Ex sid2 X2 #i2. ClientAccepts(sid2, X2, Y, agkpk, as, Node, ds, ekm) @ #i2 & not (#i2 = #i)))"
+
+// Server side, symmetric.
+lemma server_authenticates_client:
+  "All sid Y X agkpk as Node ds ekm rpk epk apk dkpk #i.
+     ServerAccepts(sid, Y, X, agkpk, as, Node, ds, ekm) @ #i & Chain(sid, rpk, epk, apk, dkpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(dkpk) @ #r)
+     & not (Ex #r. RevealKey(agkpk) @ #r)
+   ==> (Ex #j #k. Session(sid, X, Y, ekm) @ #j & AgentEnrolled(X, agkpk, as, Node, ds) @ #k
+        & not (Ex sid2 Y2 #i2. ServerAccepts(sid2, Y2, X, agkpk, as, Node, ds, ekm) @ #i2 & not (#i2 = #i)))"
+
+// The same two properties when no agent TLS key leaks (used to classify field-omission results).
+lemma client_authenticates_server_if_tlskeys_secret:
+  "All sid X Y agkpk as Node ds ekm rpk epk apk dkpk #i.
+     ClientAccepts(sid, X, Y, agkpk, as, Node, ds, ekm) @ #i & Chain(sid, rpk, epk, apk, dkpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(dkpk) @ #r)
+     & not (Ex #r. RevealKey(agkpk) @ #r) & not (Ex a #r. RevealTLS(a) @ #r)
+   ==> (Ex #j. Session(sid, X, Y, ekm) @ #j)"
+
+lemma server_authenticates_client_if_tlskeys_secret:
+  "All sid Y X agkpk as Node ds ekm rpk epk apk dkpk #i.
+     ServerAccepts(sid, Y, X, agkpk, as, Node, ds, ekm) @ #i & Chain(sid, rpk, epk, apk, dkpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(dkpk) @ #r)
+     & not (Ex #r. RevealKey(agkpk) @ #r) & not (Ex a #r. RevealTLS(a) @ #r)
+   ==> (Ex #j. Session(sid, X, Y, ekm) @ #j)"
+
+// Rogue node: even with its delegation key (and any agent keys) stolen, an accepted agent is
+// within a delegation the honest authority issued to that node, for that scope.
+lemma delegation_containment:
+  "All sid X sc nm agkpk as Node ds ekm rpk epk apk dkpk #i.
+     ClientAccepts(sid, X, <sc, nm>, agkpk, as, Node, ds, ekm) @ #i & Chain(sid, rpk, epk, apk, dkpk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r)
+   ==> (Ex A #j. DelegationIssued(ds, A, apk, Node, dkpk, sc) @ #j)"
+
+// Sanity for the condition on the delegation key: a rogue node mints an in-scope agent and
+// is accepted from an attacker-terminated session.
+lemma rogue_node_in_scope:
+  exists-trace
+  "Ex sid X Y agkpk as Node ds ekm rpk epk apk dkpk #i #t #r.
+     ClientAccepts(sid, X, Y, agkpk, as, Node, ds, ekm) @ #i & Chain(sid, rpk, epk, apk, dkpk) @ #i
+     & AdvServer(sid) @ #t & RevealKey(dkpk) @ #r
+     & not (Ex k #r2. RevealKey(k) @ #r2 & not (k = dkpk))"
+
+end

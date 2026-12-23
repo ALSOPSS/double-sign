@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:x509-revocations",
+  "title": "X.509 revocation list (protocol §7.5)",
+  "description": "A signed envelope, signed by the key of the revocation certificate it carries. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol §11.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "issuedAt",
+        "expires",
+        "serials",
+        "certificate"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/x509-revocations"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "issuedAt": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "expires": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time",
+          "description": "At most 7 days after issuedAt."
+        },
+        "serials": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/certificateSerial"
+          }
+        },
+        "certificate": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/base64url",
+          "description": "The revocation certificate (OU \"DCA revocation\", keyUsage digitalSignature), DER"
+        }
+      }
+    }
+  }
+}

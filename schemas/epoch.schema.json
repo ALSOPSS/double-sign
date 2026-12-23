@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:epoch",
+  "title": "Epoch metadata (protocol \u00a72.2)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol \u00a711.2).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "version",
+        "epoch",
+        "notBefore",
+        "notAfter",
+        "graceSeconds",
+        "keys",
+        "authorities"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/epoch"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "version": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/posint"
+        },
+        "epoch": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/uint"
+        },
+        "notBefore": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "notAfter": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "graceSeconds": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/graceSeconds"
+        },
+        "keys": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/keyMap"
+        },
+        "authorities": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "urn:dsign:schema:v1:common#/$defs/role"
+              }
+            ],
+            "type": "object",
+            "required": [
+              "name",
+              "keyIds",
+              "threshold",
+              "constraints"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "urn:dsign:schema:v1:common#/$defs/nonEmpty"
+              },
+              "constraints": {
+                "type": "object",
+                "required": [
+                  "domains",
+                  "networks"
+                ],
+                "properties": {
+                  "domains": {
+                    "$ref": "urn:dsign:schema:v1:common#/$defs/strings"
+                  },
+                  "networks": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "urn:dsign:schema:v1:common#/$defs/address"
+                    }
+                  },
+                  "agents": {
+                    "type": "object",
+                    "required": [
+                      "roles",
+                      "maxCredentialLifetimeSeconds"
+                    ],
+                    "properties": {
+                      "roles": {
+                        "$ref": "urn:dsign:schema:v1:common#/$defs/roles"
+                      },
+                      "maxCredentialLifetimeSeconds": {
+                        "$ref": "urn:dsign:schema:v1:common#/$defs/lifetimeSeconds"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/revocationLists"
+        }
+      ]
+    }
+  }
+}

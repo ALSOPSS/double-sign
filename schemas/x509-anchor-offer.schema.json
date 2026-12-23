@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:x509-anchor-offer",
+  "title": "X.509 anchor offer (protocol §7.8)",
+  "description": "A signed envelope: the generation-0 anchor, signed by its root key and its recovery key, both. Served in /.well-known/dca/anchor.json as { offer, successors? }. Trust on first use: a client needs its user's confirmation.",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "anchor"
+      ],
+      "properties": {
+        "_type": {
+          "const": "dsign/x509-anchor-offer"
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "anchor": {
+          "allOf": [
+            {
+              "$ref": "urn:dsign:schema:v1:x509-anchor"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "generation": {
+                  "const": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

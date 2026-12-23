@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:attestation",
+  "title": "Node attestation (protocol \u00a72.6, \u00a79.2, \u00a714.2, \u00a715.1)",
+  "description": "A signed envelope. Fields not listed here are covered by the signature and MUST be ignored by verifiers that do not understand them (protocol \u00a711.2). dsign/attestation carries `ekm` (TLS frame binding, \u00a73); dsign/http-attestation carries `nonce` (HTTP binding, \u00a79); dsign/peer-attestation carries `ekm` and `peerName` (peer binding, \u00a714); dsign/message-attestation carries `audience`, `contentSha256` and `messageId` (message binding, \u00a715).",
+  "type": "object",
+  "required": [
+    "signed",
+    "signatures"
+  ],
+  "properties": {
+    "signed": {
+      "$ref": "#/$defs/body"
+    },
+    "signatures": {
+      "$ref": "urn:dsign:schema:v1:common#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "required": [
+        "_type",
+        "specVersion",
+        "credentialSerial",
+        "serverName",
+        "timestamp"
+      ],
+      "properties": {
+        "_type": {
+          "enum": [
+            "dsign/attestation",
+            "dsign/http-attestation",
+            "dsign/peer-attestation",
+            "dsign/message-attestation"
+          ]
+        },
+        "specVersion": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/specVersion"
+        },
+        "credentialSerial": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/certificateSerial"
+        },
+        "serverName": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/dnsName"
+        },
+        "certificateSha256": {
+          "anyOf": [
+            {
+              "$ref": "urn:dsign:schema:v1:common#/$defs/sha256"
+            },
+            {
+              "const": ""
+            }
+          ]
+        },
+        "ekm": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/bytes32"
+        },
+        "nonce": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/bytes32"
+        },
+        "timestamp": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/time"
+        },
+        "peerName": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/dnsName"
+        },
+        "audience": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/dnsName"
+        },
+        "contentSha256": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/sha256"
+        },
+        "messageId": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/bytes16"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "_type": {
+                "const": "dsign/attestation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ekm",
+              "certificateSha256"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "nonce"
+                  ]
+                },
+                {
+                  "required": [
+                    "peerName"
+                  ]
+                },
+                {
+                  "required": [
+                    "audience"
+                  ]
+                },
+                {
+                  "required": [
+                    "contentSha256"
+                  ]
+                },
+                {
+                  "required": [
+                    "messageId"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "_type": {
+                "const": "dsign/http-attestation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "nonce",
+              "certificateSha256"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ekm"
+                  ]
+                },
+                {
+                  "required": [
+                    "peerName"
+                  ]
+                },
+                {
+                  "required": [
+                    "audience"
+                  ]
+                },
+                {
+                  "required": [
+                    "contentSha256"
+                  ]
+                },
+                {
+                  "required": [
+                    "messageId"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "_type": {
+                "const": "dsign/peer-attestation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ekm",
+              "peerName",
+              "certificateSha256"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "nonce"
+                  ]
+                },
+                {
+                  "required": [
+                    "audience"
+                  ]
+                },
+                {
+                  "required": [
+                    "contentSha256"
+                  ]
+                },
+                {
+                  "required": [
+                    "messageId"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "_type": {
+                "const": "dsign/message-attestation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "audience",
+              "contentSha256",
+              "messageId"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ekm"
+                  ]
+                },
+                {
+                  "required": [
+                    "nonce"
+                  ]
+                },
+                {
+                  "required": [
+                    "peerName"
+                  ]
+                },
+                {
+                  "required": [
+                    "certificateSha256"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "_type": {
+                "enum": [
+                  "dsign/attestation",
+                  "dsign/http-attestation"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "certificateSha256": {
+                "$ref": "urn:dsign:schema:v1:common#/$defs/sha256"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

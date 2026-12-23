@@ -1,0 +1,160 @@
+theory Cmp_Webhook
+begin
+
+/*
+ * Comparison, flow 4: webhook from a sender (payment provider, CI system, SaaS) to a receiver.
+ *
+ *   baseline  HMAC-SHA256 with a per-endpoint shared secret over (message id, timestamp, body), as
+ *             Stripe ("t=..., v1=HMAC(t.body)") and Standard Webhooks ("id.t.body") do; GitHub
+ *             (X-Hub-Signature-256) covers only the body. The receiver checks the HMAC and the
+ *             timestamp tolerance. Time is not modelled, so the timestamp check has no symbolic
+ *             effect: a replay inside the tolerance window is what remains (Stripe's default
+ *             tolerance is 5 minutes).
+ *   IDCACHE   baseline + the receiver remembers message ids it has accepted (Standard Webhooks
+ *             recommends this; Stripe and GitHub leave deduplication to the receiver).
+ *   DCA       baseline (HMAC still checked, no id cache) + Double Sign Sec. 15: the sender's node
+ *             signs dsign/message-attestation (serial, sender name, audience, SHA-256 of the body,
+ *             messageId), anchored by Sec. 7, and the receiver keeps the Sec. 15.3 replay cache of
+ *             (serial, messageId), shared by all its processes.
+ *   CACHE_BY_NAME with DCA: the replay cache is keyed by (sender name, messageId) instead.
+ *   ONE_CRED      each sender name holds exactly one credential.
+ *
+ * Capabilities (flags) on top of the Dolev-Yao attacker, who controls the transport (so CAP_A and
+ * CAP_B on the receiver's HTTPS endpoint are subsumed: the model gives the attacker every webhook
+ * request in clear and lets it send any request):
+ *   CAP_C  an endpoint's shared secret leaks (from the receiver's config, logs or the sender's
+ *          dashboard).
+ *   CAP_D  the sender's DCA node key leaks.
+ *
+ * A receiver deployment $Rcv, known to the sender as audience $Aud, registers an endpoint with
+ * sender $S and gets a fresh secret. All processes of one deployment share state.
+ */
+
+builtins: signing, hashing
+
+functions: hmac/2
+
+#ifdef DCA
+#else
+#define BASELINE
+#endif
+
+macros: NodeCertBody(serial, S, nkpk) = <'x509-node', serial, S, nkpk>
+macros: MsgAtt(serial, S, aud, ch, mid) = <'dsign/message-attestation', serial, S, aud, ch, mid>
+#ifdef DCA
+macros: DcaSig(serial, S, aud, body, mid, nk) = sign(MsgAtt(serial, S, aud, h(body), mid), nk)
+#else
+macros: DcaSig(serial, S, aud, body, mid, nk) = 'none'
+#endif
+
+// Baseline cache: the message id (IDCACHE), or a fresh value per acceptance (no cache).
+#ifdef IDCACHE
+macros: CacheKey(mid, acc) = mid
+#else
+macros: CacheKey(mid, acc) = acc
+#endif
+
+// DCA cache key: (credentialSerial, messageId) as Sec. 15.3 says, or (sender name, messageId)
+// with CACHE_BY_NAME (a candidate fix, see README).
+#ifdef CACHE_BY_NAME
+macros: DcaCacheKey(serial, S, mid) = <S, mid>
+#else
+macros: DcaCacheKey(serial, S, mid) = <serial, mid>
+#endif
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+// A cache records a key at most once.
+restriction ReplayCache:
+  "All c x #i #j. Record(c, x) @ #i & Record(c, x) @ #j ==> #i = #j"
+
+/* ------------------------------------------------------------ setup */
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+-->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+#ifdef ONE_CRED
+// Each sender name holds a single credential (isolates the cause of the DCA+CAP_D replay).
+restriction OneCredential:
+  "All s #i #j. CredFor(s) @ #i & CredFor(s) @ #j ==> #i = #j"
+#endif
+
+rule Sender_Setup:
+  let nc = NodeCertBody(~serial, $S, pk(~nk)) in
+  [ Fr(~nk), Fr(~serial), !RootLtk(R, rk) ]
+--[ CredFor($S) ]->
+  [ !NodeCred($S, ~nk, ~serial), Out(<nc, sign(nc, rk)>) ]
+
+rule Subscribe:
+  [ Fr(~k), !RootPk(R, rpk) ]
+--[ Subscribed($S, $Rcv, $Aud) ]->
+  [ !SndEndpoint($S, $Aud, ~k), !RcvEndpoint($Rcv, $Aud, $S, ~k, rpk) ]
+
+/* ------------------------------------------------------------ attacker capabilities */
+
+#ifdef CAP_C
+rule CapC_SecretLeak:
+  [ !RcvEndpoint(Rcv, Aud, S, k, rpk) ] --[ CapC(Rcv) ]-> [ Out(k) ]
+#endif
+
+#ifdef CAP_D
+rule CapD_NodeKeyLeak:
+  [ !NodeCred(S, nk, serial) ] --[ CapD(S) ]-> [ Out(nk) ]
+#endif
+
+/* ------------------------------------------------------------ delivery */
+
+// Fresh body and fresh message id per event (the attacker learns both: webhooks are not secret).
+rule Send:
+  [ !SndEndpoint(S, Aud, k), !NodeCred(S, nk, serial), Fr(~body), Fr(~mid) ]
+--[ Sent(S, Aud, ~body, ~mid) ]->
+  [ Out(<~body, ~mid, hmac(k, <~mid, ~body>), DcaSig(serial, S, Aud, ~body, ~mid, nk)>) ]
+
+#ifdef BASELINE
+rule Receive:
+  [ !RcvEndpoint(Rcv, Aud, S, k, rpk), In(<body, mid, hmac(k, <mid, body>), sig>), Fr(~acc) ]
+--[ Record(Rcv, CacheKey(mid, ~acc)), Accept(Rcv, Aud, S, body, mid) ]->
+  [ ]
+#endif
+
+#ifdef DCA
+// Sec. 15.3: sender's node certificate from the pinned root for the sender's name, audience =
+// own name, content hash, then the shared replay cache.
+rule Receive:
+  let nc = NodeCertBody(serial, S, nkpk) in
+  [ !RcvEndpoint(Rcv, Aud, S, k, rpk), In(<body, mid, hmac(k, <mid, body>), <nc, sigC, sigM>>) ]
+--[ Eq(verify(sigC, nc, rpk), true),
+    Eq(verify(sigM, MsgAtt(serial, S, Aud, h(body), mid), nkpk), true),
+    Record(Rcv, DcaCacheKey(serial, S, mid)), Accept(Rcv, Aud, S, body, mid) ]->
+  [ ]
+#endif
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable:
+  exists-trace
+  "Ex Rcv Aud S b m #i #j. Accept(Rcv, Aud, S, b, m) @ #i & Sent(S, Aud, b, m) @ #j"
+
+lemma sender_aliveness:
+  "All Rcv Aud S b m #i. Accept(Rcv, Aud, S, b, m) @ #i
+   ==> (Ex Aud2 b2 m2 #j. Sent(S, Aud2, b2, m2) @ #j)"
+
+// Authenticity: sender S sent exactly this body with this id to exactly this audience.
+lemma message_authenticity:
+  "All Rcv Aud S b m #i. Accept(Rcv, Aud, S, b, m) @ #i
+   ==> (Ex #j. Sent(S, Aud, b, m) @ #j & #j < #i)"
+
+// Audience binding: a message sent for Aud1 is never accepted by a receiver of another name.
+lemma audience_binding:
+  "All Rcv Aud S b m Aud1 #i #j. Accept(Rcv, Aud, S, b, m) @ #i & Sent(S, Aud1, b, m) @ #j
+   ==> Aud = Aud1"
+
+// No replay: one receiver deployment accepts a given message at most once.
+lemma no_replay:
+  "All Rcv Aud S b m #i1 #i2.
+     Accept(Rcv, Aud, S, b, m) @ #i1 & Accept(Rcv, Aud, S, b, m) @ #i2 ==> #i1 = #i2"
+
+end

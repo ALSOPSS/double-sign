@@ -1,0 +1,173 @@
+theory DCA_X509_Anchor_Offer
+begin
+
+/*
+ * Double Sign (DCA), first use of a rotating X.509 anchor: docs/protocol.md Sec. 7.8.
+ *
+ * The operator signs its generation-0 anchor (root, recovery key) with both keys and publishes it with
+ * every successor (Sec. 7.7). A client without an anchor takes the file from the network (Dolev-Yao),
+ * checks the two signatures, then each successor in order, and ends with a derived anchor. The anchor ID
+ * is the hash of the generation-0 root certificate, as in the spec. There is no hold-down here.
+ *
+ * Root certificates are <'x509-root', public key>; scope is left to x509_rotation.spthy. Generations are
+ * natural numbers counted from %1 (the spec's generation 0). Not modelled: lifetimes, limits, vetoes and revocations (the client applies
+ * root-rotation.json afterwards, which is x509_rotation.spthy), and the proof the client verifies.
+ *
+ * What the user compares: UseRoot, only the root fingerprint of generation 0; UseAnchor, the anchor
+ * fingerprint (root and recovery key). Without either, nothing is claimed about whose anchor it is.
+ *
+ * Preprocessor flags (each removes one rule of Sec. 7.8):
+ *   NO_ROOT_SIG     the offer needs only the recovery key's signature
+ *   NO_CHAIN        a file may start at a later generation with any anchor ID, without the successors
+ */
+
+builtins: signing, hashing, natural-numbers
+
+#ifdef NO_ROOT_SIG
+macros: RootSig(s, m, k) = true
+#else
+macros: RootSig(s, m, k) = verify(s, m, k)
+#endif
+
+macros: Root(k) = <'x509-root', k>
+macros: Anchor(aid, g, rc, kpk) = <'dsign/x509-anchor', aid, g, rc, kpk>
+macros: Offer(a) = <'dsign/x509-anchor-offer', a>
+macros: Succ(aid, hr, gn, rcn, kn, path) = <'dsign/x509-root-successor', aid, hr, gn, rcn, kn, path>
+
+restriction Equality: "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+/* ---- operator ---- */
+
+rule Op_Anchor:
+  let rc = Root(pk(~rk))
+      ob = Offer(Anchor(h(rc), %1, rc, pk(~kk)))
+  in
+  [ Fr(~rk), Fr(~kk) ]
+--[ OpAnchor(h(rc), %1, rc, pk(~kk)), OpRoot(h(rc), pk(~rk)) ]->
+  [ !OpGen(~rk, %1, ~rk, ~kk), OpCur(~rk, %1, ~rk, ~kk),
+    Out(<ob, sign(ob, ~rk), sign(ob, ~kk)>) ]
+
+rule Op_Planned:
+  let aid = h(Root(pk(~r0)))
+      rcn = Root(pk(~nk))
+      sb  = Succ(aid, h(Root(pk(~rk))), %g %+ %1, rcn, pk(~nkk), 'planned')
+  in
+  [ OpCur(~r0, %g, ~rk, ~kk)[-], Fr(~nk), Fr(~nkk) ]
+--[ OpAnchor(aid, %g %+ %1, rcn, pk(~nkk)) ]->
+  [ !OpGen(~r0, %g %+ %1, ~nk, ~nkk), OpCur(~r0, %g %+ %1, ~nk, ~nkk),
+    Out(<sb, sign(sb, ~rk), sign(sb, ~kk), sign(sb, ~nk)>) ]
+
+rule Op_LostRoot:
+  let aid = h(Root(pk(~r0)))
+      rcn = Root(pk(~nk))
+      sb  = Succ(aid, h(Root(pk(~rk))), %g %+ %1, rcn, pk(~nkk), 'lost-root')
+  in
+  [ OpCur(~r0, %g, ~rk, ~kk)[-], Fr(~nk), Fr(~nkk) ]
+--[ OpAnchor(aid, %g %+ %1, rcn, pk(~nkk)) ]->
+  [ !OpGen(~r0, %g %+ %1, ~nk, ~nkk), OpCur(~r0, %g %+ %1, ~nk, ~nkk),
+    Out(<sb, sign(sb, ~kk), sign(sb, ~nk)>) ]
+
+rule Reveal_Root:     [ !OpGen(~r0, %g, ~rk, ~kk) ] --[ RevealRoot(h(Root(pk(~r0))), %g) ]-> [ Out(~rk) ]
+rule Reveal_Recovery: [ !OpGen(~r0, %g, ~rk, ~kk) ] --[ RevealRec(h(Root(pk(~r0))), %g) ]-> [ Out(~kk) ]
+
+/* ---- client, first visit ---- */
+
+// Steps 1-2: the offer.
+rule Cl_Offer:
+  let rc = Root(rpk)
+      ob = Offer(Anchor(h(rc), %1, rc, kpk))
+  in
+  [ In(<ob, s1, s2>), Fr(~cid) ]
+--[ Eq(RootSig(s1, ob, rpk), true), Eq(verify(s2, ob, kpk), true), Derived(~cid, h(rc), %1, rc, kpk), Start(~cid, rc) ]->
+  [ Cl(~cid, h(rc), %1, rpk, kpk) ]
+
+#ifdef NO_CHAIN
+rule Cl_Offer_Later:
+  let rc = Root(rpk)
+      ob = Offer(Anchor(aid, %1 %+ %1, rc, kpk))
+  in
+  [ In(<ob, s1, s2>), Fr(~cid) ]
+--[ Eq(verify(s1, ob, rpk), true), Eq(verify(s2, ob, kpk), true), Derived(~cid, aid, %1 %+ %1, rc, kpk) ]->
+  [ Cl(~cid, aid, %1 %+ %1, rpk, kpk) ]
+#endif
+
+// Step 3: the next successor.
+rule Cl_Chain_Planned:
+  let rcn = Root(npk)
+      sb  = Succ(aid, h(Root(rpk)), %g %+ %1, rcn, kn, 'planned')
+  in
+  [ Cl(~cid, aid, %g, rpk, kpk), In(<sb, s1, s2, s3>) ]
+--[ Eq(verify(s1, sb, rpk), true), Eq(verify(s2, sb, kpk), true), Eq(verify(s3, sb, npk), true),
+    Derived(~cid, aid, %g %+ %1, rcn, kn) ]->
+  [ Cl(~cid, aid, %g %+ %1, npk, kn) ]
+
+rule Cl_Chain_LostRoot:
+  let rcn = Root(npk)
+      sb  = Succ(aid, h(Root(rpk)), %g %+ %1, rcn, kn, 'lost-root')
+  in
+  [ Cl(~cid, aid, %g, rpk, kpk), In(<sb, s2, s3>) ]
+--[ Eq(verify(s2, sb, kpk), true), Eq(verify(s3, sb, npk), true),
+    Derived(~cid, aid, %g %+ %1, rcn, kn) ]->
+  [ Cl(~cid, aid, %g %+ %1, npk, kn) ]
+
+// The user compares the anchor fingerprint with the one the operator published elsewhere.
+rule Cl_Confirm_Anchor:
+  let a = Anchor(aid, %g, Root(rpk), kpk) in
+  [ Cl(~cid, aid, %g, rpk, kpk), !OpGen(~r0, %g2, ~rk, ~kk) ]
+--[ Eq(h(a), h(Anchor(h(Root(pk(~r0))), %g2, Root(pk(~rk)), pk(~kk)))), UseAnchor(~cid, aid, %g, Root(rpk), kpk) ]->
+  [ ]
+
+/* ---- lemmas ---- */
+
+lemma executable_offer: exists-trace
+  "Ex cid aid rc k #i #j. UseAnchor(cid, aid, %1, rc, k) @ #i & OpAnchor(aid, %1, rc, k) @ #j
+     & not (Ex a g #r. RevealRoot(a, g) @ #r) & not (Ex a g #r. RevealRec(a, g) @ #r)"
+
+lemma executable_chain: exists-trace
+  "Ex cid aid rc k #i #j. UseAnchor(cid, aid, %1 %+ %1, rc, k) @ #i & OpAnchor(aid, %1 %+ %1, rc, k) @ #j
+     & not (Ex a g #r. RevealRoot(a, g) @ #r) & not (Ex a g #r. RevealRec(a, g) @ #r)"
+
+// A genuine generation-0 root comes with the operator's recovery key, unless that root key was stolen.
+// This is what a user who compares only the root fingerprint gets, and what an unsigned anchor lacks.
+lemma offer_binds_recovery:
+  "All cid aid rc k rpk #i #o. Derived(cid, aid, %1, rc, k) @ #i & OpRoot(aid, rpk) @ #o ==>
+     OpAnchor(aid, %1, rc, k) @ #o | (Ex #r. RevealRoot(aid, %1) @ #r & #r < #i)"
+
+// The anchor ID of an operator is never claimed by someone else, at any generation, unless a key of that
+// operator was stolen: every anchor derived under it is one the operator made.
+lemma anchor_id_authentic [use_induction]:
+  "All cid aid %g rc k rpk #i #o. Derived(cid, aid, %g, rc, k) @ #i & OpRoot(aid, rpk) @ #o ==>
+     (Ex #j. OpAnchor(aid, %g, rc, k) @ #j & #j < #i)
+     | (Ex g2 #r. RevealRoot(aid, g2) @ #r & #r < #i) | (Ex g2 #r. RevealRec(aid, g2) @ #r & #r < #i)"
+
+// Comparing the anchor fingerprint authenticates the anchor whatever was stolen.
+lemma fingerprint_authenticates:
+  "All cid aid %g rc k #i. UseAnchor(cid, aid, %g, rc, k) @ #i ==> Ex #j. OpAnchor(aid, %g, rc, k) @ #j & #j < #i"
+
+// Attacks that the rules stop; they exist only under the flags.
+lemma attack_recovery_swapped: exists-trace
+  "Ex cid aid rc k rpk #i #o. Derived(cid, aid, %1, rc, k) @ #i & OpRoot(aid, rpk) @ #o
+     & not (OpAnchor(aid, %1, rc, k) @ #o)
+     & not (Ex a g #r. RevealRoot(a, g) @ #r) & not (Ex a g #r. RevealRec(a, g) @ #r)"
+
+// Without NO_CHAIN this is the negation of anchor_id_authentic, so it is stated only for the variant.
+#ifdef NO_CHAIN
+lemma attack_anchor_id_claimed: exists-trace
+  "Ex cid aid %g rc k rpk #i #o. Derived(cid, aid, %g %+ %1, rc, k) @ #i & OpRoot(aid, rpk) @ #o
+     & not (Ex #j. OpAnchor(aid, %g %+ %1, rc, k) @ #j)
+     & not (Ex a x #r. RevealRoot(a, x) @ #r) & not (Ex a x #r. RevealRec(a, x) @ #r)"
+#endif
+
+// What remains (Sec. 7.8): stated, not prevented.
+lemma residual_first_use_unauthenticated: exists-trace
+  "Ex cid aid rc k #i. Derived(cid, aid, %1, rc, k) @ #i & not (Ex #j. OpAnchor(aid, %1, rc, k) @ #j)"
+
+lemma residual_stolen_root_key: exists-trace
+  "Ex cid aid rc k rpk #i #o. Derived(cid, aid, %1, rc, k) @ #i & OpRoot(aid, rpk) @ #o
+     & not (OpAnchor(aid, %1, rc, k) @ #o) & not (Ex a g #r. RevealRec(a, g) @ #r)"
+
+lemma residual_stolen_recovery_key: exists-trace
+  "Ex cid aid rc k rpk #i #o. Derived(cid, aid, %1 %+ %1, rc, k) @ #i & OpRoot(aid, rpk) @ #o
+     & not (Ex #j. OpAnchor(aid, %1 %+ %1, rc, k) @ #j) & not (Ex a g #r. RevealRoot(a, g) @ #r)"
+
+end

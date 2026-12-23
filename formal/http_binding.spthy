@@ -1,0 +1,200 @@
+theory DCA_HTTP_Binding
+begin
+
+/*
+ * Double Sign (DCA), HTTP binding: docs/protocol.md Sec. 9 (src/http.ts).
+ *
+ * Same trust chain and attacker as tls_binding.spthy (thresholds abstracted to one signature;
+ * Web PKI fully compromised). The client opens TLS to name N, sends a fresh 32-byte nonce in
+ * GET /.well-known/dca/attest, and accepts if the node signed (serial, Host, SHA-256 of the
+ * certificate the client saw, nonce). There is no exporter: the node signs the hash of the
+ * certificate it is CONFIGURED with (createAttestHandler's certificateDer), not a property of
+ * the connection the request arrived on.
+ *
+ * "TLS endpoint" (!NodeTLS) is whoever holds the private key of the certificate the node
+ * vouches for: the node itself, or a TLS-terminating proxy / load balancer in front of it, or
+ * any other host sharing that certificate. Reveal_TLS_Key models compromise of any of those.
+ *
+ * Flags: NO_NONCE, NO_CERTHASH, NO_SNI drop that field from the signed proof.
+ */
+
+builtins: signing, hashing
+
+functions: cert/2
+
+#ifdef NO_NONCE
+macros: FNonce(x) = 'omitted'
+#else
+macros: FNonce(x) = x
+#endif
+#ifdef NO_CERTHASH
+macros: FCh(x) = 'omitted'
+#else
+macros: FCh(x) = x
+#endif
+#ifdef NO_SNI
+macros: FName(x) = 'omitted'
+#else
+macros: FName(x) = x
+#endif
+macros: HAtt(serial, name, ch, n) = <'dsign/http-attestation', serial, FName(name), FCh(ch), FNonce(n)>
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneKeyPerNode:
+  "All n #i #j. NodeKeyGen(n) @ #i & NodeKeyGen(n) @ #j ==> #i = #j"
+
+/* ------------------------------------------------------------ trust metadata (Sec. 2) */
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+--[ RootKey($R, pk(~rk)) ]->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+rule Epoch_Role_Setup:
+  let rootb = <'dsign/root', R, pk(~ek)> in
+  [ !RootLtk(R, rk), Fr(~ek) ]
+--[ EpochRole(R, pk(~ek)) ]->
+  [ !EpochLtk(R, ~ek), Out(<rootb, sign(rootb, rk)>) ]
+
+rule Authority_Setup:
+  let epochb = <'dsign/epoch', R, $A, pk(~ak)> in
+  [ !EpochLtk(R, ek), Fr(~ak) ]
+--[ AuthorityListed(R, pk(ek), $A, pk(~ak)) ]->
+  [ !AuthLtk(R, $A, ~ak), Out(<epochb, sign(epochb, ek)>) ]
+
+rule Node_Key:
+  [ Fr(~nk) ]
+--[ NodeKeyGen($Node) ]->
+  [ !NodeKey($Node, ~nk), Out(pk(~nk)) ]
+
+rule Node_TLS_Cert:
+  [ Fr(~tk) ]
+--[ TLSCert($Node, $N, pk(~tk)) ]->
+  [ !NodeTLS($Node, $N, ~tk), Out(pk(~tk)) ]
+
+rule Issue_Credential:
+  let credb = <'dsign/node-credential', ~serial, A, Node, pk(nk), $N> in
+  [ !AuthLtk(R, A, ak), !NodeKey(Node, nk), Fr(~serial) ]
+--[ CredIssued(~serial, A, pk(ak), Node, pk(nk), $N) ]->
+  [ !NodeCred(Node, nk, ~serial, $N), Out(<credb, sign(credb, ak)>) ]
+
+rule Reveal_Root:      [ !RootLtk(R, rk) ]     --[ RevealKey(pk(rk)) ]->  [ Out(rk) ]
+rule Reveal_EpochKey:  [ !EpochLtk(R, ek) ]    --[ RevealKey(pk(ek)) ]->  [ Out(ek) ]
+rule Reveal_Authority: [ !AuthLtk(R, A, ak) ]  --[ RevealKey(pk(ak)) ]->  [ Out(ak) ]
+rule Reveal_NodeKey:   [ !NodeKey(Node, nk) ]  --[ RevealKey(pk(nk)) ]->  [ Out(nk) ]
+rule Reveal_TLS_Key:   [ !NodeTLS(Node, N, tk) ] --[ RevealTLS(Node, pk(tk)) ]-> [ Out(tk) ]
+
+/* ------------------------------------------------------------ TLS (abstract) */
+
+rule Client_Hello:
+  [ Fr(~cid), !RootPk(R, rpk) ]
+--[ ClientStart(~cid, $N) ]->
+  [ ClientWait(~cid, $N, R, rpk), Out(<'ClientHello', ~cid, $N>) ]
+
+rule Handshake_Honest:
+  [ ClientWait(cid, N, R, rpk), In(<'ClientHello', cid, N>), !NodeTLS(Node, N, tk) ]
+--[ ServerSession(Node, cid, N), ClientTLS(cid, N, cert(N, pk(tk))) ]->
+  [ ClientSess(cid, N, R, rpk, cert(N, pk(tk))) ]
+
+// The attacker terminates the client's TLS under any certificate whose key it knows.
+rule Handshake_AdvServer:
+  [ ClientWait(cid, N, R, rpk), In(tk) ]
+--[ ClientTLS(cid, N, cert(N, pk(tk))), AdvTerminated(cid) ]->
+  [ ClientSess(cid, N, R, rpk, cert(N, pk(tk))) ]
+
+/* ------------------------------------------------------------ Sec. 9 */
+
+// Sec. 9.1: fresh nonce per request. Sending it in clear over-approximates the attacker.
+rule Client_Request:
+  [ ClientSess(cid, N, R, rpk, c), Fr(~nonce) ]
+--[ ClientNonce(cid, ~nonce) ]->
+  [ ClientReq(cid, N, R, rpk, c, ~nonce), Out(<'GET', N, ~nonce>) ]
+
+// Sec. 9.2: the node answers any requester, on any connection, for its configured certificate.
+rule Node_HTTP_Attest:
+  [ In(<'GET', N, nc>), !NodeTLS(Node, N, tk), !NodeCred(Node, nk, serial, N) ]
+--[ HttpAttest(Node, pk(nk), serial, N, nc, h(cert(N, pk(tk)))) ]->
+  [ Out(sign(HAtt(serial, N, h(cert(N, pk(tk))), nc), nk)) ]
+
+// Sec. 9.3 with Sec. 4: chain, service, signature, serial, name, nonce, cert hash.
+rule Client_Verify:
+  let rootb  = <'dsign/root', R, epk>
+      epochb = <'dsign/epoch', R, A, apk>
+      credb  = <'dsign/node-credential', serial, A, Node, nkpk, N>
+  in
+  [ ClientReq(cid, N, R, rpk, c, nonce),
+    In(<rootb, sigR, epochb, sigE, credb, sigC, sigA>) ]
+--[ Eq(verify(sigR, rootb, rpk), true),
+    Eq(verify(sigE, epochb, epk), true),
+    Eq(verify(sigC, credb, apk), true),
+    Eq(verify(sigA, HAtt(serial, N, h(c), nonce), nkpk), true),
+    ClientAccept(cid, N, Node, serial, nkpk, nonce, h(c)),
+    Chain(cid, rpk, epk, apk) ]->
+  [ ]
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable:
+  exists-trace
+  "Ex cid N Node s nkpk n ch #i.
+     ClientAccept(cid, N, Node, s, nkpk, n, ch) @ #i
+     & not (Ex #t. AdvTerminated(cid) @ #t)
+     & not (Ex k #r. RevealKey(k) @ #r)
+     & not (Ex nd k #r. RevealTLS(nd, k) @ #r)"
+
+// The node really signed this nonce for this certificate (freshness, injective).
+lemma http_injective_agreement:
+  "All cid N Node s nkpk n ch rpk epk apk #i.
+     ClientAccept(cid, N, Node, s, nkpk, n, ch) @ #i & Chain(cid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex #j. HttpAttest(Node, nkpk, s, N, n, ch) @ #j & #j < #i
+        & not (Ex cid2 #i2. ClientAccept(cid2, N, Node, s, nkpk, n, ch) @ #i2 & not (#i2 = #i)))"
+
+// The certificate the client saw is one the credentialed node vouches for.
+lemma http_certificate_binding:
+  "All cid N Node s nkpk n ch rpk epk apk #i.
+     ClientAccept(cid, N, Node, s, nkpk, n, ch) @ #i & Chain(cid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex tkpk #j. TLSCert(Node, N, tkpk) @ #j & ch = h(cert(N, tkpk)))"
+
+// Server authentication as in Sec. 3: the client's TLS peer is the node's TLS endpoint.
+// Expected to FAIL: it also depends on the TLS private key, which Sec. 3 does not.
+lemma http_server_auth_peer:
+  "All cid N Node s nkpk n ch rpk epk apk #i.
+     ClientAccept(cid, N, Node, s, nkpk, n, ch) @ #i & Chain(cid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex #j. ServerSession(Node, cid, N) @ #j)"
+
+lemma http_server_auth_peer_if_tlskey_secret:
+  "All cid N Node s nkpk n ch rpk epk apk #i.
+     ClientAccept(cid, N, Node, s, nkpk, n, ch) @ #i & Chain(cid, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+     & not (Ex k #r. RevealTLS(Node, k) @ #r)
+   ==> (Ex #j. ServerSession(Node, cid, N) @ #j)"
+
+lemma http_no_relay_if_tlskey_secret:
+  "All cid N Node s nkpk n ch rpk epk apk #i #t.
+     ClientAccept(cid, N, Node, s, nkpk, n, ch) @ #i & Chain(cid, rpk, epk, apk) @ #i
+     & AdvTerminated(cid) @ #t
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+     & not (Ex k #r. RevealTLS(Node, k) @ #r)
+   ==> F"
+
+// The concrete attack behind http_server_auth_peer: with only the TLS key of the vouched
+// certificate (node key, authority, epoch and root all honest), a relaying man in the middle
+// is accepted.
+lemma http_relay_with_tls_key_only:
+  exists-trace
+  "Ex cid N Node s nkpk n ch rpk epk apk #i #t.
+     ClientAccept(cid, N, Node, s, nkpk, n, ch) @ #i & Chain(cid, rpk, epk, apk) @ #i
+     & AdvTerminated(cid) @ #t
+     & not (Ex k #r. RevealKey(k) @ #r)"
+
+end

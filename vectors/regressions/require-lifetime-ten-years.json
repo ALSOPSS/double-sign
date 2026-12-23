@@ -1,0 +1,174 @@
+{
+  "as": "policy.json",
+  "description": "A requirement may be valid for at most ten years (10 × 365.25 days); one second more is malformed.",
+  "spec": [
+    "§17.1: \"When a client adds a requirement it checks, in order: structure, including `expires` later than `notBefore` and at most ten years (315 576 000 s) after it, → `malformed`\""
+  ],
+  "now": 1796126400000,
+  "root": "root",
+  "nodeCases": [],
+  "signatureCases": [],
+  "requireCases": [
+    {
+      "name": "valid exactly ten years (control)",
+      "document": "require-ten-years",
+      "attempt": {
+        "name": "api.example.test",
+        "port": 443,
+        "binding": "tls-frame",
+        "outcome": "ok"
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "valid ten years and one second",
+      "document": "require-ten-years-plus-1s",
+      "attempt": {
+        "name": "api.example.test",
+        "port": 443,
+        "binding": "tls-frame",
+        "outcome": "ok"
+      },
+      "expect": "malformed"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "own",
+      "names": [
+        "*.example.test"
+      ],
+      "root": "root",
+      "trust": [
+        "epoch-v1",
+        "revocations-fresh"
+      ],
+      "anchorId": "1d0b2ce1f8aa3268e1f5e882819a108d9b0be4764307cd34cafcc887c79d9b9f"
+    },
+    {
+      "name": "partner",
+      "names": [
+        "*.partner.test"
+      ],
+      "root": "partner-root",
+      "trust": [
+        "partner-epoch-v1",
+        "partner-revocations-fresh"
+      ],
+      "anchorId": "5098cac6f2e294797cb3c0842347c48eea4e49adc17bfde1330118c381e48aea"
+    }
+  ],
+  "allow": [
+    {
+      "anchorId": "1d0b2ce1f8aa3268e1f5e882819a108d9b0be4764307cd34cafcc887c79d9b9f",
+      "kind": "node",
+      "id": "hooks1"
+    },
+    {
+      "anchorId": "1d0b2ce1f8aa3268e1f5e882819a108d9b0be4764307cd34cafcc887c79d9b9f",
+      "kind": "node",
+      "id": "replica1"
+    }
+  ],
+  "messageCases": [],
+  "peerCases": [],
+  "documents": {
+    "root": {
+      "signed": {
+        "_type": "dsign/root",
+        "specVersion": 1,
+        "version": 1,
+        "expires": "2027-12-01T12:00:00.000Z",
+        "keys": {
+          "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c": {
+            "keyId": "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c",
+            "algorithm": "ed25519",
+            "publicKey": "PlmEz2iyuEgRNr_g-KkbGCEgIYIgbi3TDoHlrmNT43Q"
+          },
+          "07e63af37ac2a7f3d11de9f95f716ee11f30fccbc25c499cd72ffb70c4d3bf99": {
+            "keyId": "07e63af37ac2a7f3d11de9f95f716ee11f30fccbc25c499cd72ffb70c4d3bf99",
+            "algorithm": "ed25519",
+            "publicKey": "WnqamwOpF7oaK03d8l4MQHweu7Mk8sBiknAlXOq6mqk"
+          },
+          "56da6a76adc5b6202909171a7837dd10b150ecc3e26ffc956631d1a93f19e9de": {
+            "keyId": "56da6a76adc5b6202909171a7837dd10b150ecc3e26ffc956631d1a93f19e9de",
+            "algorithm": "ed25519",
+            "publicKey": "vXylNPuRU0Y27_P05glWOElGARrriF3t_G05kEIlT8w"
+          }
+        },
+        "roles": {
+          "root": {
+            "keyIds": [
+              "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c"
+            ],
+            "threshold": 1
+          },
+          "epoch": {
+            "keyIds": [
+              "07e63af37ac2a7f3d11de9f95f716ee11f30fccbc25c499cd72ffb70c4d3bf99"
+            ],
+            "threshold": 1
+          },
+          "revocation": {
+            "keyIds": [
+              "56da6a76adc5b6202909171a7837dd10b150ecc3e26ffc956631d1a93f19e9de"
+            ],
+            "threshold": 1
+          }
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c",
+          "sig": "h379T87Tt6s4K-dSH2429U3sII6OthzowusAbJGma3mYySt8UvqDpEzYLRdEruDO-B9lUbnSyzxwARH-XhisBA"
+        }
+      ]
+    },
+    "require-ten-years": {
+      "signed": {
+        "_type": "dsign/require",
+        "specVersion": 1,
+        "names": [
+          "api.example.test",
+          "*.svc.example.test"
+        ],
+        "ports": [
+          443
+        ],
+        "minBinding": "tls-frame",
+        "mode": "enforce",
+        "notBefore": "2026-11-30T12:00:00.000Z",
+        "expires": "2036-11-30T00:00:00.000Z"
+      },
+      "signatures": [
+        {
+          "keyId": "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c",
+          "sig": "6i67QiH5BkmdVdVyTFIBYbsHlpR9z4seM0eI_bkJ2fS_ugiZ9_rT6WPkD9m5WlWLdzGtIgcv8ujwZsZyYCTiBw"
+        }
+      ]
+    },
+    "require-ten-years-plus-1s": {
+      "signed": {
+        "_type": "dsign/require",
+        "specVersion": 1,
+        "names": [
+          "api.example.test",
+          "*.svc.example.test"
+        ],
+        "ports": [
+          443
+        ],
+        "minBinding": "tls-frame",
+        "mode": "enforce",
+        "notBefore": "2026-11-30T12:00:00.000Z",
+        "expires": "2036-11-30T00:00:01.000Z"
+      },
+      "signatures": [
+        {
+          "keyId": "cb003e5cb0230a99ab3740fc8b950d3287e6217b040125eab62308aaaf8f5c1c",
+          "sig": "FLNKm4H0b0lehEETdXo_GJyBjouR_RMdRivW_mAFeNteAGtCdDnbiE56dUPx3LfWrKOSntkWnwM_NvIulDFEAg"
+        }
+      ]
+    }
+  }
+}

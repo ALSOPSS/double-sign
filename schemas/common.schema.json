@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dsign:schema:v1:common",
+  "title": "DCA shared definitions (protocol \u00a71)",
+  "$defs": {
+    "base64url": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-][AQgw]|[A-Za-z0-9_-]{2}[AEIMQUYcgkosw048])?$",
+      "description": "base64url (RFC 4648 \u00a75): no padding, zero trailing bits, length not 4n+1 (protocol \u00a71)"
+    },
+    "bytes16": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+      "description": "16 bytes, base64url without padding (22 characters)"
+    },
+    "bytes32": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+      "description": "32 bytes, base64url without padding (43 characters)"
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Ed25519: 64 bytes, 86 characters"
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{4412}$",
+          "description": "ML-DSA-65: 3309 bytes, 4412 characters"
+        }
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+      "description": "base64url SHA-256, no padding, zero trailing bits"
+    },
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256, lowercase hex (64 characters)"
+    },
+    "keyId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "lowercase hex SHA-256 of the raw public key"
+    },
+    "serial": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16,64}$"
+    },
+    "certificateSerial": {
+      "type": "string",
+      "pattern": "^(?:0[1-9a-f]|[1-9a-f][0-9a-f])(?:[0-9a-f]{2}){0,19}$",
+      "description": "X.509 serial, canonical text (protocol \u00a77.1): lowercase hex of a positive value of at most 20 octets, no leading zero octets"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,3})?Z$",
+      "description": "RFC 3339 UTC, `Z` only, 0\u20133 fractional digits; the date must also exist in the calendar (protocol \u00a71)"
+    },
+    "uint": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "posint": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "graceSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31557600,
+      "description": "at most one year (365.25 days)"
+    },
+    "lifetimeSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 315576000,
+      "description": "at most ten years (10 \u00d7 365.25 days)"
+    },
+    "dnsName": {
+      "type": "string",
+      "pattern": "^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$",
+      "description": "lowercase ASCII LDH name, A-labels for IDNs, no trailing dot (protocol \u00a71)"
+    },
+    "dnsPattern": {
+      "type": "string",
+      "pattern": "^(?=.{1,253}$)(?:\\*\\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$",
+      "description": "dnsName, or `*.` followed by a dnsName (wildcard only as the whole first label)"
+    },
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "specVersion": {
+      "description": "Any positive integer: a verifier rejects a value it does not implement with unsupported-version, not malformed (protocol \u00a711.1). This version of the schemas describes specVersion 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "publicKey": {
+      "type": "object",
+      "required": [
+        "keyId",
+        "algorithm",
+        "publicKey"
+      ],
+      "properties": {
+        "keyId": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/keyId"
+        },
+        "algorithm": {
+          "enum": [
+            "ml-dsa-65",
+            "ed25519"
+          ]
+        },
+        "publicKey": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/base64url"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "algorithm": {
+                "const": "ed25519"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "publicKey": {
+                "$ref": "urn:dsign:schema:v1:common#/$defs/bytes32"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "algorithm": {
+                "const": "ml-dsa-65"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "publicKey": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{2602}[AEIMQUYcgkosw048]$",
+                "description": "1952 bytes, 2603 characters"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "keyMap": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:dsign:schema:v1:common#/$defs/keyId"
+      },
+      "additionalProperties": {
+        "$ref": "urn:dsign:schema:v1:common#/$defs/publicKey"
+      }
+    },
+    "role": {
+      "type": "object",
+      "required": [
+        "keyIds",
+        "threshold"
+      ],
+      "properties": {
+        "keyIds": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/keyId"
+          },
+          "uniqueItems": true
+        },
+        "threshold": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/posint"
+        }
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "keyId",
+          "sig"
+        ],
+        "properties": {
+          "keyId": {
+            "type": "string"
+          },
+          "sig": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/signature"
+          }
+        }
+      }
+    },
+    "revocationLists": {
+      "type": "object",
+      "required": [
+        "revokedCredentials",
+        "revokedKeys"
+      ],
+      "properties": {
+        "revokedCredentials": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/serial"
+          },
+          "description": "Credential serials (protocol \u00a72.3). Any other entry makes the whole list malformed."
+        },
+        "revokedKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/keyId"
+          },
+          "description": "Key IDs (protocol \u00a72.3). Any other entry makes the whole list malformed."
+        },
+        "revokedNodes": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dsign:schema:v1:common#/$defs/nonEmpty"
+          },
+          "description": "Node IDs, as in dsign/node-credential nodeId (protocol \u00a72.3)."
+        }
+      }
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^(?:(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:/(?:3[0-2]|[12]?[0-9]))?|(?=[0-9A-Fa-f:.]*:)[0-9A-Fa-f:.]+(?:/(?:12[0-8]|1[01][0-9]|[1-9]?[0-9]))?)$",
+      "description": "IPv4 (no leading zeros) or IPv6 address, optionally /prefix with no host bits set (protocol \u00a71)"
+    },
+    "service": {
+      "type": "object",
+      "required": [
+        "domain"
+      ],
+      "properties": {
+        "domain": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/dnsPattern"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._:-]{0,63}$"
+      }
+    },
+    "agentScope": {
+      "type": "object",
+      "required": [
+        "roles",
+        "agentIds"
+      ],
+      "properties": {
+        "roles": {
+          "$ref": "urn:dsign:schema:v1:common#/$defs/roles"
+        },
+        "agentIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*|[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\\*?)$"
+          }
+        }
+      }
+    },
+    "agentId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    }
+  }
+}

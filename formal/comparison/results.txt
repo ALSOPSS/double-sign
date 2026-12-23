@@ -1,0 +1,489 @@
+# Every results/*.summary that run.sh wrote, in name order (DCA repository revision 28a6094).
+
+# mtls+CAP_A+CAP_B+CAP_C+CAP_D  (exit 0, wall 4.974403828s)
+  processing time: 4.88s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  server_no_relay (all-traces): falsified - found trace (5 steps)
+  client_aliveness (all-traces): falsified - found trace (4 steps)
+  client_injective_agreement (all-traces): falsified - found trace (5 steps)
+  client_no_relay (all-traces): falsified - found trace (4 steps)
+
+# mtls+CAP_A+CAP_B+CAP_C  (exit 0, wall 5.018157436s)
+  processing time: 4.93s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  server_no_relay (all-traces): falsified - found trace (5 steps)
+  client_aliveness (all-traces): falsified - found trace (4 steps)
+  client_injective_agreement (all-traces): falsified - found trace (5 steps)
+  client_no_relay (all-traces): falsified - found trace (4 steps)
+
+# mtls+CAP_A  (exit 0, wall 4.372725017s)
+  processing time: 4.29s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  server_no_relay (all-traces): falsified - found trace (5 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# mtls+CAP_B  (exit 0, wall 4.661720952s)
+  processing time: 4.56s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  server_no_relay (all-traces): falsified - found trace (5 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# mtls+CAP_C  (exit 0, wall 5.044307145s)
+  processing time: 4.94s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  server_no_relay (all-traces): verified (5 steps)
+  client_aliveness (all-traces): falsified - found trace (4 steps)
+  client_injective_agreement (all-traces): falsified - found trace (5 steps)
+  client_no_relay (all-traces): falsified - found trace (4 steps)
+
+# mtls+CAP_D  (exit 0, wall 4.695225726s)
+  processing time: 4.61s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  server_no_relay (all-traces): verified (5 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# mtls+CLIENT_WEBPKI+CAP_A  (exit 0, wall 6.156219280s)
+  processing time: 6.08s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  server_no_relay (all-traces): falsified - found trace (5 steps)
+  client_aliveness (all-traces): falsified - found trace (4 steps)
+  client_injective_agreement (all-traces): falsified - found trace (5 steps)
+  client_no_relay (all-traces): falsified - found trace (4 steps)
+
+# mtls+NONE  (exit 0, wall 4.704137982s)
+  processing time: 4.63s
+  executable_mutual (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  server_no_relay (all-traces): verified (5 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# mtls+PEER+CAP_A+CAP_B+CAP_C+CAP_D  (exit 0, wall 16.261975911s)
+  processing time: 16.17s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): falsified - found trace (15 steps)
+  server_injective_agreement (all-traces): falsified - found trace (16 steps)
+  server_no_relay (all-traces): falsified - found trace (16 steps)
+  client_aliveness (all-traces): falsified - found trace (14 steps)
+  client_injective_agreement (all-traces): falsified - found trace (15 steps)
+  client_no_relay (all-traces): falsified - found trace (14 steps)
+
+# mtls+PEER+CAP_A+CAP_B+CAP_C  (exit 0, wall 11.219773012s)
+  processing time: 11.14s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): verified (14 steps)
+  server_injective_agreement (all-traces): verified (36 steps)
+  server_no_relay (all-traces): verified (17 steps)
+  client_aliveness (all-traces): verified (8 steps)
+  client_injective_agreement (all-traces): verified (20 steps)
+  client_no_relay (all-traces): verified (7 steps)
+
+# mtls+PEER+CAP_A  (exit 0, wall 13.347998862s)
+  processing time: 13.27s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): verified (10 steps)
+  server_injective_agreement (all-traces): verified (32 steps)
+  server_no_relay (all-traces): verified (13 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# mtls+PEER+CAP_B  (exit 0, wall 13.361210026s)
+  processing time: 13.26s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): verified (9 steps)
+  server_injective_agreement (all-traces): verified (25 steps)
+  server_no_relay (all-traces): verified (11 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# mtls+PEER+CAP_C  (exit 0, wall 12.481086064s)
+  processing time: 12.37s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): verified (5 steps)
+  server_injective_agreement (all-traces): verified (21 steps)
+  server_no_relay (all-traces): verified (7 steps)
+  client_aliveness (all-traces): verified (8 steps)
+  client_injective_agreement (all-traces): verified (20 steps)
+  client_no_relay (all-traces): verified (7 steps)
+
+# mtls+PEER+CAP_D  (exit 0, wall 10.218705079s)
+  processing time: 10.12s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): verified (5 steps)
+  server_injective_agreement (all-traces): verified (21 steps)
+  server_no_relay (all-traces): verified (7 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# mtls+PEER+CLIENT_WEBPKI+CAP_A  (exit 0, wall 16.198958931s)
+  processing time: 16.04s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): verified (12 steps)
+  server_injective_agreement (all-traces): verified (40 steps)
+  server_no_relay (all-traces): verified (16 steps)
+  client_aliveness (all-traces): verified (9 steps)
+  client_injective_agreement (all-traces): verified (29 steps)
+  client_no_relay (all-traces): verified (8 steps)
+
+# mtls+PEER+NONE  (exit 0, wall 11.968365502s)
+  processing time: 11.85s
+  executable_mutual (exists-trace): verified (14 steps)
+  server_aliveness (all-traces): verified (5 steps)
+  server_injective_agreement (all-traces): verified (21 steps)
+  server_no_relay (all-traces): verified (7 steps)
+  client_aliveness (all-traces): verified (4 steps)
+  client_injective_agreement (all-traces): verified (16 steps)
+  client_no_relay (all-traces): verified (3 steps)
+
+# rotation+DCA+NONE  (exit 0, wall 8.549232576s)
+  processing time: 8.47s
+  executable (exists-trace): verified (12 steps)
+  root_rotation_authentic (all-traces): verified (14 steps)
+
+# rotation+DCA+STEAL1  (exit 0, wall 9.495815676s)
+  processing time: 9.41s
+  executable (exists-trace): verified (12 steps)
+  root_rotation_authentic (all-traces): verified (20 steps)
+
+# rotation+DCA+STEAL2  (exit 0, wall 10.807822680s)
+  processing time: 10.73s
+  executable (exists-trace): verified (12 steps)
+  root_rotation_authentic (all-traces): falsified - found trace (14 steps)
+
+# rotation+NONE  (exit 0, wall 2.331518856s)
+  processing time: 2.26s
+  executable (exists-trace): verified (8 steps)
+  root_rotation_authentic (all-traces): verified (5 steps)
+
+# rotation+STEAL1  (exit 0, wall 2.778193890s)
+  processing time: 2.70s
+  executable (exists-trace): verified (8 steps)
+  root_rotation_authentic (all-traces): falsified - found trace (5 steps)
+
+# rotation+STEAL2  (exit 0, wall 2.735835085s)
+  processing time: 2.66s
+  executable (exists-trace): verified (8 steps)
+  root_rotation_authentic (all-traces): falsified - found trace (5 steps)
+
+# tls_client+CAP_A+CAP_B+CAP_D  (exit 0, wall 3.909189349s)
+  processing time: 3.77s
+  executable (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  no_relay (all-traces): falsified - found trace (5 steps)
+  credential_secrecy (all-traces): falsified - found trace (7 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+CAP_A+CAP_B  (exit 0, wall 3.713344332s)
+  processing time: 3.62s
+  executable (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  no_relay (all-traces): falsified - found trace (5 steps)
+  credential_secrecy (all-traces): falsified - found trace (7 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+CAP_A  (exit 0, wall 3.675195563s)
+  processing time: 3.60s
+  executable (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  no_relay (all-traces): falsified - found trace (5 steps)
+  credential_secrecy (all-traces): falsified - found trace (7 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+CAP_B  (exit 0, wall 4.492778360s)
+  processing time: 4.40s
+  executable (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): falsified - found trace (4 steps)
+  server_injective_agreement (all-traces): falsified - found trace (5 steps)
+  no_relay (all-traces): falsified - found trace (5 steps)
+  credential_secrecy (all-traces): falsified - found trace (7 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+CAP_D  (exit 0, wall 2.736220690s)
+  processing time: 2.66s
+  executable (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  no_relay (all-traces): verified (5 steps)
+  credential_secrecy (all-traces): verified (6 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+FRAME+CAP_A+CAP_B+CAP_D  (exit 0, wall 19.878277932s)
+  processing time: 19.79s
+  executable (exists-trace): verified (9 steps)
+  server_aliveness (all-traces): falsified - found trace (14 steps)
+  server_injective_agreement (all-traces): falsified - found trace (15 steps)
+  no_relay (all-traces): falsified - found trace (15 steps)
+  credential_secrecy (all-traces): falsified - found trace (26 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+FRAME+CAP_A+CAP_B  (exit 0, wall 10.968368480s)
+  processing time: 10.89s
+  executable (exists-trace): verified (9 steps)
+  server_aliveness (all-traces): verified (12 steps)
+  server_injective_agreement (all-traces): verified (28 steps)
+  no_relay (all-traces): verified (14 steps)
+  credential_secrecy (all-traces): verified (44 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+FRAME+CAP_A  (exit 0, wall 13.847429599s)
+  processing time: 13.73s
+  executable (exists-trace): verified (9 steps)
+  server_aliveness (all-traces): verified (8 steps)
+  server_injective_agreement (all-traces): verified (24 steps)
+  no_relay (all-traces): verified (10 steps)
+  credential_secrecy (all-traces): verified (21 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+FRAME+CAP_B  (exit 0, wall 13.868892593s)
+  processing time: 13.75s
+  executable (exists-trace): verified (9 steps)
+  server_aliveness (all-traces): verified (8 steps)
+  server_injective_agreement (all-traces): verified (20 steps)
+  no_relay (all-traces): verified (9 steps)
+  credential_secrecy (all-traces): verified (21 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+FRAME+CAP_D  (exit 0, wall 6.353968033s)
+  processing time: 6.23s
+  executable (exists-trace): verified (9 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  no_relay (all-traces): verified (5 steps)
+  credential_secrecy (all-traces): verified (6 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+FRAME+NONE  (exit 0, wall 5.617834180s)
+  processing time: 5.52s
+  executable (exists-trace): verified (9 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  no_relay (all-traces): verified (5 steps)
+  credential_secrecy (all-traces): verified (6 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+HTTP9+CAP_A+CAP_B+CAP_D  (exit 0, wall 37.582068180s)
+  processing time: 37.47s
+  executable (exists-trace): verified (10 steps)
+  server_aliveness (all-traces): falsified - found trace (13 steps)
+  server_injective_agreement (all-traces): falsified - found trace (10 steps)
+  no_relay (all-traces): falsified - found trace (10 steps)
+  credential_secrecy (all-traces): falsified - found trace (17 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+HTTP9+CAP_A+CAP_B  (exit 0, wall 19.747727922s)
+  processing time: 19.66s
+  executable (exists-trace): verified (10 steps)
+  server_aliveness (all-traces): verified (13 steps)
+  server_injective_agreement (all-traces): falsified - found trace (10 steps)
+  no_relay (all-traces): falsified - found trace (10 steps)
+  credential_secrecy (all-traces): falsified - found trace (17 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+HTTP9+CAP_A  (exit 0, wall 8.118968489s)
+  processing time: 8.04s
+  executable (exists-trace): verified (10 steps)
+  server_aliveness (all-traces): verified (8 steps)
+  server_injective_agreement (all-traces): verified (24 steps)
+  no_relay (all-traces): verified (10 steps)
+  credential_secrecy (all-traces): verified (21 steps)
+  ct_logs_terminating_cert (all-traces): verified (5 steps)
+
+# tls_client+HTTP9+CAP_B  (exit 0, wall 17.010897429s)
+  processing time: 16.92s
+  executable (exists-trace): verified (10 steps)
+  server_aliveness (all-traces): verified (9 steps)
+  server_injective_agreement (all-traces): falsified - found trace (10 steps)
+  no_relay (all-traces): falsified - found trace (10 steps)
+  credential_secrecy (all-traces): falsified - found trace (17 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+HTTP9+CAP_D  (exit 0, wall 8.256500152s)
+  processing time: 8.15s
+  executable (exists-trace): verified (10 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  no_relay (all-traces): verified (5 steps)
+  credential_secrecy (all-traces): verified (6 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+HTTP9+NONE  (exit 0, wall 5.796764251s)
+  processing time: 5.71s
+  executable (exists-trace): verified (10 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  no_relay (all-traces): verified (5 steps)
+  credential_secrecy (all-traces): verified (6 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# tls_client+NONE  (exit 0, wall 2.355990249s)
+  processing time: 2.27s
+  executable (exists-trace): verified (5 steps)
+  server_aliveness (all-traces): verified (4 steps)
+  server_injective_agreement (all-traces): verified (16 steps)
+  no_relay (all-traces): verified (5 steps)
+  credential_secrecy (all-traces): verified (6 steps)
+  ct_logs_terminating_cert (all-traces): verified (4 steps)
+
+# webhook+CAP_C+CAP_D  (exit 0, wall 2.745058080s)
+  processing time: 2.67s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): falsified - found trace (5 steps)
+  message_authenticity (all-traces): falsified - found trace (5 steps)
+  audience_binding (all-traces): falsified - found trace (9 steps)
+  no_replay (all-traces): falsified - found trace (9 steps)
+
+# webhook+CAP_C  (exit 0, wall 2.802904265s)
+  processing time: 2.72s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): falsified - found trace (5 steps)
+  message_authenticity (all-traces): falsified - found trace (5 steps)
+  audience_binding (all-traces): falsified - found trace (9 steps)
+  no_replay (all-traces): falsified - found trace (9 steps)
+
+# webhook+CAP_D  (exit 0, wall 2.505434670s)
+  processing time: 2.42s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): verified (5 steps)
+  message_authenticity (all-traces): verified (5 steps)
+  audience_binding (all-traces): verified (7 steps)
+  no_replay (all-traces): falsified - found trace (9 steps)
+
+# webhook+DCA+CACHE_BY_NAME+CAP_C+CAP_D  (exit 0, wall 3.345255751s)
+  processing time: 3.27s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): falsified - found trace (11 steps)
+  message_authenticity (all-traces): falsified - found trace (11 steps)
+  audience_binding (all-traces): falsified - found trace (15 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+DCA+CACHE_BY_NAME+CAP_C  (exit 0, wall 2.774941291s)
+  processing time: 2.70s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): verified (7 steps)
+  message_authenticity (all-traces): verified (7 steps)
+  audience_binding (all-traces): verified (9 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+DCA+CACHE_BY_NAME+CAP_D  (exit 0, wall 3.080105936s)
+  processing time: 3.00s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): verified (10 steps)
+  message_authenticity (all-traces): verified (10 steps)
+  audience_binding (all-traces): verified (13 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+DCA+CACHE_BY_NAME+NONE  (exit 0, wall 2.645592490s)
+  processing time: 2.57s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): verified (7 steps)
+  message_authenticity (all-traces): verified (7 steps)
+  audience_binding (all-traces): verified (9 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+DCA+CAP_C+CAP_D  (exit 0, wall 13.775455682s)
+  processing time: 13.68s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): falsified - found trace (11 steps)
+  message_authenticity (all-traces): falsified - found trace (11 steps)
+  audience_binding (all-traces): falsified - found trace (15 steps)
+  no_replay (all-traces): falsified - found trace (19 steps)
+
+# webhook+DCA+CAP_C  (exit 0, wall 3.536586945s)
+  processing time: 3.46s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): verified (7 steps)
+  message_authenticity (all-traces): verified (7 steps)
+  audience_binding (all-traces): verified (9 steps)
+  no_replay (all-traces): verified (24 steps)
+
+# webhook+DCA+CAP_D  (exit 0, wall 7.090466839s)
+  processing time: 7.00s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): verified (10 steps)
+  message_authenticity (all-traces): verified (10 steps)
+  audience_binding (all-traces): verified (13 steps)
+  no_replay (all-traces): falsified - found trace (19 steps)
+
+# webhook+DCA+NONE  (exit 0, wall 2.927949695s)
+  processing time: 2.86s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): verified (7 steps)
+  message_authenticity (all-traces): verified (7 steps)
+  audience_binding (all-traces): verified (9 steps)
+  no_replay (all-traces): verified (24 steps)
+
+# webhook+DCA+ONE_CRED+CAP_D  (exit 0, wall 4.704039231s)
+  processing time: 4.62s
+  executable (exists-trace): verified (12 steps)
+  sender_aliveness (all-traces): verified (10 steps)
+  message_authenticity (all-traces): verified (10 steps)
+  audience_binding (all-traces): verified (13 steps)
+  no_replay (all-traces): verified (26 steps)
+
+# webhook+IDCACHE+CAP_C+CAP_D  (exit 0, wall 1.604014952s)
+  processing time: 1.54s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): falsified - found trace (5 steps)
+  message_authenticity (all-traces): falsified - found trace (5 steps)
+  audience_binding (all-traces): falsified - found trace (9 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+IDCACHE+CAP_C  (exit 0, wall 1.525237702s)
+  processing time: 1.46s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): falsified - found trace (5 steps)
+  message_authenticity (all-traces): falsified - found trace (5 steps)
+  audience_binding (all-traces): falsified - found trace (9 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+IDCACHE+CAP_D  (exit 0, wall 1.419977133s)
+  processing time: 1.34s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): verified (5 steps)
+  message_authenticity (all-traces): verified (5 steps)
+  audience_binding (all-traces): verified (7 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+IDCACHE+NONE  (exit 0, wall 1.364822462s)
+  processing time: 1.30s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): verified (5 steps)
+  message_authenticity (all-traces): verified (5 steps)
+  audience_binding (all-traces): verified (7 steps)
+  no_replay (all-traces): verified (2 steps)
+
+# webhook+NONE  (exit 0, wall 1.482663371s)
+  processing time: 1.42s
+  executable (exists-trace): verified (8 steps)
+  sender_aliveness (all-traces): verified (5 steps)
+  message_authenticity (all-traces): verified (5 steps)
+  audience_binding (all-traces): verified (7 steps)
+  no_replay (all-traces): falsified - found trace (9 steps)

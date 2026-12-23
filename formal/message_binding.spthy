@@ -1,0 +1,186 @@
+theory DCA_Message_Binding
+begin
+
+/*
+ * Double Sign (DCA), message binding: docs/protocol.md Sec. 15 (src/message.ts,
+ * createMessageFrame and checkAttestation in src/attestation.ts).
+ *
+ * A sender node signs one message for one recipient: dsign/message-attestation over
+ * (serial, sender name, audience, SHA-256 of the content, 16-byte random messageId, timestamp).
+ * The receiver checks the chain for the claimed sender name, audience = its own name, the
+ * content hash, and then records (serial, messageId) in a replay cache, refusing a pair it has
+ * already recorded.
+ *
+ * Time is abstracted away: there are no timestamps and cache entries never expire. This stands
+ * for the spec's rule that an entry is kept for as long as its message could still pass the
+ * timestamp check; a message whose entry has expired is assumed to be rejected as stale. The
+ * lemmas therefore say nothing about delivery delay (a message may be held back and delivered
+ * late within the window) and they rely on the cache window covering maxAge + skew.
+ *
+ * Trust chain and attacker as in tls_binding.spthy (no Web PKI or TLS is involved here). The
+ * attacker controls all transport (queues, mail, HTTP) and may compromise any key outside the
+ * sender's chain.
+ *
+ * The replay cache is a fact !Seen(cache, serial, mid) keyed by a cache identity. A receiver
+ * process belongs to a receiver deployment ($Rcv) named $Aud; by default all processes of one
+ * deployment share one cache (Sec. 15.3: "Recipients that run several processes MUST share the
+ * cache"). Flags:
+ *   UNSHARED_CACHE  each process has its own cache (violates that MUST).
+ *   NO_AUDIENCE     the proof omits audience.
+ *   NO_CACHE        no replay cache at all (every acceptance gets a fresh cache key).
+ *   NO_CONTENT      the proof omits the content hash.
+ */
+
+builtins: signing, hashing
+
+#ifdef NO_AUDIENCE
+macros: FAud(x) = 'omitted'
+#else
+macros: FAud(x) = x
+#endif
+macros: FMid(x) = x
+#ifdef NO_CONTENT
+macros: FCh(x) = 'omitted'
+#else
+macros: FCh(x) = x
+#endif
+#ifdef UNSHARED_CACHE
+macros: CProc(x) = x
+#else
+macros: CProc(x) = 'shared'
+#endif
+#ifdef NO_CACHE
+macros: CAcc(x) = x
+#else
+macros: CAcc(x) = 'cache'
+#endif
+macros: CacheId(rcv, proc, acc) = <rcv, CProc(proc), CAcc(acc)>
+macros: MsgAtt(serial, sender, aud, ch, mid) = <'dsign/message-attestation', serial, sender, FAud(aud), FCh(ch), FMid(mid)>
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneKeyPerNode:
+  "All n #i #j. NodeKeyGen(n) @ #i & NodeKeyGen(n) @ #j ==> #i = #j"
+
+// The replay cache: a (serial, messageId) pair is recorded at most once per cache.
+restriction ReplayCache:
+  "All c s m #i #j. Record(c, s, m) @ #i & Record(c, s, m) @ #j ==> #i = #j"
+
+/* ------------------------------------------------------------ trust metadata and nodes */
+
+rule Root_Setup:
+  [ Fr(~rk) ]
+-->
+  [ !RootLtk($R, ~rk), !RootPk($R, pk(~rk)), Out(pk(~rk)) ]
+
+rule Epoch_Role_Setup:
+  let rootb = <'dsign/root', R, pk(~ek)> in
+  [ !RootLtk(R, rk), Fr(~ek) ]
+-->
+  [ !EpochLtk(R, ~ek), Out(<rootb, sign(rootb, rk)>) ]
+
+rule Authority_Setup:
+  let epochb = <'dsign/epoch', R, $A, pk(~ak)> in
+  [ !EpochLtk(R, ek), Fr(~ak) ]
+-->
+  [ !AuthLtk(R, $A, ~ak), Out(<epochb, sign(epochb, ek)>) ]
+
+rule Node_Key:
+  [ Fr(~nk) ]
+--[ NodeKeyGen($Node) ]->
+  [ !NodeKey($Node, ~nk), Out(pk(~nk)) ]
+
+rule Issue_Credential:
+  let credb = <'dsign/node-credential', ~serial, A, Node, pk(nk), $N> in
+  [ !AuthLtk(R, A, ak), !NodeKey(Node, nk), Fr(~serial) ]
+-->
+  [ !NodeCred(Node, nk, ~serial, $N), Out(<credb, sign(credb, ak)>) ]
+
+rule Reveal_Root:      [ !RootLtk(R, rk) ]    --[ RevealKey(pk(rk)) ]-> [ Out(rk) ]
+rule Reveal_EpochKey:  [ !EpochLtk(R, ek) ]   --[ RevealKey(pk(ek)) ]-> [ Out(ek) ]
+rule Reveal_Authority: [ !AuthLtk(R, A, ak) ] --[ RevealKey(pk(ak)) ]-> [ Out(ak) ]
+rule Reveal_NodeKey:   [ !NodeKey(Node, nk) ] --[ RevealKey(pk(nk)) ]-> [ Out(nk) ]
+
+/* ------------------------------------------------------------ Sec. 15 */
+
+// Sec. 15.1-15.2: sender node X, speaking as its name S, signs fresh content for audience $Aud
+// with a fresh messageId. The content is fresh so that distinct sends are distinguishable; the
+// attacker learns it (messages are not confidential).
+rule Send:
+  [ !NodeCred(X, nk, serial, S), Fr(~content), Fr(~mid) ]
+--[ Sent(X, pk(nk), serial, S, $Aud, ~content, ~mid) ]->
+  [ Out(<~content, ~mid, sign(MsgAtt(serial, S, $Aud, h(~content), ~mid), nk)>) ]
+
+// A receiver deployment $Rcv named $Aud, pinning one root. Each process gets its own id.
+rule Receiver_Setup:
+  [ !RootPk(R, rpk) ]
+--[ ReceiverName($Rcv, $Aud) ]->
+  [ !Receiver($Rcv, $Aud, rpk) ]
+
+rule Receiver_Process:
+  [ !Receiver(Rcv, Aud, rpk), Fr(~proc) ]
+-->
+  [ !Process(Rcv, ~proc, Aud, rpk) ]
+
+// Sec. 15.3: chain for the claimed sender name, audience, content hash, then the replay cache.
+rule Receive:
+  let rootb  = <'dsign/root', R, epk>
+      epochb = <'dsign/epoch', R, A, apk>
+      credb  = <'dsign/node-credential', serial, A, X, nkpk, S>
+  in
+  [ !Process(Rcv, proc, Aud, rpk), Fr(~acc),
+    In(<content, mid, rootb, sigR, epochb, sigE, credb, sigC, sigM>) ]
+--[ Eq(verify(sigR, rootb, rpk), true), Eq(verify(sigE, epochb, epk), true),
+    Eq(verify(sigC, credb, apk), true),
+    Eq(verify(sigM, MsgAtt(serial, S, Aud, h(content), mid), nkpk), true),
+    Record(CacheId(Rcv, proc, ~acc), serial, FMid(mid)),
+    Accept(Rcv, proc, Aud, X, nkpk, serial, S, content, mid),
+    Chain(Rcv, proc, content, mid, rpk, epk, apk) ]->
+  [ ]
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable:
+  exists-trace
+  "Ex Rcv p Aud X k s S c m #i.
+     Accept(Rcv, p, Aud, X, k, s, S, c, m) @ #i & not (Ex key #r. RevealKey(key) @ #r)"
+
+// Authenticity (non-injective agreement): node X, holding a credential for S from the chain
+// the receiver checked, sent exactly this content to exactly this audience.
+lemma authenticity:
+  "All Rcv p Aud X nkpk s S c m rpk epk apk #i.
+     Accept(Rcv, p, Aud, X, nkpk, s, S, c, m) @ #i & Chain(Rcv, p, c, m, rpk, epk, apk) @ #i
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> (Ex #j. Sent(X, nkpk, s, S, Aud, c, m) @ #j & #j < #i)"
+
+// Audience: a message sent for audience Aud1 is never accepted by a receiver named Aud2 != Aud1.
+lemma audience_binding:
+  "All Rcv p Aud X nkpk s S c m rpk epk apk Aud1 #i #j.
+     Accept(Rcv, p, Aud, X, nkpk, s, S, c, m) @ #i & Chain(Rcv, p, c, m, rpk, epk, apk) @ #i
+     & Sent(X, nkpk, s, S, Aud1, c, m) @ #j
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> Aud = Aud1"
+
+// Injectivity given the replay cache: within one receiver deployment, each send is accepted
+// at most once (by any of its processes). With authenticity this is injective agreement.
+lemma no_replay_per_receiver:
+  "All Rcv p1 p2 Aud X nkpk s S c m rpk epk apk #i1 #i2.
+     Accept(Rcv, p1, Aud, X, nkpk, s, S, c, m) @ #i1 & Chain(Rcv, p1, c, m, rpk, epk, apk) @ #i1
+     & Accept(Rcv, p2, Aud, X, nkpk, s, S, c, m) @ #i2
+     & not (Ex #r. RevealKey(rpk) @ #r) & not (Ex #r. RevealKey(epk) @ #r)
+     & not (Ex #r. RevealKey(apk) @ #r) & not (Ex #r. RevealKey(nkpk) @ #r)
+   ==> #i1 = #i2"
+
+// Two receiver deployments that are both named Aud (e.g. two independent consumers of one
+// queue topic) may each accept the same message once: the proof names the audience, not the
+// deployment. Expected to be satisfiable; it documents the scope of the replay guarantee.
+lemma same_name_deployments_each_accept:
+  exists-trace
+  "Ex R1 R2 p1 p2 Aud X k s S c m #i1 #i2.
+     Accept(R1, p1, Aud, X, k, s, S, c, m) @ #i1 & Accept(R2, p2, Aud, X, k, s, S, c, m) @ #i2
+     & not (R1 = R2) & not (Ex key #r. RevealKey(key) @ #r)"
+
+end
